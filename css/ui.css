@@ -2,38 +2,15 @@
    UI ADDITIONS — refined cursor + detail modals
    Load AFTER css/style.css on every page:
    <link rel="stylesheet" href="css/ui.css">
+   Uses the tokens in style.css's :root; no colours of its own.
    ============================================================ */
 
-:root {
-  --ui-accent: var(--accent, var(--aqua, #6fd8c6));
-  --ui-gold: var(--gold, #e8c07d);
-  --ui-surface: var(--surface, #0d1518);
-  --ui-border: rgba(111, 216, 198, 0.18);
-}
-
 /* ---------- CURSOR (air bubble + droplet trail) ----------
-   A single translucent bubble with a light-refraction highlight,
-   trailed by sinking droplets drawn on a canvas. Native cursor is
-   hidden on fine pointers; text fields keep the native caret. */
-.custom-cursor-on,
-.custom-cursor-on a,
-.custom-cursor-on button,
-.custom-cursor-on label,
-.custom-cursor-on .card,
-.custom-cursor-on .btn,
-.custom-cursor-on .tag,
-.custom-cursor-on .skill-item,
-.custom-cursor-on .blog-card,
-.custom-cursor-on .stat-item,
-.custom-cursor-on [data-modal] {
-  cursor: none;
-}
-.custom-cursor-on input,
-.custom-cursor-on textarea,
-.custom-cursor-on select {
-  cursor: text;
-}
-
+   A translucent ring with a light-refraction highlight, centred on the
+   real pointer (which always stays visible), trailed by sinking droplets
+   drawn on a canvas. js/cursor.js moves it with transform on every mouse
+   move, so it never lags; it adds body.custom-cursor-on only for a mouse,
+   without reduced motion, forced colours or Increase Contrast. */
 #cursor-trail-canvas {
   position: fixed;
   inset: 0;
@@ -47,39 +24,47 @@
   left: 0;
   width: 22px;
   height: 22px;
+  margin: -11px 0 0 -11px;   /* centred on the pointer's hot spot */
   z-index: 99999;
   pointer-events: none;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  border: 1px solid rgba(111, 216, 198, 0.65);
+  opacity: 0;
+  transform: translate3d(-100px, -100px, 0);
+  will-change: transform;
+  transition: opacity var(--dur-fast) var(--ease-soft);
+}
+/* The ring itself: hover and press change its scale, never the position */
+.cursor-bubble::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-round);
+  border: 1px solid var(--bubble-ring);
   /* the specular glint that makes it read as an air bubble */
   background:
-    radial-gradient(circle at 33% 28%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.18) 28%, transparent 44%),
-    radial-gradient(circle at 68% 74%, rgba(111, 216, 198, 0.18) 0%, transparent 55%);
+    radial-gradient(circle at 33% 28%, var(--bubble-glint) 0%, var(--bubble-glint-fade) 28%, transparent 44%),
+    radial-gradient(circle at 68% 74%, var(--aqua-line) 0%, transparent 55%);
   box-shadow:
-    inset 0 -3px 6px rgba(111, 216, 198, 0.18),
-    0 0 14px rgba(111, 216, 198, 0.18);
-  will-change: transform, left, top;
-  transition: width 0.3s cubic-bezier(0.33, 1, 0.68, 1),
-    height 0.3s cubic-bezier(0.33, 1, 0.68, 1),
-    border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.25s ease;
+    inset 0 -3px 6px var(--aqua-line),
+    0 0 14px var(--aqua-line);
+  transition: scale var(--dur-mid) var(--ease-out-cubic),
+    border-color var(--dur-mid) var(--ease-soft), box-shadow var(--dur-mid) var(--ease-soft);
 }
 
-/* Hovering something interactive: the bubble swells and catches gold light */
-.cursor-hover .cursor-bubble {
-  width: 34px;
-  height: 34px;
-  border-color: rgba(232, 192, 125, 0.85);
+/* Hovering something clickable: the halo swells (22 → 34px) and catches
+   the site's gold light (#d8b26c, the one gold) */
+.cursor-hover .cursor-bubble::before {
+  scale: 1.55;
+  border-color: var(--bubble-ring-hover);
   box-shadow:
-    inset 0 -4px 8px rgba(232, 192, 125, 0.22),
-    0 0 18px rgba(232, 192, 125, 0.28);
+    inset 0 -4px 8px var(--bubble-shade-hover),
+    0 0 18px var(--bubble-glow-hover);
 }
 
-/* Pressing: the bubble compresses, like squeezing air */
-.cursor-down .cursor-bubble {
-  width: 15px;
-  height: 15px;
-  border-color: rgba(111, 216, 198, 0.9);
+/* Pressing: the bubble compresses (22 → 15px), like squeezing air */
+.cursor-down .cursor-bubble::before {
+  scale: 0.68;
+  border-color: var(--bubble-ring-press);
+  transition-duration: var(--dur-press);
 }
 
 /* Over text fields: get out of the way.
@@ -87,30 +72,56 @@
 .cursor-typing .cursor-bubble {
   opacity: 0 !important;
 }
+/* Switched off (forced colours or Increase Contrast turned on mid-visit) */
+body:not(.custom-cursor-on) .cursor-bubble,
+body:not(.custom-cursor-on) #cursor-trail-canvas {
+  display: none;
+}
 
-/* ---------- CLICKABLE-CARD AFFORDANCE ---------- */
+/* ---------- CLICKABLE-CARD AFFORDANCE ----------
+   One "View details →" everywhere (blog cards: "Read post →"): a real
+   span in the card, a mono label in full aqua. Small aqua capitals mean
+   "this opens something". → opens a pop-up here; ↗ is kept for links
+   that open a new tab or a file. It is aria-hidden: the card's title
+   link is the control and carries the name. */
 [data-modal] {
   cursor: pointer;
 }
 .card-more {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  margin-top: 1.1rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  gap: var(--space-8);
+  margin-top: 1.1rem;   /* kept exact, as the card's other gaps (see .card-tags in style.css) */
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  color: var(--ui-accent);
-  opacity: 0.75;
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  color: var(--aqua);
+  transition: transform var(--dur-fast) var(--ease-out);
 }
-[data-modal]:hover .card-more {
-  opacity: 1;
-  transform: translateX(4px);
+@media (hover: hover) {
+  [data-modal]:hover .card-more {
+    transform: translateX(4px);
+  }
+}
+/* keyboard focus: the same nudge (outside the hover query on purpose) */
+@supports selector(:has(*)) {
+  [data-modal]:has(.card-link:focus-visible) .card-more {
+    transform: translateX(4px);
+  }
 }
 
-/* ---------- DETAIL MODAL ---------- */
+/* ---------- DETAIL MODAL ----------
+   The backdrop itself never fades: it only turns visible (at once, so
+   focus can move into the pop-up on open) and hidden again once its
+   contents have faded out. Its scrim is its own layer (::before), which
+   fades in and out, and the panel fades on its own (below), so the panel
+   isn't dimmed twice (inside a fading backdrop the two fades would
+   multiply, and it would hardly show while it grows out of its card or
+   rises). The container has no opacity of its own, so the scrim's
+   backdrop blur still reaches the page. */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -118,278 +129,587 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
-  background: rgba(4, 10, 12, 0.72);
+  padding: var(--space-24);
+  visibility: hidden;
+  pointer-events: none;   /* while it fades out, taps reach the page */
+  transition: visibility var(--dur-mid) var(--ease-soft);
+}
+.modal-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
+  transition: opacity var(--dur-mid) var(--ease-soft);
 }
 .modal-backdrop.open {
-  opacity: 1;
   visibility: visible;
+  pointer-events: auto;
+  transition: visibility 0s;
+}
+.modal-backdrop.open::before {
+  opacity: 1;
 }
 
+/* the panel takes focus as a whole when it opens; no ring around the dialog */
+.modal-panel:focus {
+  outline: none;
+}
+
+/* The panel: navy raised surface (from the depth ramp) on a navy scrim.
+   It scrolls; its first child, .modal-bar, sticks to the top so the close
+   and share buttons stay in view. */
 .modal-panel {
   position: relative;
   width: min(760px, 100%);
   max-height: min(84vh, 900px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: linear-gradient(180deg, rgba(17, 28, 32, 0.98), rgba(9, 15, 18, 0.98));
-  border: 1px solid var(--ui-border);
-  border-radius: 18px;
-  padding: 2.6rem 2.6rem 2.2rem;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(111, 216, 198, 0.05) inset;
+  background: var(--surface-raised);
+  background-color: var(--surface-solid);
+  border: 1px solid var(--aqua-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
   transform: translateY(22px) scale(0.97);
   opacity: 0;
-  transition: transform 0.35s cubic-bezier(0.33, 1, 0.68, 1), opacity 0.3s ease;
+  transition: transform var(--dur-base) var(--ease-out-cubic), opacity var(--dur-mid) var(--ease-soft);
 }
+/* Opening, it answers at once: its fade eases out over 0.25 s, so it is
+   about half there within 40 ms and the rise (or the grow out of a card,
+   below) is seen from its start. Closing keeps the softer 0.3 s fade
+   above, so it doesn't vanish before it has moved. */
 .modal-backdrop.open .modal-panel {
   transform: translateY(0) scale(1);
   opacity: 1;
+  transition: transform var(--dur-base) var(--ease-out-cubic), opacity var(--dur-fast) var(--ease-out);
 }
 
-/* slim custom scrollbar inside the panel */
+/* slim custom scrollbar inside the pop-up */
 .modal-panel::-webkit-scrollbar {
   width: 8px;
 }
 .modal-panel::-webkit-scrollbar-thumb {
-  background: rgba(111, 216, 198, 0.25);
-  border-radius: 4px;
+  background: var(--aqua-line);
+  border-radius: var(--radius-pill);
 }
 
-.modal-close {
-  position: absolute;
-  top: 1.1rem;
-  right: 1.1rem;
-  width: 38px;
-  height: 38px;
+/* Close and share: a sticky bar at the top of the scrolling panel. It
+   takes no room in the flow (the negative margin cancels its height), so
+   the text starts at the top and scrolls under the opaque buttons. The
+   bar lets clicks through to the text around them; the buttons take them
+   only while the pop-up is open, so taps reach the page as it fades out.
+   --bar-inset: the buttons' distance from the panel's top and right edge. */
+.modal-bar {
+  --bar-inset: var(--space-18);
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
+  justify-content: flex-end;
   align-items: center;
-  justify-content: center;
-  border: 1px solid var(--ui-border);
-  border-radius: 50%;
-  background: transparent;
-  color: rgba(230, 245, 242, 0.75);
-  font-size: 1rem;
-  line-height: 1;
-  transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  gap: var(--space-8);
+  height: calc(var(--bar-inset) + 44px);
+  margin-bottom: calc(-1 * (var(--bar-inset) + 44px));
+  padding: var(--bar-inset) var(--bar-inset) 0 0;
+  pointer-events: none;
 }
-.modal-close:hover {
-  border-color: var(--ui-accent);
-  color: var(--ui-accent);
-  transform: rotate(90deg);
+.modal-backdrop.open .modal-bar > button {
+  pointer-events: auto;
 }
-.modal-close:focus-visible {
-  outline: 2px solid var(--ui-accent);
-  outline-offset: 2px;
+/* Once the panel has scrolled (.is-scrolled, js/modals.js), a backing in
+   the panel's own top colour fills the bar row and fades out below it, so
+   text slides out of sight under a clean strip rather than showing in
+   pieces between the buttons. At the top it isn't there: unchanged. */
+.modal-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -1rem;
+  z-index: -1;
+  background: linear-gradient(to bottom, var(--surface-solid) calc(100% - 1rem), transparent);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-soft);
+}
+.modal-panel.is-scrolled .modal-bar::before {
+  opacity: 1;
+}
+/* --popup-pad (2.6rem) on the top and sides (1.4rem on phones, below),
+   off the spacing scale: the sides set the width of the text column, and
+   the nearest step (2.5rem) would re-wrap lines of pop-up text; on top it
+   moved everything in the pop-up 1.6px up. */
+.modal-content {
+  padding: var(--popup-pad) var(--popup-pad) var(--space-36);
+  /* A word longer than its whole line breaks inside the column (an email
+     address, "governance/risk/compliance", a credential ID at 175-200 %
+     text on a phone) rather than widen the content: the panel scrolls, so
+     it would also scroll sideways and pan under the finger. At the default
+     size no word comes near its line, so nothing changes there. */
+  overflow-wrap: anywhere;
 }
 
-/* Copy link: left of the close button; the note confirms the copy */
+/* 44×44 round icon buttons with a solid fill */
+.modal-close,
 .modal-share {
-  position: absolute;
-  top: 1.1rem;
-  right: calc(1.1rem + 38px + 0.5rem);
-  width: 38px;
-  height: 38px;
+  flex: none;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--ui-border);
-  border-radius: 50%;
-  background: transparent;
-  color: rgba(230, 245, 242, 0.75);
-  transition: border-color 0.25s ease, color 0.25s ease;
+  padding: 0;
+  border: 1px solid var(--aqua-line);
+  border-radius: var(--radius-round);
+  background: var(--surface-solid);
+  /* the glyph's mist follows the depth (js/core.js moves it every scroll
+     frame), so it fades to aqua through --hov (style.css, the note above
+     body), not with a colour transition */
+  color: color-mix(in srgb, var(--aqua) calc(var(--hov, 0) * 100%), var(--mist));
+  font-size: var(--text-body-sm);
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-soft), scale var(--dur-press) var(--ease-out), --hov var(--dur-fast) var(--ease-soft);
 }
-.modal-share svg {
-  width: 16px;
-  height: 16px;
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .modal-close, .modal-share { color: var(--mist); }
+  @media (hover: hover) { .modal-close:hover, .modal-share:hover { color: var(--aqua); } }
 }
-.modal-share:hover {
-  border-color: var(--ui-accent);
-  color: var(--ui-accent);
+@media (hover: hover) {
+  .modal-close:hover,
+  .modal-share:hover {
+    border-color: var(--aqua);
+    --hov: 1;
+  }
+  .modal-close:hover {
+    transform: rotate(90deg);
+  }
 }
+/* press: round icon buttons give a little more than text buttons */
+.modal-close:active,
+.modal-share:active {
+  scale: 0.9;
+}
+.modal-close:focus-visible,
 .modal-share:focus-visible {
-  outline: 2px solid var(--ui-accent);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
+/* The share and close icons are one size, 1em of the buttons' 16px text
+   (16px at the default text size), so at a larger text size both grow
+   with the text beside them, together, up to 24px: the 44px circles stay
+   put (the kicker's room beside them is in px), so the cap keeps a
+   circle's ring clear of its icon. The button, not its icon, takes the
+   pointer and the touch. */
+.modal-share svg,
+.modal-close svg {
+  width: min(1em, 24px);
+  height: min(1em, 24px);
+  pointer-events: none;
+}
+/* All three share icons are in the button from the start (js/modals.js),
+   and one shows by class: the link (copies it), the share-sheet glyph
+   where the button opens the system share sheet instead (.is-native, a
+   touch screen with one), and the check while "Link copied" shows
+   (.is-copied). */
+.modal-share .share-check,
+.modal-share .share-native,
+.modal-share.is-native .share-link,
+.modal-share.is-copied .share-link { display: none; }
+.modal-share.is-native:not(.is-copied) .share-native,
+.modal-share.is-copied .share-check { display: block; }
+/* "Link copied": a pill beside the share button, in the same bar */
 .modal-share-note {
-  position: absolute;
-  top: calc(1.1rem + 5px);
-  right: calc(1.1rem + 76px + 1.1rem);
-  padding: 0.3rem 0.8rem;
-  border: 1px solid var(--ui-accent);
-  border-radius: 999px;
-  background: rgba(13, 22, 25, 0.98);
-  color: var(--ui-accent);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  padding: 0.3rem 0.8rem;   /* kept exact, off the scale: 0.25rem made the pill 1.6px shorter, 0.75rem 1.6px narrower (its own value, not --tag-pad-y, so a change to the tags can't resize it) */
+  border: 1px solid var(--aqua);
+  border-radius: var(--radius-pill);
+  background: var(--surface-solid);
+  color: var(--aqua);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
   white-space: nowrap;
   opacity: 0;
   transform: translateX(6px);
-  transition: opacity 0.25s ease, transform 0.25s ease;
-  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-soft);
 }
 .modal-share-note.show {
   opacity: 1;
   transform: translateX(0);
 }
 
+/* Labels in the pop-up are the site's mono data labels */
 .modal-kicker {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  color: var(--ui-accent);
-  margin-bottom: 0.7rem;
-  padding-right: 5.5rem; /* clear of the share + close buttons */
-}
-.modal-kicker.gold {
-  color: var(--ui-gold);
+  color: var(--mist);   /* a label, not a link: small aqua caps mean "clickable" */
+  margin-bottom: var(--space-12);
+  /* Clear of the share and close buttons beside its first line: 104px
+     (100px on phones, below), in px as the 44px buttons are, so a large
+     text size doesn't double it and squeeze the label into a column that
+     breaks its words. The room goes once the buttons end above the
+     label's letters (its caps start about 0.3rem below its line's top;
+     3px of grace for the round buttons' curve): from about 145 % text here,
+     about 165 % on a phone, the label starts below them and takes the
+     whole line, so a word breaks only when it is longer than that line
+     (.modal-content's overflow-wrap). The clamp works as a switch: (the
+     buttons' bottom − the letters' top) × 1000 is 104px or more while
+     they overlap, 0 once not. */
+  padding-right: clamp(0px, (var(--space-18) + 44px - var(--popup-pad) - 0.3rem - 3px) * 1000, 104px);
+  text-wrap: balance;    /* a long "category — context" breaks into two even lines */
 }
 
+/* The title is a heading like every other: Fraunces */
 .modal-title {
-  font-size: clamp(1.5rem, 3.4vw, 2.1rem);
+  font-family: var(--font-display);
+  font-size: var(--text-popup);
+  font-weight: 400;
   line-height: 1.15;
-  margin: 0 0 0.4rem;
-  color: #eef8f5;
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--space-8);
+  color: var(--foam);
 }
 
 .modal-sub {
-  font-size: 0.92rem;
-  color: rgba(220, 238, 234, 0.55);
-  margin-bottom: 1.6rem;
+  font-size: var(--text-body-sm);
+  color: var(--mist);
+  margin-bottom: var(--popup-gap);
 }
+/* "Jul 2026 – Present", "Full-time", "New York, NY": each part stays whole,
+   as on the pages' org lines (modals.js puts each in a span, the separator
+   tied to the part before it, so a line never starts with one). An
+   inline-block moves to the next line whole, and only a part longer than
+   the whole line (at a large text size) wraps, inside itself */
+.modal-sub span { display: inline-block; }
 
 /* cover image inside the pop-up (blogs, projects, …) */
 .modal-media {
-  margin: 0 0 1.5rem;
-  border-radius: 12px;
+  margin: 0 0 var(--space-24);
+  border-radius: var(--radius-sm);
   overflow: hidden;
-  border: 1px solid var(--ui-border);
+  border: 1px solid var(--aqua-line);
 }
+/* width/height attributes reserve the space; height:auto keeps the ratio */
 .modal-media img {
   width: 100%;
+  height: auto;
   display: block;
 }
 
 /* inline figures inside write-ups, with optional captions */
 .modal-fig {
-  margin: 1.1rem 0 1.3rem;
+  margin: var(--space-18) 0 var(--space-20);
 }
 .modal-fig img {
   width: 100%;
+  height: auto;
   display: block;
-  border-radius: 10px;
-  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--aqua-line);
 }
 .modal-fig figcaption {
-  font-size: 0.78rem;
-  color: rgba(220, 238, 234, 0.5);
-  margin-top: 0.5rem;
+  font-size: var(--text-label);
+  line-height: 1.5;
+  color: var(--mist);
+  margin-top: var(--space-8);
   text-align: center;
 }
 
-.modal-body h4 {
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+/* section heads (h3s, under the h2 title): foam labels; gold only in the
+   athletics pop-up */
+.modal-body h3 {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  color: var(--ui-gold);
-  margin: 1.7rem 0 0.6rem;
+  color: var(--foam);
+  margin: var(--space-28) 0 var(--space-12);
 }
 .modal-body p {
-  font-size: 0.97rem;
-  line-height: 1.75;
-  color: rgba(224, 240, 236, 0.82);
-  margin: 0 0 0.9rem;
+  font-size: var(--text-body);
+  line-height: 1.7;
+  color: var(--mist);
+  margin: 0 0 var(--popup-flow);   /* kept exact, as the list's below: 0.875rem moved each paragraph 0.4px up */
 }
 .modal-body ul {
-  margin: 0 0 0.9rem;
-  padding-left: 1.15rem;
+  margin: 0 0 var(--popup-flow);
+  padding-left: 1.15rem;   /* off the scale: it sets the list's text width (18px re-wraps lines) */
 }
 .modal-body li {
-  font-size: 0.95rem;
+  font-size: var(--text-body);
   line-height: 1.7;
-  color: rgba(224, 240, 236, 0.8);
-  margin-bottom: 0.45rem;
+  color: var(--mist);
+  margin-bottom: 0.45rem;   /* kept exact: 0.5rem moved each item 0.8px down, 8px by the end of a long list */
 }
 .modal-body li::marker {
-  color: var(--ui-accent);
+  color: var(--aqua);
 }
 .modal-body strong {
-  color: #eaf7f4;
+  color: var(--foam);
+}
+.modal-panel.is-gold .modal-kicker,
+.modal-panel.is-gold .modal-body h3 {
+  color: var(--gold);
 }
 
+/* 8px apart across; down, 0.55rem (off the scale): the tags
+   (--tag-pad-y) are 0.64px shorter than before the spacing scale, so with
+   it the rows keep their pitch within 0.2px (8px lost 0.64px a row). The
+   rule stays --popup-gap under the content; the tags start --space-22 under it. */
 .modal-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1.6rem;
-  padding-top: 1.4rem;
-  border-top: 1px solid rgba(111, 216, 198, 0.12);
+  gap: 0.55rem var(--space-8);
+  margin-top: var(--popup-gap);
+  padding-top: var(--space-22);
+  border-top: 1px solid var(--aqua-line);
 }
-.modal-tags .tag {
-  font-size: 0.72rem;
-  padding: 0.32rem 0.75rem;
-  border: 1px solid var(--ui-border);
-  border-radius: 999px;
-  color: rgba(220, 240, 236, 0.8);
+/* tag-raised: the tag variant for raised surfaces (the pop-up), set by
+   js/modals.js. The page tag's type, ground and top and bottom padding
+   (--tag-pad-y), with the panel's aqua edge instead of the water's
+   hairline. Its sides stay 12px (the page tag's are 0.7rem): either tag
+   taking the other's sides moves tags to another row at some window widths. */
+.tag.tag-raised {
+  padding-inline: var(--space-12);
+  border-color: var(--aqua-line);
 }
 
 .modal-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.8rem;
-  margin-top: 1.5rem;
+  gap: var(--space-12);
+  margin-top: var(--space-24);
 }
 .modal-links a {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  font-size: 0.85rem;
+  gap: var(--space-8);
+  font-size: var(--text-button);
   font-weight: 600;
-  padding: 0.6rem 1.15rem;
-  border-radius: 999px;
-  border: 1px solid var(--ui-accent);
-  color: var(--ui-accent);
+  padding: var(--space-10) var(--space-18);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--aqua);
+  color: var(--aqua);
   text-decoration: none;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition: background-color var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft), scale var(--dur-press) var(--ease-out);
 }
-.modal-links a:hover {
-  background: var(--ui-accent);
-  color: #06110f;
+@media (hover: hover) {
+  .modal-links a:hover {
+    background: var(--aqua);
+    color: var(--on-aqua);
+  }
+}
+.modal-links a:active {
+  scale: 0.97;
 }
 
+/* The page keeps its scrollbar's room while it is locked (scrollbar-gutter,
+   style.css), and the scrim can't cover that strip: it shows the canvas
+   colour, which is body's background colour. So while a pop-up or the
+   thank-you box is open that colour is what the scrim makes of the water:
+   the scrim's abyss at its 72 % over --bg-bottom. (Without relative colours
+   the line is dropped and the strip keeps --bg-bottom.) */
 body.modal-open {
   overflow: hidden;
+  background-color: color-mix(in srgb, rgb(from var(--scrim) r g b / 1) 72%, var(--bg-bottom));
 }
 
-@media (max-width: 600px) {
-  .modal-backdrop {
-    padding: 0.9rem;
+/* Phones: the pop-up is a bottom sheet, flush with the bottom edge and
+   full width, rounded at the top only. (Not the small thank-you box.) */
+@media (max-width: 37.5em) {
+  .modal-backdrop:not(.is-compact) {
+    padding: var(--space-14) 0 0;
     align-items: flex-end;
   }
-  .modal-panel {
-    padding: 2rem 1.4rem 1.6rem;
+  .modal-backdrop:not(.is-compact) .modal-panel {
+    width: 100%;
     max-height: 88vh;
-    border-radius: 16px 16px 0 0;
+    max-height: 88dvh;
+    border-bottom: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    /* it rises from the bottom edge, not from a smaller box */
+    transform: translateY(48px);
+  }
+  .modal-content {
+    padding: var(--space-32) 1.4rem calc(var(--popup-gap) + env(safe-area-inset-bottom));
+  }
+  .modal-bar {
+    --bar-inset: var(--space-12);
+  }
+  /* the phone sheet's bar inset (--space-12) and top padding (--space-32) */
+  .modal-kicker {
+    padding-right: clamp(0px, (var(--space-12) + 44px - var(--space-32) - 0.3rem - 3px) * 1000, 100px);
+  }
+}
+
+/* Up to 700 px wide (the phone sheet, and the narrow centred panel above
+   it) there is no room beside the buttons for "Link copied": a long kicker
+   runs on under it. So it shows centred in the water just above the
+   panel, clear of the kicker and the title. --sheet-top: the panel's top
+   edge, set by js/modals.js as it shows; without it, the highest a sheet
+   can reach (12% of the screen down) */
+@media (max-width: 43.75em) {
+  /* none, not translateY(0): with no transform the open panel doesn't
+     hold position:fixed children, so the pill is placed against the screen */
+  .modal-backdrop.open:not(.is-compact) .modal-panel {
+    transform: none;
+  }
+  .modal-backdrop:not(.is-compact) .modal-share-note {
+    position: fixed;
+    top: max(var(--space-8), calc(var(--sheet-top, 12vh) - 2.6rem));   /* kept exact: 2.5rem set the pill 1.6px lower */
+    top: max(var(--space-8), calc(var(--sheet-top, 12dvh) - 2.6rem));
+    left: 0;
+    right: 0;
+    width: fit-content;
+    margin: 0 auto;
+  }
+  /* Placed so only while the panel has no transform: as the pop-up closes
+     (it rises out, shrinks or slides) or a swipe starts moving the sheet,
+     the panel holds the pill again and would carry it down onto the kicker
+     while it faded. So then it goes at once. */
+  .modal-backdrop:not(.open) .modal-share-note,
+  .modal-backdrop.is-dragging .modal-share-note {
+    transition: none;
+  }
+}
+
+/* Wider than a phone, a pop-up opened from a card (.from-card, set by
+   js/modals.js) grows out of that card and shrinks back into it on close:
+   js/modals.js puts the panel's transform-origin on the card's centre.
+   Opening eases out over 0.4 s (its fade 0.25 s); closing is quicker
+   (0.25 s). Without a card (a shared link, Back/Forward) the panel keeps
+   the rise above. Phones keep the bottom sheet (37.5625em is the first
+   width the sheet misses); reduced motion keeps the instant open and close.
+   The open state is none, as in the block above, so "Link copied" stays
+   placed against the screen up to 700 px. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 37.5625em) {
+  .modal-panel.from-card {
+    transform: scale(0.4);
+    transition: transform var(--dur-fast) var(--ease-soft), opacity var(--dur-fast) var(--ease-soft);
+  }
+  .modal-backdrop.open .modal-panel.from-card {
+    transform: none;
+    transition: transform var(--dur-shift) var(--ease-out-cubic), opacity var(--dur-fast) var(--ease-out);
+  }
+}
+
+/* Phone sheet: the grab handle and the swipe (js/modals.js). The handle is
+   a 36 × 5 px mist pill centred at the top of the sheet, in the sticky bar,
+   so it stays in view as the content scrolls. It is only a sign: the whole
+   bar takes the drag (the bar lets touches through, so the script tells
+   the bar's strip by position), and so does the content while it is
+   scrolled to its top. Not on wider screens or on the thank-you box. */
+.modal-grab {
+  display: none;
+}
+@media (max-width: 37.5em) {
+  .modal-backdrop:not(.is-compact) .modal-grab {
+    display: block;
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 36px;
+    height: 5px;
+    margin-left: -18px;
+    border-radius: var(--radius-pill);
+    background: var(--mist);
+    opacity: 0.4;
+  }
+  /* is-dragging: while a finger or the spring moves the sheet. The script
+     sets its transform every frame, so the panel's transform transition is
+     off; its fade keeps going (a sheet caught while it still fades in
+     finishes fading in, one let go as the pop-up closes fades out) */
+  .modal-backdrop.is-dragging .modal-panel {
+    transition: opacity var(--dur-mid) var(--ease-soft);
+    will-change: transform;
+  }
+  /* Meanwhile the scrim thins as the sheet goes down (--sheet-dim: 1 at
+     rest, 0 a sheet's height down): its dim and its blur together, so the
+     page behind clears in step and is sharp once the sheet is gone. Pulled
+     up past its rest (the rubber-band) the sheet has a band of its own
+     bottom colour (the abyss at 0.98, as --surface-raised ends) under it,
+     so no gap opens below it. Without color-mix() or relative colours: the
+     full scrim (blur included, so the two never part), and the gap. */
+  @supports (background-color: color-mix(in srgb, red 50%, transparent)) {
+    .modal-backdrop.is-dragging::before {
+      background: color-mix(in srgb, var(--scrim) calc(var(--sheet-dim, 1) * 100%), transparent);
+      -webkit-backdrop-filter: blur(calc(8px * var(--sheet-dim, 1)));
+      backdrop-filter: blur(calc(8px * var(--sheet-dim, 1)));
+    }
+  }
+  @supports (color: rgb(from red r g b / 0.5)) {
+    .modal-backdrop.is-dragging .modal-panel {
+      box-shadow: 0 6rem 0 rgb(from var(--scrim) r g b / 0.98), var(--shadow-modal);   /* the band on top */
+    }
+  }
+}
+/* (forced colours: the handle is CanvasText, in FORCED COLOURS below) */
+
+/* Reduce Transparency: no blur behind the scrim (style.css makes the scrim
+   itself firmer, 92 %, through --scrim), also while the phone sheet is
+   swiped; the strip beside the scrollbar follows the firmer scrim */
+@media (prefers-reduced-transparency: reduce) {
+  .modal-backdrop::before,
+  .modal-backdrop.is-dragging::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  body.modal-open {
+    background-color: color-mix(in srgb, rgb(from var(--scrim) r g b / 1) 92%, var(--bg-bottom));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .modal-backdrop,
+  .modal-backdrop.open,
+  .modal-backdrop::before,
   .modal-panel,
-  .cursor-dot,
-  .cursor-ring,
   .modal-close,
   .modal-share,
   .modal-share-note {
     transition: none;
   }
 }
+
+/* Forced colours (e.g. Windows High Contrast) drop gradients: the panel needs
+   a solid system background, or the page shows through it. The bubble cursor
+   stays off there, with Increase Contrast and with reduced motion
+   (js/cursor.js; here too, so it goes at once when one is switched on
+   mid-visit): the visitor's own pointer is all they get. */
+@media (forced-colors: active) {
+  .modal-panel { background-color: Canvas; }
+  .modal-bar::before { background: Canvas; }   /* the gradient would go */
+  /* the thank-you ring and check: an svg keeps its own aqua there */
+  .modal-panel .thanks-icon { color: CanvasText; }
+  /* the phone sheet's grab handle would be painted Canvas, the panel's
+     own colour: keep it visible */
+  .modal-backdrop:not(.is-compact) .modal-grab { forced-color-adjust: none; background: CanvasText; }
+}
+@media (forced-colors: active), (prefers-contrast: more), (prefers-reduced-motion: reduce) {
+  .cursor-bubble,
+  #cursor-trail-canvas { display: none; }
+}
+
+/* ---------- THANK-YOU BOX (contact form) ----------
+   Shares the pop-up's backdrop and panel; small and centred, its close
+   button in the corner (no sticky bar: it never scrolls). */
+.modal-panel.is-compact {
+  max-width: 440px;
+  padding: var(--popup-pad) var(--popup-pad) var(--space-36);   /* the pop-up's */
+  text-align: center;
+}
+.modal-panel.is-compact .modal-close {
+  position: absolute;
+  top: var(--space-18);
+  right: var(--space-18);
+}
+.thanks-icon { display: block; width: 64px; height: 64px; margin: var(--space-6) auto var(--space-16); color: var(--aqua); }
+/* success is aqua (gold is for athletics): the check takes the ring's
+   colour (the system text colour in forced colours, see above) */
+.thanks-icon .thanks-check { stroke: currentColor; }
+.thanks-text { color: var(--mist); font-size: var(--text-body-sm); line-height: 1.65; margin-top: var(--space-8); }

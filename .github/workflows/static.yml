@@ -29,6 +29,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Check pages match partials/ and every link resolves
+        run: |
+          node tools/sync-partials.mjs --check
+          node tools/check.mjs
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

@@ -3,11 +3,75 @@
    Design system: "Pool at Night"
    Deep abyssal navy · pool-light aqua · medal gold
    Type: Fraunces (display) · Instrument Sans (body) · JetBrains Mono (data)
+   (the font files are linked in partials/head.html)
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap');
+/* ---- Fallback faces matched to the web fonts ----
+   Until Fraunces and Instrument Sans arrive (display=swap), the text is set
+   in Georgia and Arial resized to take the same room: size-adjust matches
+   the width (Georgia's italic is about 11% wider than Fraunces' at heading
+   sizes, its roman about the same; Arial about 2% narrower than Instrument
+   Sans), and the ascent and descent overrides (divided by size-adjust, which
+   scales them too) give the web fonts' 0.98 / 0.26 and 0.97 / 0.25 em, so
+   the lines sit where they will. Without them, on a slow connection, About's
+   first section re-wrapped and jumped about 53px when the fonts came in
+   (layout shift 0.09). Measured in DESIGN-notes.md › Fallback fonts. Where
+   Georgia or Arial isn't installed (Android) the stacks below go on as
+   before; Safari keeps -apple-system ahead of the Arial face. */
+@font-face {
+  font-family: 'Fraunces Fallback';
+  src: local('Georgia');
+  font-style: normal;
+  font-weight: 100 900;
+  size-adjust: 100%;
+  ascent-override: 98%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Fraunces Fallback';
+  src: local('Georgia Italic'), local('Georgia-Italic');
+  font-style: italic;
+  font-weight: 100 900;
+  size-adjust: 90%;
+  ascent-override: 108.9%;
+  descent-override: 28.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Sans Fallback';
+  src: local('Arial'), local('ArialMT');
+  font-style: normal;
+  font-weight: 100 550;
+  size-adjust: 101.8%;
+  ascent-override: 95.3%;
+  descent-override: 24.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Sans Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-style: normal;
+  font-weight: 551 900;
+  size-adjust: 101.8%;
+  ascent-override: 95.3%;
+  descent-override: 24.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Sans Fallback';
+  src: local('Arial Italic'), local('Arial-ItalicMT');
+  font-style: italic;
+  font-weight: 100 900;
+  size-adjust: 101.8%;
+  ascent-override: 95.3%;
+  descent-override: 24.6%;
+  line-gap-override: 0%;
+}
 
 :root {
+  color-scheme: dark;   /* the site is dark only: native controls and autofill match */
+
   /* ---- Depth-driven variables (JS updates these on scroll) ----
      Defaults are the deep-water SURFACE (4m). The page darkens
      to the 12m abyss as you descend. */
@@ -20,56 +84,243 @@
   --panel: rgba(19, 69, 99, 0.42);
   --panel-2: rgba(13, 52, 79, 0.36);
 
-  /* ---- Fixed accents (tuned for the underwater range) ---- */
+  /* ---- Fixed accents (tuned for the underwater range) ----
+     Aqua = security and "you can click this"; gold = athletics only. */
   --aqua: #6fd8c6;
   --aqua-deep: #2f8f83;
   --aqua-glow: rgba(111, 216, 198, 0.14);
+  --aqua-line: rgba(111, 216, 198, 0.18);
+  --aqua-line-strong: rgba(111, 216, 198, 0.35);
+  --on-aqua: #041018;            /* text on an aqua fill */
   --gold: #d8b26c;
   --gold-soft: rgba(216, 178, 108, 0.16);
 
-  /* ---- Semantic aliases mapped onto the depth vars ---- */
+  /* ---- The bubble cursor (css/ui.css) ----
+     An aqua ring with a white glint; over something clickable it catches
+     the gold light, and it firms up when pressed. Its faint aqua body and
+     glow are --aqua-line. */
+  --bubble-ring: rgba(111, 216, 198, 0.65);
+  --bubble-ring-press: rgba(111, 216, 198, 0.9);
+  --bubble-glint: rgba(255, 255, 255, 0.75);
+  --bubble-glint-fade: rgba(255, 255, 255, 0.18);
+  --bubble-ring-hover: rgba(216, 178, 108, 0.85);
+  --bubble-shade-hover: rgba(216, 178, 108, 0.22);
+  --bubble-glow-hover: rgba(216, 178, 108, 0.28);
+
+  /* ---- Semantic names for the depth vars: components use these ---- */
   --foam: var(--text-strong);
   --mist: var(--text-soft);
-  --mist-dim: var(--text-soft);
-  --ink-0: var(--bg-bottom);
-  --ink-1: var(--panel);
-  --ink-2: var(--panel);
-  --ink-3: var(--line-strong);
   --hairline: var(--line);
   --hairline-strong: var(--line-strong);
+  /* the footer's own ground: firmer than the glass panels, so the moving
+     ocean shows only faintly behind its text (js/core.js follows the depth) */
+  --footer-ground: rgba(13, 52, 79, 0.70);
 
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-body: 'Instrument Sans', -apple-system, sans-serif;
+  /* ---- Raised surfaces (pop-up, toast, thank-you box) ----
+     Navy from the depth ramp's 0.40 and 1.00 stops, so raised UI reads as
+     deeper water. Pair the gradient with the solid colour: forced colours
+     drop gradients and keep the solid one. */
+  --surface-raised: linear-gradient(180deg, rgba(11, 46, 71, 0.97), rgba(4, 13, 24, 0.98));
+  --surface-solid: #0b2e47;
+  --scrim: rgba(4, 13, 24, 0.72);
+  --shadow-float: 0 18px 50px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 30px 80px rgba(0, 0, 0, 0.6);
+
+  --focus-ring: 2px solid var(--aqua);
+  --focus-offset: 3px;
+
+  /* ---- Type ---- */
+  --font-display: 'Fraunces', 'Fraunces Fallback', Georgia, serif;
+  --font-body: 'Instrument Sans', -apple-system, 'Instrument Sans Fallback', sans-serif;
   --font-mono: 'JetBrains Mono', 'SF Mono', monospace;
+  /* reading sizes: long-form, scanning copy (cards, timeline, excerpts,
+     footer, inputs), one title size, one label size. Nothing meant to be
+     read is smaller than a label, except the depth-gauge readout. */
+  --text-body: 1.0625rem;
+  --text-body-sm: 1rem;
+  --text-title: 1.3rem;
+  --text-button: 0.875rem;
+  --text-label: 0.8125rem;
+  --text-micro: 0.625rem;
+  /* display sizes: fluid between phone and desktop */
+  --text-hero: clamp(3rem, min(9.5vw, 17vh), 7.5rem);   /* home h1; 17vh: on a short window (below about 706px tall) the height sizes it, so the buttons stay on the first screen (HERO); the 3rem floor still grows with the font size */
+  --text-page: clamp(2.6rem, 7vw, 5.4rem);        /* inner-page and 404 h1 */
+  --text-section: clamp(1.625rem, 4.2vw, 3.1rem); /* section h2; the floor keeps phone section titles below the hero tagline */
+  --text-stat: clamp(2.4rem, 4.5vw, 3.6rem);      /* "By the numbers" */
+  --text-sub: clamp(1.3rem, 2.8vw, 2rem);         /* split-layout h3; the floor (the card-title size) keeps it well below the section h2 above it on phones (20.8px under 26px) */
+  --text-popup: clamp(1.5rem, 2.8vw, 2rem);       /* pop-up and thank-you titles */
+  --text-lead: clamp(1rem, 1.6vw, 1.2rem);        /* hero subtitle */
+  --leading-title: 1.25;       /* card, timeline and blog-card titles */
+  --track-label: 0.08em;       /* uppercase mono labels (≤ 0.1em) */
+  --track-tag: 0.02em;
 
+  /* ---- Shape ---- */
+  --radius-xs: 3px;            /* small details: focus-ring corners, the lane rope's ends */
+  --radius-sm: 10px;           /* inputs, pop-up media */
+  --radius-md: 14px;           /* cards, toast */
+  --radius-lg: 18px;           /* feature panels, pop-up */
+  --radius-pill: 999px;
+  --radius-round: 50%;
+
+  /* ---- Motion ----
+     Every transition and animation names one of these. Only the loop
+     lengths (the "Descend" line, the marquee), the hero's entrance delays
+     and the 3 s fail-safes are written as literals. */
   --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
   --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-press: 0.12s;          /* press states (scale) */
+  --dur-fast: 0.25s;
+  --dur-mid: 0.3s;
+  --dur-base: 0.35s;
+  --dur-shift: 0.4s;           /* the navbar turning solid, the phone menu closing, the link underline */
+  --dur-lift: 0.45s;
+  --dur-reveal: 0.5s;          /* scroll fade-ins, the tip's entrance */
+  --dur-intro: 0.5s;           /* the intro's water fill; partials/head.html lifts it after the same 0.5 s */
+  --dur-zoom: 0.6s;            /* the blog-cover zoom */
+  --dur-slow: 0.9s;            /* the hero's fade-ups */
+  --dur-rise: 1s;              /* the hero title rising through its line mask */
 
+  /* ---- Spacing ----
+     A spacing scale on a 4px base for margins, paddings, gaps and the
+     small offsets of fixed UI: 2px steps below 24px (4, 6, 8 … 22),
+     where text and labels sit close together and a 4px jump would show,
+     4px steps from 24 to 48px, and 8px steps from 48 to 72px. Each token
+     is named by its size in px at the default 16px root (it grows with
+     the visitor's font size, as rem does). --section-y, --pad-x and
+     --gutter (Layout) are the fluid page rhythm and stay as they are.
+     Kept off the scale, on purpose: a value
+     whose nearest step would re-wrap text or a row of tags, chips or
+     buttons, or move something by more than 1px (a box 1.6px taller,
+     or small moves adding up down a list); the ones repeated for one job
+     are named below, the others say so where they are used. Also
+     one-off geometry (the 44px hit areas' negative margins, em-based
+     offsets set against a font). */
+  --space-4: 0.25rem;
+  --space-6: 0.375rem;
+  --space-8: 0.5rem;
+  --space-10: 0.625rem;
+  --space-12: 0.75rem;
+  --space-14: 0.875rem;
+  --space-16: 1rem;
+  --space-18: 1.125rem;
+  --space-20: 1.25rem;
+  --space-22: 1.375rem;
+  --space-24: 1.5rem;
+  --space-28: 1.75rem;
+  --space-32: 2rem;
+  --space-36: 2.25rem;
+  --space-40: 2.5rem;
+  --space-44: 2.75rem;
+  --space-48: 3rem;
+  --space-56: 3.5rem;
+  --space-64: 4rem;
+  --space-72: 4.5rem;
+  /* Kept exact, off the scale, and named because each does one job in
+     more than one place (a value that recurs in unrelated jobs, such as
+     0.7rem or 0.45rem, is written out in each, so changing one job doesn't
+     move the others; DESIGN.md, Layout > Spacing scale, lists every value
+     kept off the scale and why) */
+  --grid-gap: 1.4rem;         /* between cards (.grid-2, .grid-3): it sets their width */
+  --action-gap: 1.1rem;       /* between the buttons of a row (.hero-cta, .btn-row) and the footer's icons */
+  --rail: 2.4rem;             /* the timeline rail's room; its dots sit at minus this */
+  --tag-pad-y: 0.3rem;        /* page tags and pop-up tags, top and bottom */
+  --bar-y-slim: 0.8rem;       /* the navbar's top and bottom padding with scripts */
+  --footer-link-y: 0.65rem;   /* between footer rows (on touch, the links' own padding) */
+  --popup-pad: 2.6rem;        /* the pop-up's and the thank-you box's top and sides */
+  --popup-gap: 1.6rem;        /* in the pop-up: under the subtitle, above the tags' rule, and (phones) under the content */
+  --popup-flow: 0.9rem;       /* in the pop-up's write-up: under each paragraph and each list */
+
+  /* ---- Layout ----
+     Content locks at --container; on wider screens the side margins
+     (--gutter) grow instead, so the navbar, hero, sections, footer and
+     lane dividers stay aligned. Below ~1380px (86em) the gutter is
+     --pad-x. The lock is in rem (1240px at the default 16px), so it grows
+     with the browser's font size as the em breakpoints do: in px, a 26px+
+     font on a wide window left the desktop bar too narrow for its links
+     (the wordmark ran into Home, the Resume pill split over two lines)
+     while the window stayed too wide, in em, for the phone nav. */
   --pad-x: clamp(1.25rem, 5vw, 5rem);
+  --container: 77.5rem;
+  --gutter: max(var(--pad-x), calc((100% - var(--container)) / 2));
   --section-y: clamp(5rem, 12vh, 9rem);
+}
+
+/* Increase Contrast: the edges of cards, inputs, tags and buttons reach
+   3:1 against the water (foam at 50%: about 3.5:1 at the surface, 5:1 in
+   the abyss; the strong line at 70%). This sets the semantic aliases, not
+   --line/--line-strong, which js/core.js writes inline on <html> and which
+   would win over any rule here. */
+@media (prefers-contrast: more) {
+  :root {
+    --hairline: rgba(232, 244, 247, 0.5);
+    --hairline-strong: rgba(232, 244, 247, 0.7);
+  }
+}
+/* Reduce Transparency: the pop-up's scrim is firmer, the abyss at 92 %
+   (css/ui.css also drops its blur), so the page behind an open pop-up or
+   the thank-you box hardly shows. The glass panels: GLASS below. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --scrim: rgba(4, 13, 24, 0.92);
+  }
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+/* scroll-padding keeps focused items and #targets clear of the fixed navbar
+   (and of the tip, below); a tap flashes faint pool light, not the
+   browser's grey */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  -webkit-tap-highlight-color: var(--aqua-glow);
+  /* the scrollbar's room stays while the phone menu or a pop-up locks the
+     page, so the bar's buttons and the page behind don't jump sideways
+     (where scrollbars take room: classic desktop scrollbars) */
+  scrollbar-gutter: stable;
+}
+/* and clear of the first-visit tip while it shows (js/toast.js sets
+   --tip-room: the tip's height plus its offset from the bottom) */
+html.tip-open { scroll-padding-bottom: calc(var(--tip-room) + var(--space-16)); }
+/* Reduced motion: everything lands in its final state at once (no delays,
+   so staggered and delayed entrances don't wait either) */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }
 
+/* No colour transitions on the depth variables: js/core.js already moves
+   them a little every scroll frame, and a transition on top restarted on
+   every frame for every element that uses them. The same goes for every
+   component: a colour, border or fill that reads a depth variable (--foam,
+   --mist, --hairline, --hairline-strong, --panel-2, --bg-top) never
+   carries a transition. A control whose colour changes on hover or focus
+   transitions a number instead, --hov (0 at rest, 1 under the pointer or
+   keyboard focus), and works its colour out from it:
+   color-mix(in srgb, HOVER calc(var(--hov, 0) * 100%), REST). --hov never
+   changes while the page scrolls, so nothing restarts and the colour
+   still follows the water live, and the fade runs both ways, in on hover
+   and back out as the pointer leaves, in step with the lift or nudge
+   beside it. (Without @property, --hov is unregistered and can't be
+   animated: var(--hov, 0) reads 0 at rest, and the colour switches at
+   once, both ways. Without color-mix(), HOVER COLOURS WITHOUT COLOR-MIX
+   at the end of this file.) */
+@property --hov { syntax: '<number>'; inherits: false; initial-value: 0; }
 body {
   font-family: var(--font-body);
   background: var(--bg-bottom);
-  color: var(--text-strong);
+  color: var(--foam);
   line-height: 1.65;
-  font-size: 1.0625rem;
+  font-size: var(--text-body);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-  transition: color 0.5s var(--ease-soft);
 }
 /* Fixed full-viewport dive gradient — the water column you descend through */
 body::before {
@@ -78,47 +329,77 @@ body::before {
   inset: 0;
   z-index: -2;
   background: linear-gradient(to bottom, var(--bg-top), var(--bg-bottom));
-  transition: background 0.5s var(--ease-soft);
 }
 
-/* Elements that read from depth vars ease between zones */
-.card, .blog-card, .split-visual, .athletics-visual, .navbar,
-.section-alt, .footer, .marquee, .stat-item, .tag, .skill-item,
-.form-input, .btn-outline, .lane-divider, .timeline::before {
-  transition-property: background, border-color, color, box-shadow;
-  transition-duration: 0.5s;
-  transition-timing-function: var(--ease-soft);
-}
-
-::selection { background: var(--aqua); color: #041018; }
+::selection { background: var(--aqua); color: var(--on-aqua); }
+/* Instrument Sans stops at 600: a 700 would be synthesised */
+strong, b { font-weight: 600; }
 
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: var(--hairline-strong); border-radius: var(--radius-pill); }
 ::-webkit-scrollbar-thumb:hover { background: var(--aqua-deep); }
 
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
+/* Titles wrap into even lines instead of leaving one word on its own */
+h1, h2, h3, h4,
+.card-title, .timeline-title, .blog-card-title, .toast-title { text-wrap: balance; }
+/* A word longer than the whole line breaks rather than widen the page past
+   the screen: on a phone at a very large text size, "Professional" or
+   "opportunities" alone outgrows the line. At the default size no title's
+   word comes near its line, so nothing changes there. */
+h1, h2, h3, h4,
+.card-title, .timeline-title, .blog-card-title { overflow-wrap: anywhere; }
 
 :focus-visible {
-  outline: 2px solid var(--aqua);
-  outline-offset: 3px;
-  border-radius: 2px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-xs);
 }
 
-/* ============ LOADER — water level fill ============ */
+/* ============ SKIP LINK — first Tab stop on every page ============ */
+.skip-link {
+  position: fixed;
+  left: var(--space-16); top: -4rem;
+  z-index: 10001;   /* above the navbar and the intro loader */
+  padding: 0.7rem var(--space-18);   /* top and bottom kept exact: 0.75rem made the pill 1.6px taller */
+  border-radius: var(--radius-pill);
+  background: var(--aqua);
+  color: var(--on-aqua);
+  font-family: var(--font-body);
+  font-size: var(--text-button);
+  font-weight: 600;
+  line-height: 1;
+}
+.skip-link:focus { top: var(--space-16); }
+/* its target: js/core.js focuses <main> (tabindex -1 for the moment), which
+   is a landmark, not a control, so no ring is drawn round the whole page */
+main[tabindex="-1"]:focus { outline: none; }
+
+/* ============ LOADER — water level fill ============
+   0.5 s of fill and a 0.3 s fade, on the first page of a visit only; any
+   tap, key, wheel or touch lifts it at once. The inline <head> script
+   lifts it by adding html.surfaced (partials/head.html). */
 .loader {
   position: fixed; inset: 0;
-  background: linear-gradient(to bottom, rgb(19,69,99), rgb(13,52,79));
+  background: linear-gradient(to bottom, var(--bg-top), var(--bg-bottom));
   z-index: 10000;
   display: flex; flex-direction: column;
   align-items: center; justify-content: center;
-  gap: 1.5rem;
-  transition: opacity 0.7s var(--ease-out), visibility 0.7s;
+  gap: var(--space-24);
+  transition: opacity var(--dur-mid) var(--ease-out), visibility var(--dur-mid) var(--ease-soft);
+  /* Fail-safe: if a script error leaves it up, it lifts by itself after 3 s
+     (the <head> script lifts it well before that, into this same hidden state) */
+  animation: failsafe-hide 0s linear 3s forwards;
 }
-.loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-/* Later pages of a visit skip the intro (class set by the inline <head> script) */
+.surfaced .loader { opacity: 0; visibility: hidden; pointer-events: none; }
+@keyframes failsafe-hide { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+/* No scripts, nothing to lift it: never show it. (.js and .dived are set
+   by the inline <head> script; later pages of a visit skip the intro.) */
+html:not(.js) .loader,
 .dived .loader { display: none; }
+@media (prefers-reduced-motion: reduce) { .loader { display: none; } }
 
 .loader-text {
   font-family: var(--font-display);
@@ -127,12 +408,14 @@ img { max-width: 100%; display: block; }
   letter-spacing: 0.35em;
   padding-left: 0.35em;
   color: transparent;
-  background: linear-gradient(to top, var(--aqua) 50%, rgba(234,243,244,0.22) 50%);
+  /* the unfilled half is foam at 22% (the literal is for browsers without color-mix) */
+  background: linear-gradient(to top, var(--aqua) 50%, rgba(232, 244, 247, 0.22) 50%);
+  background: linear-gradient(to top, var(--aqua) 50%, color-mix(in srgb, var(--foam) 22%, transparent) 50%);
   background-size: 100% 200%;
   background-position: 0 0;
   -webkit-background-clip: text;
   background-clip: text;
-  animation: waterFill 1.1s var(--ease-soft) forwards;
+  animation: waterFill var(--dur-intro) var(--ease-soft) forwards;
 }
 @keyframes waterFill { to { background-position: 0 100%; } }
 
@@ -145,7 +428,7 @@ img { max-width: 100%; display: block; }
   content: ''; position: absolute; inset: 0;
   background: var(--aqua);
   transform: translateX(-100%);
-  animation: loadSweep 1.1s var(--ease-soft) forwards;
+  animation: loadSweep var(--dur-intro) var(--ease-soft) forwards;
 }
 @keyframes loadSweep { to { transform: translateX(0); } }
 
@@ -157,18 +440,36 @@ img { max-width: 100%; display: block; }
   pointer-events: none;
   opacity: 0.95;
 }
+/* Increase Contrast and Reduce Transparency: plain water behind the text,
+   no light or creatures. Reduced motion too (js/ocean.js doesn't draw it
+   then): hiding it here as well means turning the setting on mid-visit
+   takes the ocean away at once, even before the script has heard of it. */
+@media (prefers-contrast: more), (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) { #caustics-canvas { display: none; } }
 
 /* ============ DEPTH GAUGE (scroll indicator) ============ */
+/* Decoration over the water: it never takes the pointer, and it stays in
+   its own strip of the right gutter, at least --space-16 clear of the
+   content column. One fixed width, 2.25rem, holds the widest readout
+   ("13.5m", "↓ 27m": 35px at the 10px size), so the track and readouts sit
+   at the same x on every page and at every depth (as wide as its widest
+   label, it moved 3px between pages and again past 10m). --space-22 from
+   the edge where the gutter has room; on windows under ~1400px wide (a
+   gutter under 2.25rem + --space-16 + --space-22) it moves out with the
+   gutter, down to --space-4 from the edge (at ~1120px). Narrower than
+   68.75em (1100px) the gutter can't hold it with that clearance, so it is
+   hidden there (at 1101px it is 15px clear). */
 .depth-gauge {
   position: fixed;
-  right: 1.4rem; top: 50%;
+  right: clamp(var(--space-4), calc(var(--gutter) - 2.25rem - var(--space-16)), var(--space-22)); top: 50%;
+  width: 2.25rem;
   transform: translateY(-50%);
   z-index: 90;
+  pointer-events: none;
   display: flex; flex-direction: column; align-items: center;
-  gap: 0.6rem;
+  gap: var(--space-10);
   font-family: var(--font-mono);
-  font-size: 0.625rem;
-  color: var(--mist-dim);
+  font-size: var(--text-micro);   /* the one readout allowed below label size */
+  color: var(--mist);
   letter-spacing: 0.1em;
 }
 .depth-gauge .gauge-track {
@@ -181,102 +482,349 @@ img { max-width: 100%; display: block; }
   width: 100%; height: 0%;
   background: linear-gradient(to bottom, var(--aqua), var(--aqua-deep));
 }
-.depth-gauge .gauge-value { color: var(--aqua); transition: color 0.3s; }
+.depth-gauge .gauge-value { color: var(--aqua); }
 .depth-gauge .gauge-max {
-  font-size: 0.56rem;
-  color: var(--mist-dim);
-  letter-spacing: 0.08em;
+  color: var(--mist);
+  letter-spacing: var(--track-label);
 }
-@media (max-width: 900px) { .depth-gauge { display: none; } }
+@media (max-width: 68.75em) { .depth-gauge { display: none; } }
 
 /* ============ NAVBAR ============ */
 .navbar {
   position: fixed; top: 0; left: 0; right: 0;
   z-index: 100;
   display: flex; align-items: center; justify-content: space-between;
-  padding: 1.1rem var(--pad-x);
-  transition: background 0.4s var(--ease-soft), border-color 0.4s, padding 0.4s;
+  padding: var(--space-18) var(--gutter);
   border-bottom: 1px solid transparent;
 }
-/* NOTE: no backdrop-filter here — a filter on the navbar would make it
-   the containing block for the fixed mobile menu inside it, pinning the
-   full-screen overlay to the navbar's own box (menu "shifts up" bug).
-   The background is opaque anyway, so the blur was invisible. */
-.navbar.scrolled {
+/* NOTE: no backdrop-filter (or transform) here — either would make the
+   navbar the containing block for the fixed mobile menu inside it,
+   pinning the full-screen overlay to the navbar's own box (menu "shifts
+   up" bug). The background is opaque anyway, so a blur was invisible. */
+
+/* Past 30px of scroll (core.js adds .scrolled) the bar turns solid and
+   slims from 18px to 0.8rem (12.8px) of padding (--space-18 to
+   --bar-y-slim, kept exact: 0.75rem made the bar 1.6px shorter). Only
+   opacity and translate move, nothing that needs a new layout every frame:
+   - the solid ground and its bottom edge are a layer behind the
+     contents (::before) that fades in; it has no colour transition, so
+     it follows the water colour exactly as js/core.js moves it
+   - with scripts the bar's box always has the slim padding; at the top
+     its contents sit 5px lower (the 5.2px difference, rounded to a whole
+     pixel) and glide up as it turns
+     solid (not the phone menu: it is the full-screen overlay). Without
+     scripts the bar is never solid and keeps its 18px padding.
+   Never solid, it can't stay fixed over the page either: its wordmark and
+   links would print over the text scrolling under them on a clear ground.
+   So without scripts (and when core.js hasn't wired the nav 3 s in,
+   html.nav-late, as a blocked or broken core.js leaves it) it sits at the
+   top of the page and scrolls away with it. Absolute, so it still takes
+   no room and nothing under it moves; on phones it joins the flow instead
+   (PHONE NAV WITHOUT JAVASCRIPT, below, which wins there). */
+.navbar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -1px;   /* over the bar's transparent bottom border too */
+  z-index: -1;
   background: var(--bg-top);
-  border-bottom-color: var(--line);
-  padding-top: 0.8rem; padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--hairline);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-shift) var(--ease-soft);
 }
+.navbar.scrolled::before { opacity: 1; }
+html.js .navbar { padding-top: var(--bar-y-slim); padding-bottom: var(--bar-y-slim); }
+/* the drop is rounded to a whole pixel (5px at the default size): at 5.2px
+   the active link's 1px underline was smeared over two pixel rows at the
+   top of every page (the calc() line is for browsers without round()) */
+html.js .navbar:not(.scrolled) > * {
+  translate: 0 calc(var(--space-18) - var(--bar-y-slim));
+  translate: 0 round(var(--space-18) - var(--bar-y-slim), 1px);
+}
+:is(html:not(.js), html.nav-late:not(.nav-ready)) .navbar { position: absolute; }
 
 .nav-logo {
   font-family: var(--font-display);
   font-size: 1.2rem;
   font-weight: 500;
   letter-spacing: 0.22em;
-  color: var(--foam);
-  display: flex; align-items: baseline; gap: 0.5rem;
+  color: color-mix(in srgb, var(--aqua) calc(var(--hov, 0) * 100%), var(--foam));   /* foam; aqua on hover */
+  display: flex; align-items: baseline; gap: var(--space-8);
+  margin-right: auto;   /* everything after it sits at the right */
+  transition: translate var(--dur-shift) var(--ease-soft), --hov var(--dur-mid) var(--ease-soft);
 }
 
 .nav-links {
-  display: flex; align-items: center; gap: 2.2rem;
+  display: flex; align-items: center; gap: 2.2rem;   /* kept exact: 2.25rem's six wider gaps moved Home 4.8px left */
   list-style: none;
+  transition: translate var(--dur-shift) var(--ease-soft);
+}
+/* Just above the phone layout the bar runs out of room: at 901px the
+   wordmark ended 15px before Home while the links sat 35px apart, so
+   "HEMRAJ Home" read as one cluster. Up to 936px the links sit a little
+   closer, which leaves the wordmark more room before Home than the links
+   have between them (35px at 901px, against 32px). Wider, 2.2rem fits
+   with room to spare (from about 924px; 936px beside a 17px classic
+   scrollbar), and nothing changes. */
+@media (min-width: 56.3125em) and (max-width: 58.5em) {
+  .nav-links { gap: var(--space-32); }
 }
 .nav-links a {
-  font-size: 0.85rem;
+  font-size: var(--text-button);
   font-weight: 500;
   letter-spacing: 0.04em;
-  color: var(--mist);
+  color: color-mix(in srgb, var(--foam) calc(var(--hov, 0) * 100%), var(--mist));   /* mist; foam on hover (--hov: the note above body) */
   position: relative;
-  padding: 0.3rem 0;
-  transition: color 0.3s;
+  padding: 0.3rem 0;   /* kept exact: 0.25rem made each phone-menu link 1.6px shorter */
+  transition: --hov var(--dur-mid) var(--ease-soft);
 }
+/* The underline grows from the left and shrinks back to it: one origin
+   both ways, so a hover that ends (or starts again) part-way reverses from
+   where the bar is. (An origin that flipped to the right on the way out
+   isn't animated: a part-drawn bar jumped to the link's other end.) */
 .nav-links a::after {
   content: ''; position: absolute;
   left: 0; bottom: 0;
   width: 100%; height: 1px;
   background: var(--aqua);
   transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.45s var(--ease-out);
+  transform-origin: left;
+  transition: transform var(--dur-lift) var(--ease-out);
 }
-.nav-links a:hover { color: var(--foam); }
-.nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
+@media (hover: hover) {
+  .nav-links a:hover { --hov: 1; }
+  .nav-links a:hover::after { transform: scaleX(1); }
+}
+/* the current page: foam text on the same aqua bar (gold is for athletics) */
 .nav-links a.active { color: var(--foam); }
-.nav-links a.active::after { transform: scaleX(1); background: var(--gold); }
+.nav-links a.active::after { transform: scaleX(1); }
 /* Resume: the one menu item that opens a file, set apart as a pill */
 .nav-links a.nav-resume {
-  padding: 0.38rem 1rem;
+  padding: var(--space-6) var(--space-16);
   border: 1px solid var(--aqua-deep);
-  border-radius: 100px;
+  border-radius: var(--radius-pill);
   color: var(--aqua);
-  transition: color 0.3s, border-color 0.3s, background 0.3s;
+  /* fixed colours at rest (aqua on aqua-deep), so these never run while scrolling */
+  transition: color var(--dur-mid) var(--ease-soft), border-color var(--dur-mid) var(--ease-soft), background-color var(--dur-mid) var(--ease-soft), scale var(--dur-press) var(--ease-out);
 }
 .nav-links a.nav-resume::after { display: none; }
-.nav-links a.nav-resume:hover { color: var(--foam); border-color: var(--aqua); background: var(--aqua-glow); }
+@media (hover: hover) {
+  .nav-links a.nav-resume:hover { color: var(--foam); border-color: var(--aqua); background: var(--aqua-glow); }
+}
+.nav-links a.nav-resume:active { scale: 0.97; }
 
 .mobile-menu-btn {
   display: none;
   background: none; border: none;
-  color: var(--foam);
+  color: color-mix(in srgb, var(--aqua) calc(var(--hov, 0) * 100%), var(--foam));   /* foam; aqua on hover */
   cursor: pointer;
   z-index: 102;
+  transition: scale var(--dur-press) var(--ease-out), translate var(--dur-shift) var(--ease-soft), --hov var(--dur-mid) var(--ease-soft);
+}
+.mobile-menu-btn:active { scale: 0.9; }
+.mobile-menu-btn svg { display: block; }
+/* hamburger while closed, ✕ while open (core.js sets aria-expanded) */
+.mobile-menu-btn .icon-close,
+.mobile-menu-btn[aria-expanded="true"] .icon-open { display: none; }
+.mobile-menu-btn[aria-expanded="true"] .icon-close { display: block; }
+/* The wordmark and the menu button (both foam) turn aqua under a mouse,
+   as the other nav controls brighten. Foam is a depth colour, so the
+   colour fades through --hov (see the note above body). */
+@media (hover: hover) {
+  .nav-logo:hover,
+  .mobile-menu-btn:hover { --hov: 1; }
 }
 
-@media (max-width: 900px) {
-  .mobile-menu-btn { display: block; }
+/* Still water: a 44×44 target around a 20px icon, after the links (and
+   before the phone menu button). The negative margins keep the navbar
+   height and line the icon up with the right gutter. Off: two waves in
+   mist. On, the state shows by shape as well as colour: the waves lie
+   flat (a second path in the same svg) and turn aqua, on a 32px pool of
+   light ringed in aqua (the ring is about 6:1 against the water; the
+   padding keeps the disc inside the target). Styled from
+   html[data-still] (set by the <head> script) so it is right from the
+   first paint. */
+.still-toggle {
+  position: relative;   /* holds the ring */
+  display: flex; align-items: center; justify-content: center;
+  flex: 0 0 auto;
+  width: 44px; height: 44px;
+  margin: -12px -12px -12px var(--space-22);
+  padding: 6px;
+  background: none; border: none;
+  background-clip: content-box;
+  border-radius: var(--radius-round);
+  color: color-mix(in srgb, var(--foam) calc(var(--hov, 0) * 100%), var(--mist));   /* mist; foam on hover */
+  cursor: pointer;
+  z-index: 102;   /* above the open phone menu, beside its ✕ */
+  transition: background-color var(--dur-mid) var(--ease-soft), scale var(--dur-press) var(--ease-out), translate var(--dur-shift) var(--ease-soft), --hov var(--dur-mid) var(--ease-soft);
+}
+.still-toggle svg { display: block; }
+html[data-still] .still-toggle .still-waves,
+html:not([data-still]) .still-toggle .still-flat { display: none; }
+.still-toggle::before {
+  content: '';
+  position: absolute;
+  inset: 6px;   /* the disc: the content box */
+  border: 1.5px solid var(--aqua);
+  border-radius: var(--radius-round);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-mid) var(--ease-soft);
+}
+html[data-still] .still-toggle { color: color-mix(in srgb, var(--foam) calc(var(--hov, 0) * 100%), var(--aqua)); background-color: var(--aqua-glow); }
+html[data-still] .still-toggle::before { opacity: 1; }
+/* Hover brightens the glyph to foam in both states: off, from mist; on,
+   from aqua, while the disc and its aqua ring stay, so the state still
+   shows (an aqua glyph on a stronger disc fell under 3:1) */
+@media (hover: hover) {
+  .still-toggle:hover { --hov: 1; }
+}
+.still-toggle:active { scale: 0.9; }
+.still-toggle:focus-visible { border-radius: var(--radius-round); }
+/* it needs scripts, and with reduced motion nothing loops anyway */
+html:not(.js) .still-toggle { display: none; }
+/* so does the phone menu button (js/core.js opens the menu): without
+   scripts it would be a dead control (the nav links show as a row
+   instead: PHONE NAV WITHOUT JAVASCRIPT, below). */
+html:not(.js) .mobile-menu-btn { display: none; }
+/* With scripts on, both stay out of sight and out of reach until core.js
+   has wired them up (html.nav-ready), so a blocked or broken core.js
+   leaves no dead button; visibility, not display, so nothing in the bar
+   moves when they appear */
+html.js:not(.nav-ready) :is(.still-toggle, .mobile-menu-btn) { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .still-toggle { display: none; } }
+
+/* breakpoints are in em (px ÷ 16) so a larger browser font size switches
+   to the phone layout instead of pushing the nav off-screen */
+@media (max-width: 56.25em) {
+  /* a 44×44 hit area; the negative margins keep the icon exactly where
+     the bare 24px icon sat and leave the navbar height unchanged */
+  .mobile-menu-btn {
+    display: flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px;
+    margin: -11.5px -10px -8.5px 0;
+  }
+  .still-toggle { margin: -12px var(--space-4) -12px 0; }
+  /* the full-screen menu */
   .nav-links {
     position: fixed; inset: 0;
     background: linear-gradient(to bottom, var(--bg-top), var(--bg-bottom));
     flex-direction: column;
-    justify-content: center;
-    gap: 2rem;
+    justify-content: flex-start;
+    gap: var(--space-32);
+    padding: var(--space-16) 0;
     opacity: 0; visibility: hidden;
-    transition: opacity 0.4s var(--ease-soft), visibility 0.4s;
+    pointer-events: none;   /* while it fades out, taps reach the page */
+    transition: opacity var(--dur-shift) var(--ease-soft), visibility var(--dur-shift) var(--ease-soft);
     z-index: 101;
   }
-  .nav-links.open { opacity: 1; visibility: visible; }
+  /* the overlay stays put: only the bar's own contents glide (NAVBAR) */
+  html.js .navbar:not(.scrolled) > .nav-links { translate: none; }
+  /* Centred while it fits; when it doesn't (a short screen, below), it
+     starts at the top: plain centring would push Home off the top, out of
+     reach even by scrolling */
+  .nav-links > li:first-child { margin-top: auto; }
+  .nav-links > li:last-child { margin-bottom: auto; }
+  /* visible at once on open, so focus can move to the first link; it
+     answers the tap with a quick ease-out (closing keeps the softer fade) */
+  .nav-links.open {
+    opacity: 1; visibility: visible; pointer-events: auto;
+    transition: opacity var(--dur-fast) var(--ease-out), visibility 0s;
+  }
   .nav-links a { font-size: 1.4rem; font-family: var(--font-display); font-weight: 400; }
-  .nav-links a.nav-resume { padding: 0.45rem 1.6rem; }
+  .nav-links a.nav-resume { padding: 0.45rem 1.6rem; }   /* kept exact: the nearest steps made the pill 1.6px taller and 3.2px narrower */
+  /* 44px-tall tap targets for the wordmark (a 32px line beside the two
+     44px buttons) and the menu's links: an invisible band centred on each,
+     so nothing moves, the links' underline included. Not in the no-script
+     row of links (PHONE NAV WITHOUT JAVASCRIPT), where the rows sit closer. */
+  html.nav-ready .nav-logo { position: relative; }
+  html.nav-ready :is(.nav-logo, .nav-links a)::before {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    top: 50%;
+    height: max(100%, 44px);
+    translate: 0 -50%;
+  }
+}
+/* The desktop bar on a touch screen (a tablet in landscape, a touch
+   laptop): the same invisible bands, 44×44 at least, centred on the
+   wordmark, each link and the Resume pill (28-32px tall, "Blog" 33px
+   wide), so nothing moves. The bar is 58px tall and the links at least
+   2rem apart (2.2rem from 937px), so no two bands meet. */
+@media (pointer: coarse) and (min-width: 56.3125em) {
+  .nav-logo { position: relative; }
+  :is(.nav-logo, .nav-links a)::before {
+    content: '';
+    position: absolute;
+    left: 50%; top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
+  }
+}
+/* A short screen (a phone on its side): a tighter list, so all seven
+   items fit; should they still not (a very short window, a large font),
+   the list scrolls inside itself while the page behind stays locked.
+   Each item is a 44px row (its line, at least the 1.65 line of its text)
+   with no gap between rows, so the links' 44px targets (above) meet
+   without overlapping and leave no dead strip between them. */
+@media (max-width: 56.25em) and (max-height: 32em) {
+  .nav-links { gap: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: var(--space-16); }
+  html.nav-ready .nav-links > li { line-height: max(44px, 1.15rem * 1.65); }
+  .nav-links a { font-size: 1.15rem; }
+  .nav-links a.nav-resume { padding: 0.3rem 1.3rem; }   /* kept exact: the nearest steps made the pill 1.6px shorter and narrower */
+}
+/* Reduced motion: the menu and everything in it show at once. Without
+   this, the global 0.01ms transition (top of this file) still runs a
+   hidden-to-visible step on the list and its items, so the first link
+   can't take focus in the same moment the menu opens. (After the rules
+   above, which it must beat on source order.) */
+@media (prefers-reduced-motion: reduce) {
+  .nav-links, .nav-links.open, .nav-links * { transition: none; }
+}
+
+/* ============ PHONE NAV WITHOUT JAVASCRIPT ============
+   No scripts, no menu button (above): the links show as a wrapping row
+   under the wordmark instead, so every page is reachable from the top, as
+   on desktop. The bar joins the page flow and scrolls away (fixed, it
+   would sit over the text on a clear ground: its solid .scrolled look
+   needs scripts), so the hero gives back the 4.2rem it keeps clear for
+   the fixed bar (18px padding twice around the 1.2rem × 1.65 wordmark).
+   The same row is the fail-safe when scripts run but core.js doesn't:
+   if it hasn't wired the nav 3 s in (blocked, or broken before it adds
+   html.nav-ready), the <head> script adds html.nav-late, and the phone
+   nav shows its links as here instead of no menu at all; the two hidden
+   buttons go, and the bar takes the padding it has without scripts.
+   Should core.js still arrive, nav-ready ends the fall-back. Nothing here
+   applies on a normal load. */
+@media (max-width: 56.25em) {
+  html.nav-late:not(.nav-ready) :is(.still-toggle, .mobile-menu-btn) { display: none; }
+  html.nav-late:not(.nav-ready) .navbar { padding-top: var(--space-18); padding-bottom: var(--space-18); }
+  html.nav-late:not(.nav-ready) .navbar > * { translate: none; }
+  :is(html:not(.js), html.nav-late:not(.nav-ready)) .navbar { position: relative; flex-wrap: wrap; row-gap: var(--space-6); }
+  :is(html:not(.js), html.nav-late:not(.nav-ready)) .nav-links {
+    position: static;
+    flex: 1 1 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--space-4) 1.4rem;   /* across: kept exact, it decides where the row wraps */
+    padding: 0;
+    background: none;
+    overflow: visible;
+    opacity: 1; visibility: visible; pointer-events: auto;
+    transition: none;
+  }
+  :is(html:not(.js), html.nav-late:not(.nav-ready)) .nav-links > li:first-child,
+  :is(html:not(.js), html.nav-late:not(.nav-ready)) .nav-links > li:last-child { margin: 0; }
+  :is(html:not(.js), html.nav-late:not(.nav-ready)) .nav-links a { font-family: var(--font-body); font-size: var(--text-button); font-weight: 500; }
+  :is(html:not(.js), html.nav-late:not(.nav-ready)) .nav-links a.nav-resume { padding: var(--space-6) var(--space-16); }
+  :is(html:not(.js), html.nav-late:not(.nav-ready)) main > .hero:first-child { padding-top: calc(8rem - 4.2rem); }
+}
+@media (max-width: 43.75em) {
+  :is(html:not(.js), html.nav-late:not(.nav-ready)) main > .page-hero:first-child { padding-top: calc(6.5rem - 4.2rem); }
 }
 
 /* ============ HERO ============ */
@@ -284,42 +832,47 @@ img { max-width: 100%; display: block; }
   position: relative;
   min-height: 100vh;
   display: flex; align-items: center;
-  padding: 8rem var(--pad-x) 4rem;
+  padding: 8rem var(--gutter) var(--space-64);
   z-index: 1;
 }
 .hero-content { max-width: 1100px; }
 
+/* Small uppercase labels that aren't clickable are mist: small aqua caps
+   are kept for things you can click ("View details →") */
 .hero-label {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.32em;
+  font-size: var(--text-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  color: var(--aqua);
-  margin-bottom: 1.8rem;
-  display: flex; align-items: center; gap: 1rem;
+  color: var(--mist);
+  margin-bottom: var(--space-28);
+  display: flex; align-items: center; gap: var(--space-16);
 }
 .hero-label::before {
   content: '';
   width: 42px; height: 1px;
-  background: var(--aqua);
+  background: var(--hairline-strong);
 }
-/* Phones: tighter tracking keeps the role line on one line */
-@media (max-width: 480px) {
-  .hero-label { letter-spacing: 0.2em; gap: 0.7rem; }
+/* Phones: a shorter rule keeps the role line on one line */
+@media (max-width: 30em) {
+  .hero-label { gap: var(--space-12); }
   .hero-label::before { width: 28px; }
 }
 
 .hero-title {
   font-family: var(--font-display);
-  font-size: clamp(3rem, 9.5vw, 7.5rem);
+  font-size: var(--text-hero);
   font-weight: 400;
   line-height: 1.02;
   letter-spacing: -0.015em;
-  margin-bottom: 2rem;
+  margin-bottom: var(--space-32);
 }
 /* Two-line hero: the name leads a touch larger,
-   the tagline sits smaller beneath it */
-.hero-title .line-name { font-size: 1.06em; }
+   the tagline sits smaller beneath it. Below about 340px wide (the
+   smallest phones, a laptop window at 400% zoom) 1.06em of the 3rem
+   floor is wider than the line, so 15vw takes over and "Hemraj Patel"
+   stays on one line down to 320px; wider, nothing changes. */
+.hero-title .line-name { font-size: min(1.06em, 15vw); }
 .hero-title .line-tag {
   font-size: 0.58em;
   margin-top: 0.18em;
@@ -330,29 +883,35 @@ img { max-width: 100%; display: block; }
   font-weight: 300;
   color: var(--aqua);
 }
-.hero-title .gold { font-style: italic; font-weight: 300; color: var(--gold); }
 
+/* The mask reaches 0.15em below the 1.02 line, so descenders (the j of
+   "Hemraj", "journey", "projects") show in full once the title has
+   risen; the negative margin gives that room back, so nothing moves.
+   The rise starts 125% down, so the taller mask still hides the text
+   at first. */
 .hero-title .line {
   display: block;
   overflow: hidden;
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
 }
 .hero-title .line > span {
   display: inline-block;
-  transform: translateY(110%);
-  animation: riseIn 1s var(--ease-out) forwards;
+  transform: translateY(125%);
+  animation: riseIn var(--dur-rise) var(--ease-out) forwards;
 }
 .hero-title .line:nth-child(2) > span { animation-delay: 0.12s; }
-.hero-title .line:nth-child(3) > span { animation-delay: 0.24s; }
 @keyframes riseIn { to { transform: translateY(0); } }
 
 .hero-subtitle {
-  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  font-size: var(--text-lead);
   color: var(--mist);
   max-width: 560px;
-  margin-bottom: 3rem;
+  margin-bottom: var(--space-48);
   font-weight: 400;
+  text-wrap: pretty;   /* no lone last word, as the section descriptions */
   opacity: 0;
-  animation: fadeUp 0.9s var(--ease-out) 0.5s forwards;
+  animation: fadeUp var(--dur-slow) var(--ease-out) 0.5s forwards;
 }
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(18px); }
@@ -360,43 +919,87 @@ img { max-width: 100%; display: block; }
 }
 
 .hero-cta {
-  display: flex; gap: 1.1rem; flex-wrap: wrap;
+  display: flex; gap: var(--action-gap); flex-wrap: wrap;   /* off the scale: it decides where the buttons wrap */
   opacity: 0;
-  animation: fadeUp 0.9s var(--ease-out) 0.65s forwards;
+  animation: fadeUp var(--dur-slow) var(--ease-out) 0.65s forwards;
 }
 
+/* right: clear of the vertical "Descend" hint; on narrower screens the
+   items wrap to a second row instead of running into it */
 .hero-meta {
   position: absolute;
-  bottom: 2.5rem; left: var(--pad-x);
-  display: flex; gap: 2.5rem;
+  bottom: var(--space-40); left: var(--gutter); right: calc(var(--gutter) + var(--space-40));
+  display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-40);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  color: var(--mist-dim);
+  font-size: var(--text-label);
+  letter-spacing: var(--track-label);
+  color: var(--mist);
   text-transform: uppercase;
   opacity: 0;
-  animation: fadeUp 0.9s var(--ease-out) 0.9s forwards;
+  animation: fadeUp var(--dur-slow) var(--ease-out) 0.9s forwards;
 }
+.hero-meta > span { white-space: nowrap; }
 .hero-meta span b { color: var(--mist); font-weight: 400; }
+/* The meta line takes no room in the flow, so the hero keeps room for it:
+   spacers above and below the content share the free height equally,
+   which centres the content as align-items did, and the lower one never
+   gets less than the meta line needs (its offset, its height and a
+   --space-40 gap above it, less the hero's own bottom padding). With
+   room to spare (a tall window) nothing moves; on a short one the content
+   rises, or the hero grows, so the meta line sits under the buttons and
+   never over them. It wraps to two lines up to about 820px wide (51.3em:
+   the wrap point scales with the font size, as em does), so from 52em
+   the room is for one line. The first query is the exact opposite of the
+   one that hides the meta line (below), so no window width falls between
+   the two at a large font size. */
+@media not all and (max-width: 43.75em) {
+  .hero:has(> .hero-meta) { flex-direction: column; align-items: flex-start; }
+  .hero:has(> .hero-meta)::before,
+  .hero:has(> .hero-meta)::after { content: ''; flex: 1 1 0; }
+  .hero:has(> .hero-meta)::after {
+    min-height: calc(2 * var(--text-label) * 1.65 + var(--space-6) + 2 * var(--space-40) - var(--space-64));
+  }
+}
+@media (min-width: 52em) {
+  .hero:has(> .hero-meta)::after {
+    min-height: calc(var(--text-label) * 1.65 + 2 * var(--space-40) - var(--space-64));
+  }
+}
+/* A short window wider than a phone (34em to 45em tall: a 1366×768
+   laptop's 625-657px, a 1080p one at 150 %'s 555-590px). The hero's
+   content is sized by the window's width, so there the buttons sat on the
+   bottom edge with only their tops showing. Here the top padding (still
+   clear of the navbar, which ends at 58px) and the gaps under the title
+   and the sub-line follow the height too, as the title does
+   (--text-hero), and the name, the sub-line and the buttons fit the first
+   screen whole. Shorter still (a landscape phone) they can't, and the
+   usual padding keeps the fold below the buttons rather than across them;
+   taller, nothing changes. 34em is where the two meet without either
+   cutting the buttons at 1280-1920px wide. */
+@media (min-width: 43.8125em) and (min-height: 34em) and (max-height: 45em) {
+  .hero:not(.page-hero) { padding-top: clamp(5.5rem, 14vh, 8rem); }
+  .hero:not(.page-hero) .hero-title { margin-bottom: var(--space-24); }
+  .hero:not(.page-hero) .hero-subtitle { margin-bottom: clamp(var(--space-32), 6vh, var(--space-48)); }
+}
 
 .scroll-hint {
   position: absolute;
-  bottom: 2.5rem; right: var(--pad-x);
+  bottom: var(--space-40); right: var(--gutter);
   font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.28em;
-  color: var(--mist-dim);
+  font-size: var(--text-label);
+  letter-spacing: var(--track-label);
+  color: var(--mist);
   text-transform: uppercase;
   writing-mode: vertical-rl;
-  display: flex; align-items: center; gap: 0.8rem;
+  display: flex; align-items: center; gap: var(--space-12);
   opacity: 0;
-  animation: fadeUp 0.9s var(--ease-out) 1s forwards;
+  animation: fadeUp var(--dur-slow) var(--ease-out) 1s forwards;
 }
 .scroll-hint::after {
   content: '';
   width: 1px; height: 44px;
-  background: linear-gradient(to bottom, var(--mist-dim), transparent);
-  animation: dive 2.2s var(--ease-soft) infinite;
+  background: linear-gradient(to bottom, var(--mist), transparent);
+  animation: dive 2.2s var(--ease-soft) infinite;   /* a loop length, not a motion token */
 }
 @keyframes dive {
   0% { transform: scaleY(0); transform-origin: top; }
@@ -404,47 +1007,73 @@ img { max-width: 100%; display: block; }
   55% { transform: scaleY(1); transform-origin: bottom; }
   100% { transform: scaleY(0); transform-origin: bottom; }
 }
-@media (max-width: 700px) { .hero-meta, .scroll-hint { display: none; } }
+@media (max-width: 43.75em) { .hero-meta, .scroll-hint { display: none; } }
+/* The entrance waits for the intro loader to lift (html.surfaced), so it
+   plays in view instead of behind the water. The same inline <head>
+   script that adds .js adds .surfaced (at once when there is no intro, or
+   0.5 s in), even if the other scripts are late or broken, so the hero
+   can't stay held. */
+html.js:not(.surfaced) :is(.hero-title .line > span, .hero-subtitle, .hero-cta, .hero-meta, .scroll-hint) {
+  animation-play-state: paused;
+}
+/* Still water: the "Descend" line rests, drawn in full */
+html[data-still] .scroll-hint::after { animation: none; }
 
 /* ============ BUTTONS ============ */
 .btn {
-  display: inline-flex; align-items: center; gap: 0.7rem;
+  display: inline-flex; align-items: center; gap: 0.7rem;   /* kept exact: part of the button's width, which decides where button rows wrap */
   font-family: var(--font-body);
-  font-size: 0.88rem;
+  font-size: var(--text-button);
   font-weight: 600;
   letter-spacing: 0.03em;
-  padding: 0.95rem 2rem;
-  border-radius: 100px;
+  padding: 0.95rem var(--space-32);   /* top and bottom kept exact: 1rem made every button 1.6px taller */
+  border-radius: var(--radius-pill);
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  transition: color 0.35s var(--ease-soft), border-color 0.35s, transform 0.25s var(--ease-out), box-shadow 0.35s;
+  /* the outline button's colour and edge read depth variables: they
+     fade through --hov (below; see the note above body) */
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-soft), scale var(--dur-press) var(--ease-out), --hov var(--dur-base) var(--ease-soft);
   will-change: transform;
+  /* never wider than the line it sits on: at a very large text size a
+     long label wraps inside its pill rather than widen the page (at the
+     default size every button fits its line, so nothing changes there) */
+  max-width: 100%;
 }
 .btn-primary {
   background: var(--aqua);
-  color: #041018;
+  color: var(--on-aqua);
   border: 1px solid var(--aqua);
-}
-.btn-primary:hover {
-  box-shadow: 0 8px 32px var(--aqua-glow), 0 0 0 1px var(--aqua);
 }
 .btn-outline {
   background: transparent;
-  color: var(--foam);
-  border: 1px solid var(--hairline-strong);
+  /* foam text on a --hairline-strong edge; both aqua on hover */
+  color: color-mix(in srgb, var(--aqua) calc(var(--hov, 0) * 100%), var(--foam));
+  border: 1px solid color-mix(in srgb, var(--aqua) calc(var(--hov, 0) * 100%), var(--hairline-strong));
 }
-.btn-outline:hover { border-color: var(--aqua); color: var(--aqua); }
-.btn .arrow { transition: transform 0.35s var(--ease-out); }
-.btn:hover .arrow { transform: translateX(4px); }
-/* Submit buttons stay put and grow slightly on hover
-   (they are excluded from the magnetic pull in main.js) */
-button.btn[type="submit"]:hover { transform: scale(1.02); }
+.btn .arrow { transition: transform var(--dur-base) var(--ease-out); }
+/* Hover effects only where there is a real hover (a mouse or trackpad):
+   on touch screens a tapped element would keep its hover look */
+@media (hover: hover) {
+  .btn-primary:hover {
+    box-shadow: 0 8px 32px var(--aqua-glow), 0 0 0 1px var(--aqua);
+  }
+  .btn-outline:hover { --hov: 1; }
+  .btn:hover .arrow { transform: translateX(4px); }
+  /* a ↗ (opens a new tab: the hero's Resume) heads the way it points */
+  .btn:hover .arrow-out { transform: translate(3px, -3px); }
+  /* Submit buttons stay put and grow slightly on hover
+     (they are excluded from the magnetic pull in js/core.js) */
+  button.btn[type="submit"]:hover { transform: scale(1.02); }
+}
+/* Press: buttons give under the finger or click. `scale` is its own
+   property, so it adds to the hover and magnetic-pull transforms. */
+.btn:active { scale: 0.97; }
 
 /* ============ SECTIONS ============ */
 .section {
   position: relative;
-  padding: var(--section-y) var(--pad-x);
+  padding: var(--section-y) var(--gutter);
   z-index: 1;
 }
 .section-alt { background: var(--panel-2); }
@@ -453,7 +1082,7 @@ button.btn[type="submit"]:hover { transform: scale(1.02); }
 .lane-divider {
   position: relative;
   height: 1px;
-  margin: 0 var(--pad-x);
+  margin: 0 var(--gutter);
   background: var(--hairline);
   z-index: 1;
 }
@@ -464,33 +1093,46 @@ button.btn[type="submit"]:hover { transform: scale(1.02); }
   width: 60px; height: 5px;
   background: repeating-linear-gradient(90deg,
     var(--aqua-deep) 0 8px, transparent 8px 14px);
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   opacity: 0.7;
 }
 
-.section-header { max-width: 720px; margin-bottom: clamp(2.5rem, 6vh, 4.5rem); }
+.section-header { max-width: 720px; margin-bottom: clamp(var(--space-40), 6vh, var(--space-72)); }
 .section-header.center { margin-left: auto; margin-right: auto; text-align: center; }
 .section-header.center .section-label { justify-content: center; }
 .section-header.center .section-label::before { display: none; }
+/* A header is centred only over centred or narrowed content. Over one
+   800px card (.card.max-800: /projects' research card, its text at the
+   left) that holds only while the card is narrower than the column: at
+   56.25em (900px) and below it fills the column, so its header goes left
+   too, as over any full-width card (an eyebrow would get its rule back).
+   /contact's .max-800 grid of centred cards keeps its centred header. */
+@media (max-width: 56.25em) {
+  .section-header.center:has(+ .card.max-800) { margin-left: 0; text-align: left; }
+  .section-header.center:has(+ .card.max-800) .section-desc { margin-left: 0; }
+  .section-header.center:has(+ .card.max-800) .section-label { justify-content: flex-start; }
+  .section-header.center:has(+ .card.max-800) .section-label::before { display: block; }
+}
 
 .section-label {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.32em;
+  font-size: var(--text-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  color: var(--aqua);
-  margin-bottom: 1.1rem;
-  display: flex; align-items: center; gap: 0.9rem;
+  color: var(--mist);
+  margin-bottom: var(--space-18);
+  display: flex; align-items: center; gap: var(--space-14);
 }
 .section-label::before {
   content: '';
   width: 30px; height: 1px;
-  background: var(--aqua);
+  background: var(--hairline-strong);
 }
 
+/* the minimum keeps phone section titles below the hero tagline */
 .section-title {
   font-family: var(--font-display);
-  font-size: clamp(1.9rem, 4.2vw, 3.1rem);
+  font-size: var(--text-section);
   font-weight: 400;
   line-height: 1.12;
   letter-spacing: -0.01em;
@@ -504,89 +1146,228 @@ button.btn[type="submit"]:hover { transform: scale(1.02); }
 
 .section-desc {
   color: var(--mist);
-  margin-top: 1.1rem;
-  font-size: 1.02rem;
+  margin-top: var(--space-18);
+  font-size: var(--text-body);
   max-width: 580px;
+  text-wrap: pretty;   /* no lone last word */
 }
 .center .section-desc { margin-left: auto; margin-right: auto; }
 
-/* ============ REVEAL ANIMATIONS ============ */
-.reveal {
-  opacity: 0;
-  transform: translateY(34px);
-  filter: blur(4px);
-  transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out), filter 0.9s var(--ease-out);
-  transition-delay: var(--d, 0s);
-}
-.reveal.visible { opacity: 1; transform: translateY(0); filter: blur(0); }
+/* ============ REVEAL ANIMATIONS ============
+   One entrance for every .reveal block (sections, cards, blog cards,
+   stats): a 12px rise and fade over 0.5 s, after its stagger delay --d
+   (set by js/core.js, at most 0.24 s). It is an animation of `translate`
+   and `opacity`, so a component's own `transition` (card lift, borders)
+   can't override it, and it adds to the hover transforms.
+   Content waits hidden only while scripts run (html.js, from the <head>
+   script). core.js adds html.js-ready once the fade-ins are wired up; if
+   that never happens (a blocked or broken script), the fail-safe shows
+   everything after 3 s.
+   A block not shown yet takes no taps or clicks either (pointer-events),
+   so a tap on what looks like open water near the foot of the screen
+   reaches the water, not a card that hasn't faded in (a card's stretched
+   link covers it all). Keyboard focus still reaches it: focus shows it at
+   once (below). */
+.js .reveal:not(.visible) { opacity: 0; translate: 0 12px; pointer-events: none; }
+.js .reveal.visible { animation: reveal-in var(--dur-reveal) var(--ease-out) var(--d, 0s) backwards; }
+@keyframes reveal-in { from { opacity: 0; translate: 0 12px; } }
+html.js:not(.js-ready) .reveal:not(.visible) { animation: failsafe-show 0s linear 3s forwards; }
+@keyframes failsafe-show { to { opacity: 1; translate: none; pointer-events: auto; } }
+/* Behind the intro loader (first page of a visit), a block already in view
+   waits for it to lift, as the hero does (HERO), so the first screen comes
+   in together instead of being there before the title. The <head> script
+   always adds .surfaced, by 0.5 s at the latest. */
+html.js:not(.surfaced) .reveal.visible { animation-play-state: paused; }
+/* Shown at once, without the entrance: a block that keyboard focus
+   reaches before or while it fades in (core.js then marks it .instant),
+   and everything on a load so slow that the fail-safe already showed it */
+.js .reveal:not(.visible):focus-within { opacity: 1; translate: none; pointer-events: auto; }
+.js .reveal.instant { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; filter: none; }
+  .js .reveal:not(.visible) { opacity: 1; translate: none; pointer-events: auto; }
+  .js .reveal.visible { animation: none; }
 }
 
 /* ============ GRIDS ============ */
-.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.4rem; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
-@media (max-width: 980px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 680px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+/* --grid-gap (1.4rem), off the spacing scale: the gap sets the cards'
+   width, and the nearest step (22px) re-wraps card text at some window widths */
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--grid-gap); }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--grid-gap); }
+@media (max-width: 61.25em) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 42.5em) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+/* In two columns a grid of three (or five) ends with one card: it sits
+   centred under the row above at one column's width, not on the left
+   beside an empty cell */
+@media (min-width: 42.5625em) and (max-width: 61.25em) {
+  .grid-3 > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc((100% - var(--grid-gap)) / 2);
+  }
+}
+
+/* ============ GLASS — the one panel recipe ============
+   Tinted glass that follows the water colour: one flat fill (--panel,
+   the water's top colour at 42 %). The 1px edge is the panel's only
+   separation from the water, so it stays. */
+.card, .blog-card, .split-visual, .athletics-visual {
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+}
+/* a clickable card's edge strengthens to --hairline-strong on hover and
+   keyboard focus, through --hov (the note above body; CARDS, BLOG CARDS) */
+.card[data-modal], .card-cover, .blog-card[data-modal] {
+  border-color: color-mix(in srgb, var(--hairline-strong) calc(var(--hov, 0) * 100%), var(--hairline));
+}
+/* Reduce Transparency (macOS, Windows' "Transparency effects" off; the
+   query is Chromium's): the glass turns nearly solid, the water's top
+   colour at 94 %, still following the depth. The ocean canvas is hidden
+   too (CAUSTICS CANVAS above; js/ocean.js stops its loop) and the pop-up's
+   scrim is firmer and unblurred (css/ui.css), so nothing shows or moves
+   behind text. */
+@media (prefers-reduced-transparency: reduce) {
+  .card, .blog-card, .split-visual, .athletics-visual {
+    background: color-mix(in srgb, var(--bg-top) 94%, transparent);
+  }
+}
 
 /* ============ CARDS ============ */
 .card {
-  background: linear-gradient(160deg, var(--panel), var(--panel-2));
-  border: 1px solid var(--hairline);
-  border-radius: 14px;
-  padding: 2rem;
+  border-radius: var(--radius-md);
+  padding: var(--space-32);
   position: relative;
   overflow: hidden;
-  transition: transform 0.45s var(--ease-out), border-color 0.45s, box-shadow 0.45s;
+  /* the edge (--hairline) follows the depth: a clickable card's fades through --hov (GLASS) */
+  transition: transform var(--dur-lift) var(--ease-out), scale var(--dur-press) var(--ease-out), --hov var(--dur-lift) var(--ease-soft);
 }
 .card::before {
   content: '';
   position: absolute; inset: 0;
+  border-radius: inherit;   /* its own corners, so it needs no clipping (see the lift's bridge, below) */
   background: radial-gradient(500px circle at var(--mx, 50%) var(--my, 0%),
     var(--aqua-glow), transparent 45%);
   opacity: 0;
-  transition: opacity 0.45s;
+  transition: opacity var(--dur-lift) var(--ease-soft);
   pointer-events: none;
 }
-.card:hover { transform: translateY(-5px); border-color: var(--hairline-strong); }
-.card:hover::before { opacity: 1; }
+/* Hover says "this opens something": only cards that do (a pop-up, or a
+   link stretched over the card: contact LinkedIn and Resume) lift and
+   brighten their edge, and give a little when pressed. Every card keeps
+   the ambient glow that follows the mouse. Keyboard focus gets the same
+   lift: see CARD LINKS. */
+@media (hover: hover) {
+  .card[data-modal]:hover,
+  .card-cover:hover { transform: translateY(-5px); --hov: 1; }
+  .card:hover::before { opacity: 1; }
+  /* not a .btn that opens a pop-up ("Read the full journey →"): it
+     presses like the other buttons (BUTTONS) */
+  [data-modal]:not(.btn):active,
+  .card-cover:active { scale: 0.985; }
+  /* The lift moves the card's hit area with it: a pointer resting in the
+     bottom 5px would leave the card, which drops back under it and lifts
+     again, a flicker. So while lifted, the card's stretched link reaches
+     down by the lift (12px under a project card, whose tilt raises its
+     lower edge up to about 5px more), and the card stops clipping it: the
+     hover then ends where the card's edge sits at rest, as without the
+     lift. Nothing else in these cards reaches its edge (the glow and the
+     blog cover round their own corners), so nothing else shows. */
+  .card[data-modal]:hover,
+  .card-cover:hover,
+  .blog-card[data-modal]:hover { overflow: visible; }
+  .card[data-modal]:hover .card-link::after,
+  .blog-card[data-modal]:hover .card-link::after,
+  .card-cover:hover a::after { bottom: -6px; }   /* geometry: the 5px lift and 1px, not spacing */
+  .project-card[data-modal]:hover .card-link::after { bottom: -12px; }
+}
 
+/* one title size for cards, timeline roles and blog posts */
 .card-title {
   font-family: var(--font-display);
-  font-size: 1.28rem;
+  font-size: var(--text-title);
   font-weight: 500;
-  margin-bottom: 0.7rem;
-  line-height: 1.25;
+  margin-bottom: 0.7rem;   /* kept exact, as the card's other gaps (see .card-tags) */
+  line-height: var(--leading-title);
 }
-.card-text { color: var(--mist); font-size: 0.95rem; }
+.card-text { color: var(--mist); font-size: var(--text-body-sm); }
+/* Clickable cards, and every card in a grid, are a column whose text
+   takes any height the row gives the card (cards in a row share one
+   height), so the tags and "View details →" sit at the foot of every card
+   and line up across the row, as "Read post →" does on the blog cards (a
+   static card's tags too: the home overview, the degree cards). A card
+   alone in its row, or stacked on a phone, is as tall as its content, so
+   nothing moves there. As a flex item "View details" has no line box of
+   its own around it, so it sits --space-32 (the card's padding) above the
+   foot, not 3.9px more as when it was inline. */
+.card[data-modal],
+:is(.grid-2, .grid-3) > .card { display: flex; flex-direction: column; }
+.card > .card-text { flex-grow: 1; }
+.card[data-modal] > .card-more { align-self: flex-start; }
 
-.card-tags { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 1.2rem; }
+/* Down, 0.4rem (off the scale): the tags are 0.64px taller than before
+   the spacing scale (--tag-pad-y), so with it the rows keep their pitch
+   within 0.15px (6px lost 0.55px a row, 2.2px by a fifth row on phones).
+   Across, 0.45rem (off the scale), with the tag's 0.7rem sides: together
+   they decide where a row of tags wraps, so they keep their exact values.
+   Above, 1.2rem, kept exact like the card's other gaps (the title's
+   0.7rem, "View details"' 1.1rem): on the nearest steps every card grew
+   1.2-1.6px, and on phones, where cards stack, that added up to 7px down
+   a column of them. */
+.card-tags { display: flex; flex-wrap: wrap; gap: 0.4rem 0.45rem; margin-top: 1.2rem; }
 .tag {
   font-family: var(--font-mono);
-  font-size: 0.64rem;
-  letter-spacing: 0.06em;
+  font-size: var(--text-label);
+  letter-spacing: var(--track-tag);
+  line-height: 1.3;
   color: var(--mist);
   background: var(--panel-2);
   border: 1px solid var(--hairline);
-  padding: 0.28rem 0.7rem;
-  border-radius: 100px;
-  transition: color 0.3s, border-color 0.3s;
+  padding: var(--tag-pad-y) 0.7rem;   /* the top and bottom shared with pop-up tags (css/ui.css); the sides kept exact (see .card-tags) */
+  border-radius: var(--radius-pill);
 }
-.card:hover .tag { border-color: var(--hairline-strong); }
-.tag.gold { color: var(--gold); border-color: var(--gold-soft); background: var(--gold-soft); }
+/* its edge strengthens with its card's hover or focus (--hov, set by the
+   card's hover here and its focus in CARD LINKS) */
+.card[data-modal] .tag:not(.gold) {
+  border-color: color-mix(in srgb, var(--hairline-strong) calc(var(--hov, 0) * 100%), var(--hairline));
+  transition: --hov var(--dur-mid) var(--ease-soft);
+}
+@media (hover: hover) {
+  .card[data-modal]:hover .tag { --hov: 1; }
+}
+/* gold text and edge on the usual tag ground: a gold-tinted fill lifted
+   the ground too far for the small gold text (under 4.5:1 near the top) */
+.tag.gold { color: var(--gold); border-color: var(--gold-soft); }
 
-/* Project cards — tiltable */
-.project-card { transform-style: preserve-3d; }
-.project-card .card-title { padding-right: 2rem; }
+/* Project cards — tiltable (js/core.js; flat: the tilt turns the card as
+   one surface). The title takes the card's full width, as every other
+   card title does: nothing sits beside it. */
+/* "category — context", the same words as the pop-up kicker; typed in
+   sentence case, shown in capitals. On narrow phones it breaks into two
+   even lines. */
 .project-index {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
-  color: var(--mist-dim);
-  letter-spacing: 0.2em;
-  margin-bottom: 1.1rem;
+  font-size: var(--text-label);
+  color: var(--mist);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  text-wrap: balance;
+  margin-bottom: var(--space-18);
   display: block;
 }
-.project-card:hover .project-index { color: var(--aqua); }
+/* Two cards side by side up to about 880px wide: there a long label
+   wraps to two lines while the one beside it may not, which would set
+   that card's title a line lower than its neighbour's. So every project
+   label keeps room for two lines there, its text at the foot of that
+   room, next to its title, and the titles of a row line up. */
+@media (min-width: 42.5625em) and (max-width: 55em) {
+  .project-card .project-index {
+    min-height: calc(2 * 1.65em);   /* two lines at the body's 1.65 */
+    min-height: 2lh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+}
+@media (hover: hover) {
+  .project-card[data-modal]:hover .project-index { color: var(--aqua); }
+}
 
 /* ============ STATS ============ */
 .stats-grid {
@@ -596,56 +1377,76 @@ button.btn[type="submit"]:hover { transform: scale(1.02); }
   border-left: 1px solid var(--hairline);
 }
 .stat-item {
-  padding: 2.6rem 2rem;
+  padding: 2.6rem var(--space-32);   /* top and bottom kept exact: 2.5rem made each tile 3.2px shorter, 21px over the phone's six */
   border-right: 1px solid var(--hairline);
   border-bottom: 1px solid var(--hairline);
   position: relative;
-  transition: background 0.4s;
 }
-.stat-item:hover { background: var(--aqua-glow); }
 .stat-number {
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 4.5vw, 3.6rem);
+  font-size: var(--text-stat);
   font-weight: 300;
   color: var(--foam);
   line-height: 1;
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.stat-number.gold { color: var(--gold); }
+/* While a counter counts (js/core.js), each character sits centred in a
+   cell as wide as the final value's character in that place: Fraunces has
+   no tabular figures (tabular-nums does nothing in it), so without the
+   cells the number changed width with every step and its "+" or "%"
+   jittered sideways. Afterwards the value is plain text again. */
+.stat-cell { display: inline-block; text-align: center; }
+.stat-cell[hidden] { display: none; }
 .stat-label {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.18em;
+  font-size: var(--text-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  color: var(--mist-dim);
-  margin-top: 0.9rem;
+  color: var(--mist);
+  margin-top: 0.9rem;   /* kept exact: 0.875rem made each tile 0.4px shorter, 2.3px over the phone's six */
 }
-@media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 520px) { .stats-grid { grid-template-columns: 1fr; } }
+@media (max-width: 56.25em) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 32.5em) { .stats-grid { grid-template-columns: 1fr; } }
 
 /* ============ SPLIT LAYOUT ============ */
 .split-layout {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
-  gap: clamp(2rem, 6vw, 5rem);
+  gap: clamp(var(--space-32), 6vw, 5rem);
   align-items: center;
 }
-@media (max-width: 900px) { .split-layout { grid-template-columns: 1fr; } }
+@media (max-width: 56.25em) { .split-layout { grid-template-columns: 1fr; } }
+/* .reverse (About's athlete section): the panel sits on the left, in the
+   wider column, and the story on the right, but the story still comes
+   first in the page, so it leads where the columns stack (phones) and for
+   screen readers, as in the other split layouts. The entrances follow
+   what is seen: side by side the left column first and the right one
+   0.15 s after it (the other split layouts' inline --d); stacked, the
+   story first and the panel under it 0.15 s later. */
+.split-layout.reverse > .split-visual { order: -1; }
+.split-layout.reverse > .split-content { --d: 0.15s; }
+@media (max-width: 56.25em) {
+  .split-layout.reverse > .split-visual { order: 0; --d: 0.15s; }
+  .split-layout.reverse > .split-content { --d: 0s; }
+}
 
+/* a heading's leading, like the pop-up title, so a wrapped one reads as
+   one heading; 0.25em above and below makes up the half-leading it no
+   longer has, so a one-line heading sits exactly where it did at 1.65 */
 .split-content h3 {
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  font-size: var(--text-sub);
   font-weight: 400;
-  margin-bottom: 1.3rem;
+  line-height: 1.15;
+  padding-top: 0.25em;
+  margin-bottom: calc(var(--space-20) + 0.25em);
 }
-.split-content p { color: var(--mist); margin-bottom: 1.1rem; font-size: 0.98rem; }
+.split-content p { color: var(--mist); margin-bottom: var(--space-18); font-size: var(--text-body); }
 .split-content p strong { color: var(--foam); font-weight: 600; }
 
 .split-visual {
-  background: linear-gradient(160deg, var(--panel), var(--panel-2));
-  border: 1px solid var(--hairline);
-  border-radius: 18px;
-  padding: 3rem 2.5rem;
+  border-radius: var(--radius-lg);
+  padding: var(--space-48) var(--space-40);
   text-align: center;
   position: relative;
   overflow: hidden;
@@ -658,34 +1459,44 @@ button.btn[type="submit"]:hover { transform: scale(1.02); }
   background: radial-gradient(ellipse at center, var(--aqua-glow), transparent 65%);
   pointer-events: none;
 }
-.split-visual .icon { font-size: 3rem; margin-bottom: 1.2rem; }
+/* The 84px illustration is a centred block, so the margin under it is the
+   whole gap: no line box around it adds hidden room that depends on the
+   font. The two margins are kept exact, off the scale: they are the gaps
+   the old line boxes left (a 3rem one on these panels, the body's on the
+   athletics panel), and the nearest steps moved the text about 2px. */
+.split-visual .icon { margin-bottom: 2.625rem; }   /* 42px */
 .split-visual .icon svg, .athletics-visual .icon svg {
   width: 84px; height: 84px;
-  display: inline-block;
+  display: block;
+  margin-inline: auto;
   filter: drop-shadow(0 0 18px var(--aqua-glow));
 }
-.athletics-visual .icon { margin-bottom: 1.4rem; text-align: center; }
-.split-visual p { color: var(--mist); font-size: 0.92rem; }
+.athletics-visual .icon { margin-bottom: 1.875rem; }   /* 30px */
+.split-visual p { color: var(--mist); font-size: var(--text-body-sm); }
+/* a fact line, not a link: foam, so small aqua caps stay "clickable" */
 .split-visual .highlight {
-  margin-top: 0.6rem;
+  margin-top: var(--space-10);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  color: var(--aqua);
+  font-size: var(--text-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--foam);
 }
 .split-visual .highlight.gold { color: var(--gold); }
+.split-content .card-tags { margin-bottom: var(--space-28); }
 
+/* a short rule under the security story (gold belongs to athletics) */
 .deco-line {
   width: 56px; height: 1px;
-  background: var(--gold);
-  margin-top: 1.8rem;
+  background: var(--aqua-deep);
+  margin-top: var(--space-28);
 }
 
 /* ============ TIMELINE ============ */
 .timeline {
   position: relative;
   max-width: 860px;
-  padding-left: 2.4rem;
+  padding-left: var(--rail);   /* the rail's room; off the scale, as it sets the text column's width */
 }
 .timeline::before {
   content: '';
@@ -694,81 +1505,110 @@ button.btn[type="submit"]:hover { transform: scale(1.02); }
   width: 1px;
   background: linear-gradient(to bottom, var(--aqua-deep), var(--hairline-strong));
 }
+/* the gap between roles is a margin, so a role's click area and focus
+   ring hug its own content */
 .timeline-item {
   position: relative;
-  padding-bottom: 3.2rem;
+  margin-bottom: 3.2rem;   /* kept exact: 3.25rem moved each role 0.8px down, 3.2px by the fifth */
+  transition: scale var(--dur-press) var(--ease-out);   /* press, see CARDS */
 }
-.timeline-item:last-child { padding-bottom: 0; }
+.timeline-item:last-child { margin-bottom: 0; }
 .timeline-item::before {
   content: '';
   position: absolute;
-  left: -2.4rem; top: 7px;
+  left: calc(-1 * var(--rail)); top: 7px;
   width: 11px; height: 11px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: transparent;
   border: 1px solid var(--aqua);
   transform: translateX(0.5px);
-  transition: background 0.35s, box-shadow 0.35s;
+  transition: background-color var(--dur-base) var(--ease-soft), box-shadow var(--dur-base) var(--ease-soft);
 }
-.timeline-item:hover::before {
-  background: var(--aqua);
-  box-shadow: 0 0 14px var(--aqua-glow), 0 0 4px var(--aqua);
+@media (hover: hover) {
+  .timeline-item[data-modal]:hover::before {
+    background: var(--aqua);
+    box-shadow: 0 0 14px var(--aqua-glow), 0 0 4px var(--aqua);
+  }
 }
+/* dates are data, not athletics: mist (also on credential and education cards) */
 .timeline-date {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.18em;
+  font-size: var(--text-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  color: var(--gold);
-  margin-bottom: 0.5rem;
+  color: var(--mist);
+  margin-bottom: var(--space-8);
 }
+/* the title leading (not the body's 1.65, which split a wrapped role in
+   two); 0.2em above (padding: a margin would merge into the date's) and
+   below makes up the half-leading it lost, so a one-line title sits
+   exactly where it did */
 .timeline-title {
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: var(--text-title);
   font-weight: 500;
-  margin-bottom: 0.25rem;
+  line-height: var(--leading-title);
+  padding-top: 0.2em;
+  margin-bottom: calc(var(--space-4) + 0.2em);
 }
-.timeline-org { color: var(--mist); font-size: 0.9rem; margin-bottom: 0.85rem; }
-.timeline-desc { color: var(--mist); font-size: 0.95rem; max-width: 640px; }
-.timeline-desc p { margin-bottom: 0.4rem; }
+.timeline-org { color: var(--mist); font-size: var(--text-body-sm); margin-bottom: 0.85rem; text-wrap: pretty; }   /* kept exact: 0.875rem made each role 0.4px taller, adding up down the timeline */
+/* "Full-time", "New York, NY": each part after the employer stays whole
+   (the · is tied to the part before it, so a line never starts with one) */
+.timeline-org span { white-space: nowrap; }
+/* ...unless the part is longer than the whole line: below 16em wide (a
+   phone at about 150 % text or more; 256px at the default size, narrower
+   than any phone), "Gandhinagar, GJ, India" would otherwise run off the
+   screen and widen the page */
+@media (max-width: 16em) { .timeline-org span { white-space: normal; } }
+.timeline-desc { color: var(--mist); font-size: var(--text-body-sm); max-width: 640px; }
+.timeline-desc p { margin-bottom: var(--space-6); }
+/* The button that closes a timeline (home: "View full experience →")
+   lines up with the roles' text, past the rail, as the column it ends is
+   left-aligned; under a grid of cards, which fills the width, a section's
+   closing button is centred (.text-center) */
+.timeline-end { padding-left: var(--rail); }
+/* ...except at a very large text size (below 16em wide: a phone at about
+   150 % text or more), where the line past the rail is too short for the
+   button's unbreakable "experience": there it starts at the column's edge,
+   so the page never grows wider than the screen and the menu button stays
+   in reach */
+@media (max-width: 16em) { .timeline-end { padding-left: 0; } }
 
 /* ============ SKILLS ============ */
-.skill-group { margin-bottom: 2.2rem; }
+.skill-group { margin-bottom: 2.2rem; }   /* kept exact: 2.25rem made each row of groups 0.8px taller, 4.8px over the phone's six */
 .skill-group-title {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.24em;
+  font-size: var(--text-label);
+  font-weight: 400;   /* an h3: not the heading's default bold (mono ships in 400 only) */
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  color: var(--aqua);
-  margin-bottom: 1rem;
-  padding-bottom: 0.6rem;
+  color: var(--foam);
+  margin-bottom: var(--space-16);
+  padding-bottom: 0.6rem;   /* kept exact: 0.625rem made each group 0.4px taller, 2.4px down the phone's six */
   border-bottom: 1px solid var(--hairline);
 }
-.skill-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+/* 8px apart both ways. The chip's padding stays 0.45rem 0.95rem, off the
+   scale: 0.5rem top and bottom made every chip 1.6px taller, and the
+   sides, with the 8px gap, decide where a row of chips wraps. */
+.skill-list { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 .skill-item {
-  font-size: 0.82rem;
+  font-size: var(--text-label);
   color: var(--mist);
   background: var(--panel-2);
   border: 1px solid var(--hairline);
   padding: 0.45rem 0.95rem;
-  border-radius: 100px;
-  transition: color 0.3s, border-color 0.3s, transform 0.3s var(--ease-out);
-}
-.skill-item:hover {
-  color: var(--foam);
-  border-color: var(--aqua-deep);
-  transform: translateY(-2px);
+  border-radius: var(--radius-pill);
 }
 
 /* In-progress certifications: a quiet line under the credential cards */
 .cert-pending {
-  margin-top: 2.2rem;
+  margin-top: var(--space-36);
   text-align: center;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
+  font-size: var(--text-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  color: var(--mist-dim);
+  color: var(--mist);
 }
 
 /* ============ MARQUEE ============ */
@@ -776,76 +1616,82 @@ button.btn[type="submit"]:hover { transform: scale(1.02); }
   overflow: hidden;
   border-top: 1px solid var(--hairline);
   border-bottom: 1px solid var(--hairline);
-  padding: 1.1rem 0;
+  padding: var(--space-18) 0;
   position: relative;
   z-index: 1;
   background: var(--panel-2);
 }
+/* The track holds the items twice (written so in index.html, so the halves
+   are there with or without scripts) and slides by exactly half its width,
+   so the loop restarts on an identical frame. That only works if each item
+   carries its own trailing space: a flex `gap` between items would leave
+   the halves one gap short and the restart would jump. It moves only once
+   core.js has wired the Still water button that stops it (html.nav-ready):
+   without scripts, or with core.js blocked or broken, nothing could stop
+   it but a mouse hover, so the strip stands still. */
 .marquee-track {
-  display: flex; gap: 3rem;
+  display: flex;
   width: max-content;
-  animation: marquee 45s linear infinite;
 }
-.marquee:hover .marquee-track { animation-play-state: paused; }
+html.nav-ready .marquee-track {
+  animation: marquee 45s linear infinite;   /* a loop length, not a motion token */
+}
+.marquee:hover .marquee-track,
+html[data-still] .marquee-track { animation-play-state: paused; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 .marquee-item {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.22em;
+  font-size: var(--text-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  color: var(--mist-dim);
+  color: var(--mist);
   white-space: nowrap;
-  display: flex; align-items: center; gap: 3rem;
+  display: flex; align-items: center; gap: var(--space-48);
+  padding-right: var(--space-48);
 }
 .marquee-item::after { content: '◦'; color: var(--aqua-deep); }
 
 /* ============ BLOG CARDS ============ */
 .blog-card {
-  background: linear-gradient(160deg, var(--panel), var(--panel-2));
-  border: 1px solid var(--hairline);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   overflow: hidden;
-  transition: transform 0.45s var(--ease-out), border-color 0.45s;
+  /* the edge follows the depth: it fades through --hov (GLASS) */
+  transition: transform var(--dur-lift) var(--ease-out), scale var(--dur-press) var(--ease-out), --hov var(--dur-lift) var(--ease-soft);
   display: flex; flex-direction: column;
 }
-.blog-card:hover { transform: translateY(-5px); border-color: var(--hairline-strong); }
-.blog-card-content { padding: 2rem; display: flex; flex-direction: column; flex: 1; }
-.blog-card-meta {
-  display: flex; justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--mist-dim);
-  margin-bottom: 1.1rem;
+@media (hover: hover) {
+  .blog-card[data-modal]:hover { transform: translateY(-5px); --hov: 1; }
 }
-.blog-card-meta span:first-child { color: var(--gold); }
+.blog-card-content { padding: var(--space-32); display: flex; flex-direction: column; flex: 1; }
+/* The date goes to a line of its own when the row is too narrow for both
+   (a 320px phone, a large text size) rather than squeeze them into two
+   lines each ("APR / 2026") or run past the card's edge, which clips it */
+.blog-card-meta {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4) var(--space-16);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--mist);
+  margin-bottom: var(--space-18);
+}
+/* the athlete story's category is the one gold one */
+.blog-card-meta .gold { color: var(--gold); }
 .blog-card-title {
   font-family: var(--font-display);
-  font-size: 1.3rem;
+  font-size: var(--text-title);
   font-weight: 500;
-  line-height: 1.3;
-  margin-bottom: 0.8rem;
+  line-height: var(--leading-title);
+  margin-bottom: var(--space-12);
 }
-.blog-card-excerpt { color: var(--mist); font-size: 0.93rem; flex: 1; }
-.blog-card-link {
-  margin-top: 1.4rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--aqua);
-  display: inline-flex; align-items: center; gap: 0.5rem;
-  transition: gap 0.3s var(--ease-out);
-}
-.blog-card-link:hover { gap: 0.9rem; }
+.blog-card-excerpt { color: var(--mist); font-size: var(--text-body-sm); flex: 1; }
+/* "Read post →" is a .card-more (css/ui.css), pinned to the card's foot */
+.blog-card .card-more { align-self: flex-start; margin-top: var(--space-22); }
 
 /* ============ ATHLETICS ============ */
 .athletics-visual {
-  background: linear-gradient(160deg, var(--panel), var(--panel-2));
-  border: 1px solid var(--hairline);
-  border-radius: 18px;
-  padding: 3rem 2.5rem;
+  border-radius: var(--radius-lg);
+  padding: var(--space-48) var(--space-40);
   position: relative;
   overflow: hidden;
 }
@@ -857,54 +1703,76 @@ button.btn[type="submit"]:hover { transform: scale(1.02); }
     var(--gold) 0 10px, transparent 10px 18px);
   opacity: 0.5;
 }
-.athletics-icon { font-size: 3rem; margin-bottom: 1.4rem; }
 .athletics-quote {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 300;
-  font-size: 1.25rem;
+  font-size: var(--text-title);
   line-height: 1.5;
   color: var(--foam);
 }
-.athletics-quote cite {
-  display: block;
-  margin-top: 1.1rem;
+/* a <figure>: the quote in a <blockquote>, the line under it a <figcaption> */
+.athletics-quote figcaption {
+  margin-top: var(--space-18);
   font-family: var(--font-mono);
   font-style: normal;
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
+  font-weight: 400;   /* not the quote's 300: mono ships in 400 only */
+  font-size: var(--text-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
   color: var(--gold);
 }
 
+/* A phone at a very large text size (narrower than 16em: from about 150 %
+   text; 256px at the default size, narrower than any phone). The cards
+   and feature panels clip what reaches their edge (overflow: hidden), and
+   at that size their side padding (2rem, 2.5rem on the panels) leaves a
+   mono label, a tag or a long word no room: "Authentication —",
+   "Recommendation", "Cybersecurity —" ran past the edge and lost their
+   ends. What doesn't clip (a stat tile, a button, a role's text) widened
+   the page instead, past the menu button. So cards, feature panels, stat
+   tiles and buttons give back most of their side padding, as the form
+   card does (FORMS), and a word longer than its whole line breaks rather
+   than be cut off or widen the page ("CMS/WordPress", "Gandhinagar,").
+   At the default size none of this applies. */
+@media (max-width: 16em) {
+  .card, .blog-card-content, .split-visual, .athletics-visual,
+  .stat-item, .btn { padding-left: var(--space-16); padding-right: var(--space-16); }
+  .card-text, .tag, .project-index, .blog-card-meta, .blog-card-excerpt,
+  .split-visual p, .athletics-quote, .timeline-org, .timeline-desc { overflow-wrap: anywhere; }
+}
+
 /* ============ FORMS ============ */
-.form-group { margin-bottom: 1.4rem; }
+.form-group { margin-bottom: 1.4rem; }   /* kept exact: with the scale's label gap (-0.8px) and inputs (+0.8px), 1.375rem moved each field 0.4px up, 2.3px by the Send button */
 .form-label {
   display: block;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.2em;
+  font-size: var(--text-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
   color: var(--mist);
-  margin-bottom: 0.55rem;
+  margin-bottom: var(--space-8);
 }
 .form-input {
   width: 100%;
   font-family: var(--font-body);
-  font-size: 0.95rem;
+  font-size: var(--text-body-sm);   /* 16px: iPhones zoom into anything smaller */
   color: var(--foam);
-  background: var(--panel-2);
-  border: 1px solid var(--hairline);
-  border-radius: 10px;
-  padding: 0.85rem 1.1rem;
-  transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+  /* the ground and edge follow the depth: on focus they turn to the aqua
+     glow and edge through --hov (the note above body) */
+  background: color-mix(in srgb, var(--aqua-glow) calc(var(--hov, 0) * 100%), var(--panel-2));
+  border: 1px solid color-mix(in srgb, var(--aqua) calc(var(--hov, 0) * 100%), var(--hairline));
+  border-radius: var(--radius-sm);
+  padding: var(--space-14) var(--space-18);
+  transition: --hov var(--dur-mid) var(--ease-soft);
 }
-.form-input::placeholder { color: var(--mist-dim); }
+.form-input::placeholder { color: var(--mist); }
+/* A real outline (not a glow), so forced colours keep it as a system colour.
+   The edge turns aqua and the ground the aqua glow (above). */
 .form-input:focus {
-  outline: none;
-  border-color: var(--aqua-deep);
-  background: var(--aqua-glow);
-  box-shadow: 0 0 0 3px rgba(111, 216, 198, 0.08);
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+  --hov: 1;
 }
 textarea.form-input { min-height: 140px; resize: vertical; }
 
@@ -914,201 +1782,480 @@ textarea.form-input { min-height: 140px; resize: vertical; }
   background-size: 0% 1px;
   background-position: 0 100%;
   background-repeat: no-repeat;
-  transition: background-size 0.4s var(--ease-out);
+  transition: background-size var(--dur-shift) var(--ease-out);
 }
-.link-underline:hover { background-size: 100% 1px; }
+@media (hover: hover) {
+  .link-underline:hover { background-size: 100% 1px; }
+}
 
+/* The form's live region (role=status): always in the HTML, empty until
+   js/contact-form.js reports a result */
 .form-note {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--mist-dim);
-  margin-top: 1rem;
+  font-size: var(--text-label);
+  color: var(--mist);
+  margin-top: var(--space-16);
   text-align: center;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--track-tag);
+  scroll-margin-bottom: var(--space-16);   /* room below it when contact-form.js scrolls it into view */
 }
+.form-note:empty,
+.form-note.sending { margin-top: 0; }   /* .sending holds only a visually hidden line (contact-form.js), so nothing moves */
 .form-note.success { color: var(--aqua); }
+/* Failures are full sentences with an email link: set in reading type */
+.form-note.error {
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+  line-height: 1.6;
+  letter-spacing: 0;
+  text-align: left;
+  color: var(--foam);
+}
+.form-note a {
+  color: var(--aqua);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+/* it is underlined at rest (a link inside a sentence), so hover thickens
+   the underline, as the other email links' underline wipes in */
+@media (hover: hover) {
+  .form-note a:hover { text-decoration-thickness: 2px; }
+}
+/* While sending, the button stays focusable (aria-disabled, not disabled) */
+.btn[aria-disabled="true"] { cursor: progress; }
+/* The form shows only once js/contact-form.js has wired it up
+   (html.form-ready). Until then (no JavaScript, or that script blocked
+   or broken) a submit would be a native post that goes nowhere, so an
+   email line (.form-fallback in contact.html) stands in its place. */
+html:not(.form-ready) #contact-form,
+html.form-ready .form-fallback { display: none; }
+
+/* Contact page layout */
+.contact-grid { align-items: start; gap: var(--space-48); }
+.contact-grid .section-header { margin-bottom: var(--space-32); }
+/* One column (phones): the email address in the Email card and in the
+   fallback line may break anywhere rather than widen the page past the
+   screen (at a large text size, or zoomed in). At the default size it fits
+   on one line; in two columns its column makes room for it, as before. */
+@media (max-width: 42.5em) { .contact-grid .card-text { overflow-wrap: anywhere; } }
+.contact-links .card:not(:last-child) { margin-bottom: var(--space-22); }
+/* LinkedIn and Resume: the whole card is the link (stretched over it), so
+   it is easy to tap. The Email card is left alone: its address stays
+   selectable for copying. */
+.card-cover a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+@supports selector(:has(*)) {
+  .card-cover a:focus-visible { outline: none; }
+  .card-cover:has(a:focus-visible) {
+    outline: var(--focus-ring); outline-offset: var(--focus-offset);
+    /* the same lift and edge as hover (CARDS) */
+    transform: translateY(-5px); --hov: 1;
+  }
+}
+.form-card { padding: var(--space-40); }
+/* A phone at a very large text size (narrower than 16em: from about 150 %
+   text; 256px at the default size, narrower than any phone): the form
+   card gives back most of its side padding, so the full-width Send button
+   fits the screen instead of widening the page */
+@media (max-width: 16em) { .form-card { padding-left: var(--space-16); padding-right: var(--space-16); } }
 
 /* ============ FOOTER ============ */
 .footer {
   position: relative;
   z-index: 1;
   border-top: 1px solid var(--hairline);
-  background: var(--panel-2);
-  padding: 4.5rem var(--pad-x) 2rem;
+  background: var(--footer-ground);
+  padding: var(--space-72) var(--gutter) var(--space-32);
 }
 .footer-content {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1.4fr;
-  gap: 3rem;
-  margin-bottom: 3.5rem;
+  gap: var(--space-48);
+  margin-bottom: var(--space-56);
 }
-@media (max-width: 900px) { .footer-content { grid-template-columns: 1fr 1fr; gap: 2.5rem; } }
-@media (max-width: 540px) { .footer-content { grid-template-columns: 1fr; } }
+@media (max-width: 56.25em) { .footer-content { grid-template-columns: 1fr 1fr; gap: var(--space-40); } }
+@media (max-width: 33.75em) {
+  .footer-content { grid-template-columns: 1fr; }
+  /* one column: the email address may break anywhere rather than widen
+     the page past the screen at a large text size (at the default size it
+     fits on one line; in the wider layouts its column makes room for it) */
+  .footer-links li { overflow-wrap: anywhere; }
+}
 
 .footer-brand {
   font-family: var(--font-display);
   font-size: 1.3rem;
   letter-spacing: 0.22em;
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-16);
 }
-.footer-desc { color: var(--mist); font-size: 0.9rem; max-width: 300px; }
+.footer-desc { color: var(--mist); font-size: var(--text-body-sm); max-width: 300px; text-wrap: pretty; }   /* no lone last word (with a no-break space in its last two words, partials/footer.html) */
 .footer-heading {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.24em;
+  font-size: var(--text-label);
+  font-weight: 400;   /* an h2: not the heading's default bold (mono ships in 400 only) */
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  color: var(--mist-dim);
-  margin-bottom: 1.1rem;
-}
-.footer-links { list-style: none; }
-.footer-links li { margin-bottom: 0.65rem; }
-.footer-links a {
   color: var(--mist);
-  font-size: 0.9rem;
-  transition: color 0.3s, padding-left 0.3s var(--ease-out);
+  margin-bottom: var(--space-18);
 }
-.footer-links a:hover { color: var(--aqua); padding-left: 4px; }
+/* size and colour sit on the item, so a plain line ("New York, NY")
+   matches the links beside it */
+.footer-links { list-style: none; }
+.footer-links li { margin-bottom: var(--footer-link-y); font-size: var(--text-body-sm); color: var(--mist); }
+/* inline-block, so the hover nudge can be a translate (no new layout);
+   the colour (mist, which follows the depth) fades to aqua through --hov */
+.footer-links a {
+  display: inline-block;
+  color: color-mix(in srgb, var(--aqua) calc(var(--hov, 0) * 100%), var(--mist));
+  transition: translate var(--dur-mid) var(--ease-out), --hov var(--dur-mid) var(--ease-soft);
+}
+@media (hover: hover) {
+  .footer-links a:hover { translate: 4px 0; --hov: 1; }
+}
+/* Touch: each row becomes a ~47px tap target (rows sit a little further
+   apart). The gap between rows moves into the links' own padding; the
+   list's top margin keeps the first line where it was under its heading,
+   and the plain "New York, NY" row (same font size) gets the same padding,
+   so it lines up with the links. Each link is at least 44px wide too
+   ("Blog" is 33px as a word); its text stays where it was, at the left. */
+@media (pointer: coarse) {
+  .footer-links { margin-top: calc(-1 * var(--space-8)); }
+  .footer-links li { margin-bottom: 0; }
+  .footer-links a { vertical-align: top; padding: var(--footer-link-y) 0; min-width: 44px; }   /* inline-block already (above) */
+  .footer-links li:not(:has(a)) { padding: var(--footer-link-y) 0; }
+}
 
 .footer-bottom {
   display: flex; justify-content: space-between; align-items: center;
-  padding-top: 2rem;
+  padding-top: var(--space-32);
   border-top: 1px solid var(--hairline);
-  flex-wrap: wrap; gap: 1rem;
+  flex-wrap: wrap; gap: var(--space-16);
 }
 .footer-copyright {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--mist-dim);
-  letter-spacing: 0.08em;
+  font-size: var(--text-label);
+  color: var(--mist);
+  letter-spacing: var(--track-tag);
+  text-wrap: balance;   /* on phones it breaks into two even lines */
 }
-.footer-social { display: flex; gap: 1.1rem; }
+.footer-social { display: flex; gap: var(--action-gap); }   /* off the scale: it decides where the bottom row wraps */
 .footer-social a {
-  color: var(--mist-dim);
-  transition: color 0.3s, transform 0.3s var(--ease-out);
+  color: color-mix(in srgb, var(--aqua) calc(var(--hov, 0) * 100%), var(--mist));   /* mist; aqua on hover */
+  transition: transform var(--dur-mid) var(--ease-out), --hov var(--dur-mid) var(--ease-soft);
   display: flex;
 }
-.footer-social a:hover { color: var(--aqua); transform: translateY(-3px); }
+@media (hover: hover) {
+  .footer-social a:hover { transform: translateY(-3px); --hov: 1; }
+}
+/* Touch: 44×44 icon targets; the negative margins keep the row's height and
+   its outer edges (left on phones, where the row wraps; right when wide), so
+   only the gap between the two icons widens a little */
+@media (pointer: coarse) {
+  .footer-social { gap: 0; margin: -12px; }
+  .footer-social a { width: 44px; height: 44px; align-items: center; justify-content: center; }
+}
 
 /* ============ PAGE HERO (inner pages) ============ */
 .page-hero { min-height: 62vh; }
-.page-hero .hero-title { font-size: clamp(2.6rem, 7vw, 5.4rem); }
-
-/* ============ CLICKABLE-CARD AFFORDANCE (complements css/ui.css) ============
-   ui.css owns the cursor + modal styling. This adds a hover hint on
-   clickable cards that don't carry a .card-more span in the HTML. */
-.card[data-modal],
-.blog-card[data-modal] { position: relative; }
-.card[data-modal]:not(:has(.card-more)) { padding-bottom: 3.1rem; }
-.card[data-modal]:not(:has(.card-more))::after {
-  content: 'View details \2197';
-  position: absolute;
-  right: 1.5rem; bottom: 1.3rem;
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--aqua);
-  opacity: 0.55;
-  transform: translateY(0);
-  transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out);
-  pointer-events: none;
-  z-index: 2;
+/* Below about 362px wide the 2.6rem floor is wider than the longest
+   authored line allows (About's "The story behind", 7.46em, in a
+   (100vw - 2.5rem) column), so 11.5vw takes over and it stays one line
+   down to about 300px: the two authored lines stay two, as the home
+   title's name line does with 15vw. Wider, nothing changes. The 2.1rem
+   floor keeps it growing with the visitor's text size (at 200% the h1
+   still outranks the section titles); there a long line wraps, as
+   every title does. */
+.page-hero .hero-title { font-size: min(var(--text-page), max(11.5vw, 2.1rem)); }
+/* The entrance (HERO): on the home page the sub-line and buttons wait for
+   the title (0.5 s, 0.65 s). An inner page's first section shares its
+   first screen and fades in at once (REVEAL ANIMATIONS), so there the
+   sub-line starts with the title and the buttons (404) the home page's
+   0.15 s after it: the first screen comes in as one. With the long wait
+   the cards below arrived before the line above them (and with 0.12 s,
+   still about 0.1 s ahead of it). Hero delays are literals (HERO). */
+.page-hero .hero-subtitle { animation-delay: 0s; }
+.page-hero .hero-cta { animation-delay: 0.15s; }
+/* Wider than phones: the hero is only as tall as its text, so the first
+   section starts on the first screen (at 1440×900: a role on
+   /experience, the first project cards, the Email card on /contact).
+   The 404 hero, with nothing after it, keeps the tall band above the
+   footer. 43.8125em is the first width the phone block below misses.
+   The fluid bounds above the scale (8rem and 11rem clear of the fixed
+   navbar, 5.5rem) are page rhythm, like --section-y. */
+@media (min-width: 43.8125em) {
+  .page-hero:not(:last-child) {
+    min-height: 0;
+    padding-top: clamp(8rem, 17vh, 11rem);
+    padding-bottom: clamp(var(--space-40), 5vh, var(--space-56));
+  }
+  .page-hero:not(:last-child) .hero-content > :last-child { margin-bottom: 0; }
+  .page-hero + .section { padding-top: clamp(var(--space-56), 8vh, 5.5rem); }
 }
-.card[data-modal]:not(:has(.card-more)):hover::after,
-.card[data-modal]:not(:has(.card-more)):focus-visible::after {
-  opacity: 1; transform: translateX(-3px);
+/* Phones: the hero is only as tall as its text, so the first screen
+   already reaches the page (the Email card on /contact, a role on
+   /experience). */
+@media (max-width: 43.75em) {
+  .page-hero { min-height: 0; padding-top: 6.5rem; padding-bottom: var(--space-24); }
+  .page-hero + .section { padding-top: var(--space-32); }
+  /* a hero with nothing after it (404) keeps its room above the footer */
+  .page-hero:last-child { padding-bottom: var(--space-64); }
+}
+
+/* ============ CLICKABLE CARDS ============
+   Every card that opens a pop-up ends in one real
+   <span class="card-more" aria-hidden="true">View details →</span>
+   (styled in css/ui.css; blog cards say "Read post →"): the title link
+   carries the name, so screen readers aren't read a control that isn't
+   one. min-width 0: as a grid item it may shrink to its column whether or
+   not it clips (it stops clipping while lifted, see CARDS), so its column
+   never widens on hover. */
+.card[data-modal],
+.blog-card[data-modal] { position: relative; min-width: 0; }
+
+/* ============ CARD LINKS ============
+   A pop-up card's title is a heading holding a real link (PAGE#slug,
+   so Ctrl/middle-click opens that pop-up in a new tab; a plain click
+   opens it in place, see js/modals.js). The link is stretched over the
+   whole card, and its keyboard focus ring is drawn around the card. */
+.card-link { color: inherit; }
+.card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+@supports selector(:has(*)) {
+  .card-link:focus-visible { outline: none; }
+  [data-modal]:has(.card-link:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+  /* a role has no box of its own: its ring sits 0.6rem out, with the
+     rounded corners of a focused card's ring (14px + 3px out) */
+  .timeline-item:has(.card-link:focus-visible) {
+    outline-offset: 0.6rem;
+    border-radius: calc(var(--radius-md) + var(--focus-offset) - 0.6rem);
+  }
+
+  /* keyboard focus gets the same lift and highlights as hover, with the
+     same fades (the edges through --hov: GLASS, CARDS) */
+  .card[data-modal]:has(.card-link:focus-visible),
+  .blog-card:has(.card-link:focus-visible) {
+    transform: translateY(-5px);
+    --hov: 1;
+  }
+  .card[data-modal]:has(.card-link:focus-visible)::before { opacity: 1; }
+  .card[data-modal]:has(.card-link:focus-visible) .tag { --hov: 1; }
+  .project-card:has(.card-link:focus-visible) .project-index { color: var(--aqua); }
+  .timeline-item:has(.card-link:focus-visible)::before {
+    background: var(--aqua);
+    box-shadow: 0 0 14px var(--aqua-glow), 0 0 4px var(--aqua);
+  }
+  .blog-card:has(.card-link:focus-visible) .blog-card-media img { transform: scale(1.05); }
 }
 
 /* Blog cover images — shown on the card and again inside the pop-up */
 .blog-card-media {
+  position: relative;   /* holds the cover veil (below) */
   height: 190px;
   overflow: hidden;
   border-bottom: 1px solid var(--hairline);
+  /* the card's corners inside its 1px edge: the strip clips its own image,
+     so the card needn't (it stops clipping while lifted, see CARDS) */
+  border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
 }
 .blog-card-media img {
   width: 100%; height: 100%;
   object-fit: cover;
-  transition: transform 0.6s var(--ease-out);
+  transition: transform var(--dur-zoom) var(--ease-out);
 }
-.blog-card:hover .blog-card-media img { transform: scale(1.05); }
-/* Timeline entries: an always-visible "View details" chip so visitors
-   know each role opens into a full pop-up */
-.timeline-item[data-modal] .card-more {
-  margin-top: 1.1rem;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.14em;
+/* Covers that are white or mostly light (the certificate, the welcome
+   card, the Zero Trust table) sit under a veil of the water's own colour,
+   so they match the athlete photo instead of being the brightest thing on
+   the page. The veil is positioned after the image, so it paints over it
+   (also while the image zooms), and under the card's stretched link
+   (z-index 1); it ignores the pointer. Pop-up covers are not veiled. */
+.blog-card-media.cover-veil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--bg-bottom);   /* follows the depth, like the panels */
+  mix-blend-mode: multiply;
+  opacity: 0.4;
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .blog-card-media.cover-veil::after { display: none; }
+}
+/* The Zero Trust table: show its top row (the five pillar headings and
+   their icons), not the unreadable middle of the table */
+.blog-card-media.cover-top img { object-position: 50% 0; }
+/* That top row is the table's coloured header band, already darker than
+   a white cover, so its veil is lighter: at 0.4 it sank to 98-105 of 255
+   on desktop, under the 110-160 the veiled covers aim for (the athlete
+   photo's level) */
+.blog-card-media.cover-veil.cover-top::after { opacity: 0.3; }
+@media (hover: hover) {
+  .blog-card[data-modal]:hover .blog-card-media img { transform: scale(1.05); }
 }
 
-/* ============ EXPERIENCE TOAST ============ */
+/* ============ FIRST-VISIT TIP (home, js/toast.js) ============
+   Slides up once the visitor has scrolled into the page; no timer.
+   At a large text size it stays a corner note: its width grows with the
+   text (21.875rem, 350px at the default size), so its lines wrap as they
+   do at 100%; the ✕'s room is kept in px, as the ✕ is; the icon goes when
+   the screen is narrow for the text size; and it never climbs into the
+   navbar (it is at most the screen's height less 6rem, which leaves the
+   bar's height and a gap at every text size; on a screen too short for
+   that, a landscape phone at a large text size, its text scrolls inside
+   it). js/toast.js also waits until the hero's buttons are clear of it. */
 .toast {
   position: fixed;
-  right: 1.4rem; bottom: 1.4rem;
+  right: var(--space-22); bottom: var(--space-22);
   z-index: 950;
-  max-width: 350px;
-  display: flex; gap: 0.9rem;
-  padding: 1.1rem 2.4rem 1.5rem 1.1rem;
-  background: linear-gradient(160deg, rgba(17, 38, 52, 0.92), rgba(9, 22, 33, 0.92));
-  border: 1px solid var(--line-strong);
-  border-radius: 14px;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  max-width: 21.875rem;
+  max-height: calc(100vh - 6rem);
+  display: flex; gap: var(--space-14);
+  padding: var(--space-18) 44px var(--space-18) var(--space-18);   /* right: clear of the 44px ✕, in px as the ✕ is */
+  background: var(--surface-raised);
+  background-color: var(--surface-solid);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  /* no backdrop blur: the raised surface is 97–98% opaque, so a blur
+     behind it would cost a filter pass and show nothing */
   opacity: 0;
   transform: translateY(16px);
-  transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+  transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out);
   pointer-events: none;
 }
 .toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+/* the hidden copy js/toast.js measures (does the tip sit over the hero's
+   buttons?): where the shown tip rests, never seen */
+.toast.toast-probe { visibility: hidden; transform: none; transition: none; }
+/* Out of sight while the phone menu is open (html.menu-open, js/core.js):
+   it would sit on top of the menu, inert, over its last links. It comes
+   back, still dismissable, when the menu closes. */
+html.menu-open .toast { visibility: hidden; }
 .toast-icon {
   flex: 0 0 auto;
   width: 40px; height: 40px;
   display: flex; align-items: center; justify-content: center;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--aqua-glow);
-  border: 1px solid rgba(111, 216, 198, 0.35);
+  border: 1px solid var(--aqua-line-strong);
+  color: var(--aqua);   /* the fish glyph is drawn in currentColor */
 }
 .toast-icon svg { width: 22px; height: 22px; }
+.toast-icon .toast-eye { fill: var(--foam); }
+/* a screen under 18em (288px at the default size; a phone at about 140%
+   text and up): the decorative icon gives its 40px to the text */
+@media (max-width: 18em) {
+  .toast-icon { display: none; }
+}
+/* past its height cap (above), the text scrolls in the tip */
+.toast-body { min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
 .toast-title {
   font-family: var(--font-display);
-  font-size: 1.02rem;
+  font-size: var(--text-body-sm);
   font-weight: 500;
   color: var(--foam);
-  margin-bottom: 0.25rem;
+  margin-bottom: var(--space-4);
 }
-.toast-text { font-size: 0.82rem; color: var(--mist); line-height: 1.5; }
+.toast-text { font-size: var(--text-label); color: var(--mist); line-height: 1.5; }
+/* a 44×44 target in the corner; the ✕ itself stays small */
 .toast-close {
-  position: absolute; top: 0.55rem; right: 0.55rem;
+  position: absolute; top: 0; right: 0;
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
   background: none; border: none;
-  color: var(--mist-dim);
-  font-size: 0.85rem; line-height: 1;
+  /* its mist follows the depth: it fades to aqua through --hov */
+  color: color-mix(in srgb, var(--aqua) calc(var(--hov, 0) * 100%), var(--mist));
+  font-size: var(--text-button); line-height: 1;
   cursor: pointer;
-  padding: 0.25rem;
-  transition: color 0.25s;
+  padding: 0;
+  transition: scale var(--dur-press) var(--ease-out), --hov var(--dur-fast) var(--ease-soft);
 }
-.toast-close:hover { color: var(--aqua); }
-.toast-bar {
-  position: absolute; left: 1.1rem; right: 1.1rem; bottom: 0.6rem;
-  height: 2px;
-  background: var(--line);
-  border-radius: 1px;
-  overflow: hidden;
+@media (hover: hover) {
+  .toast-close:hover { --hov: 1; }
 }
-.toast-bar::after {
-  content: '';
-  position: absolute; inset: 0;
-  background: linear-gradient(90deg, var(--aqua), var(--aqua-deep));
-  transform-origin: left;
+.toast-close:active { scale: 0.9; }
+.toast-close svg { width: min(1em, 21px); height: min(1em, 21px); pointer-events: none; }   /* the ✕ icon (js/toast.js): the pop-ups' rule at the tip's smaller size, 1em of its 14px text (14px at the default text size), growing with the text up to 21px in its 44px target */
+@media (max-width: 37.5em) {
+  .toast { left: var(--space-16); right: var(--space-16); bottom: var(--space-16); max-width: none; }
 }
-.toast.show .toast-bar::after {
-  animation: toastCountdown var(--toast-life, 6s) linear forwards;
+
+/* ============ FORCED COLOURS (e.g. Windows High Contrast) ============
+   The system swaps in its own palette and drops every gradient. Whatever
+   was drawn only with a background or a gradient needs a stand-in.
+   (Pop-up panel and bubble cursor: css/ui.css) */
+@media (forced-colors: active) {
+  /* the current page: the aqua bar under it is a background, which goes */
+  .nav-links a.active { text-decoration: underline 2px; text-underline-offset: 6px; }
+  /* overlays painted with a gradient alone would turn see-through */
+  .toast, .loader { background-color: Canvas; }
+  /* the depth gauge is drawn with backgrounds: give it system colours */
+  .depth-gauge .gauge-track { width: 2px; background: GrayText; forced-color-adjust: none; }
+  .depth-gauge .gauge-fill { background: CanvasText; forced-color-adjust: none; }
+  /* Still water on: the pool of light is a background, which goes */
+  html[data-still] .still-toggle,
+  html[data-still] .still-toggle:hover { forced-color-adjust: none; background-color: Highlight; color: HighlightText; }
+  html[data-still] .still-toggle::before { border-color: HighlightText; }
 }
-@keyframes toastCountdown { to { transform: scaleX(0); } }
-@media (max-width: 600px) {
-  .toast { left: 1rem; right: 1rem; bottom: 1rem; max-width: none; }
+@media (forced-colors: active) and (max-width: 56.25em) {
+  .nav-links { background-color: Canvas; }   /* the full-screen phone menu */
 }
 
 /* ============ UTILITIES ============ */
 .text-center { text-align: center; }
-.mt-3 { margin-top: 3rem; }
+/* short centred copy (/blog's topics, /contact's roles) breaks into even
+   lines rather than leaving one word under the others */
+.text-center .card-text { text-wrap: balance; }
+.mt-3 { margin-top: var(--space-48); }
 .max-800 { max-width: 800px; margin-left: auto; margin-right: auto; }
+.btn-row { display: flex; gap: var(--action-gap); justify-content: center; flex-wrap: wrap; }   /* off the scale, as .hero-cta */
+.btn-block { width: 100%; justify-content: center; }
+/* a name that must not break at its hyphen ("GPT-4"); a no-break hyphen
+   (U+2011) would do it too, but find-in-page and copying would then miss
+   the plain "GPT-4" */
+.nowrap { white-space: nowrap; }
+/* Off screen but still read by screen readers (and still sent with a form) */
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ============ HOVER COLOURS WITHOUT COLOR-MIX ============
+   A browser without color-mix() (before 2023) can't work the colours
+   above out from --hov: it gets the resting colours, and the hover and
+   focus ones at once (no fade). */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .nav-links a { color: var(--mist); }
+  .nav-logo, .mobile-menu-btn, .btn-outline { color: var(--foam); }
+  .btn-outline { border-color: var(--hairline-strong); }
+  .still-toggle, .footer-links a, .footer-social a, .toast-close { color: var(--mist); }
+  html[data-still] .still-toggle { color: var(--aqua); }
+  .card[data-modal], .card-cover, .blog-card[data-modal], .card[data-modal] .tag:not(.gold) { border-color: var(--hairline); }
+  .form-input { background: var(--panel-2); border-color: var(--hairline); }
+  .form-input:focus { background: var(--aqua-glow); border-color: var(--aqua); }
+  .card[data-modal]:has(.card-link:focus-visible),
+  .blog-card:has(.card-link:focus-visible),
+  .card[data-modal]:has(.card-link:focus-visible) .tag,
+  .card-cover:has(a:focus-visible) { border-color: var(--hairline-strong); }
+  @media (hover: hover) {
+    .nav-links a:hover, .still-toggle:hover, html[data-still] .still-toggle:hover { color: var(--foam); }
+    .nav-logo:hover, .mobile-menu-btn:hover, .footer-links a:hover, .footer-social a:hover, .toast-close:hover { color: var(--aqua); }
+    .btn-outline:hover { color: var(--aqua); border-color: var(--aqua); }
+    .card[data-modal]:hover, .card-cover:hover, .blog-card[data-modal]:hover, .card[data-modal]:hover .tag { border-color: var(--hairline-strong); }
+  }
+}

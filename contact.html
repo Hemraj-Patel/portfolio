@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contact — Hemraj Patel</title>
   <meta name="description" content="Get in touch with Hemraj Patel for cybersecurity opportunities, collaborations, and research.">
+  <!-- partial:head -->
   <meta name="theme-color" content="#134563">
+  <!-- dark only: form controls, scrollbars and autofill stay dark -->
+  <meta name="color-scheme" content="dark">
   <link rel="canonical" href="https://hemrajpatel.me/contact">
   <meta property="og:title" content="Contact — Hemraj Patel">
   <meta property="og:description" content="Get in touch with Hemraj Patel for cybersecurity opportunities, collaborations, and research.">
@@ -21,92 +24,187 @@
   <meta name="twitter:description" content="Get in touch with Hemraj Patel for cybersecurity opportunities, collaborations, and research.">
   <meta name="twitter:image" content="https://hemrajpatel.me/media/og-image.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23081521'/%3E%3Cpath d='M32 8 L52 15 V30 C52 44 43 52 32 56 C21 52 12 44 12 30 V15 Z' fill='none' stroke='%236fd8c6' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M23 31 L29 37 L42 24' fill='none' stroke='%23d8b26c' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <!-- Fonts: linked here (not @import in style.css) so the browser finds them
+       on the first pass. Only the weights in use: Fraunces 300-500 + italic 300,
+       Instrument Sans 400-600 + italic 400, JetBrains Mono 400. A new
+       weight or style needs adding to this URL. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300&amp;family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;family=JetBrains+Mono:wght@400&amp;display=swap">
+  <!-- The arrows → and ↗ (UI copy: buttons, links, "View details →") from
+       the site's own faces, at each label's weight: Google's latin subsets
+       leave them out (↓ is in them), so without this each fell back to a
+       different system font. text= asks for just those two glyphs. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;text=%E2%86%92%E2%86%97&amp;display=swap">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/ui.css">
-  <!-- the intro loader plays once per visit; later pages skip it -->
-  <script>try { if (sessionStorage.getItem('hp-dived')) document.documentElement.classList.add('dived'); } catch (e) {}</script>
+  <!-- .js: scripts run, so style.css may show the intro loader and hide the
+       fade-ins until core.js shows them (with a fail-safe if it never does).
+       .dived: the intro loader plays once per visit; later pages, and
+       arrivals on a shared #link (straight into its pop-up), skip it.
+       data-still: the visitor turned on Still water (navbar), remembered
+       across visits. .surfaced: the intro has lifted (style.css hides it and
+       lets the hero's entrance play). Timed from here, as the loader first
+       shows, so scripts that arrive late can't keep it up longer; any tap,
+       key, wheel or touch lifts it at once. A tap or click that lifts it
+       only lifts it: the click it would make is swallowed, or on a touch
+       screen it would land on whatever was under the loader.
+       .nav-late: core.js hasn't wired the navbar 3 s in, so the phone nav
+       falls back to its links as a row (style.css). -->
+  <script>
+    (function (d) {
+      d.classList.add('js');
+      try { if (sessionStorage.getItem('hp-dived')) d.classList.add('dived'); } catch (e) {}
+      if (location.hash.length > 1) d.classList.add('dived');
+      try { if (localStorage.getItem('hp-still') === '1') d.setAttribute('data-still', ''); } catch (e) {}
+      var skip = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+      function surface(e) {
+        d.classList.add('surfaced');
+        skip.forEach(function (t) { removeEventListener(t, surface, true); });
+        if (e && (e.type === 'pointerdown' || e.type === 'touchstart')) swallow();
+      }
+      // The loader stops taking the pointer as it lifts, so this press's
+      // click would land under it. Eat that click (and the press that focuses
+      // a field), until the finger lifts plus 0.4 s, a scroll takes over, or
+      // the next press starts.
+      function swallow() {
+        var next = window.PointerEvent ? 'pointerdown' : 'touchstart', timer;
+        var ends = { click: eat, mousedown: eat, pointerup: soon, touchend: soon, pointercancel: done };
+        ends[next] = done;
+        function eat(e) { e.preventDefault(); e.stopPropagation(); if (e.type === 'click') done(); }
+        function soon() { clearTimeout(timer); timer = setTimeout(done, 400); }
+        function done() {
+          clearTimeout(timer);
+          for (var t in ends) removeEventListener(t, ends[t], true);
+        }
+        for (var t in ends) addEventListener(t, ends[t], true);
+      }
+      if (d.classList.contains('dived') || matchMedia('(prefers-reduced-motion: reduce)').matches) surface();
+      else {
+        setTimeout(surface, 500);
+        skip.forEach(function (t) { addEventListener(t, surface, { capture: true, passive: true }); });
+      }
+      // core.js wires the navbar's buttons (.nav-ready). If it hasn't 3 s in
+      // (blocked or broken), .nav-late: the phone nav shows its links as a
+      // row instead, as without scripts (style.css), never no nav at all.
+      setTimeout(function () { if (!d.classList.contains('nav-ready')) d.classList.add('nav-late'); }, 3000);
+    })(document.documentElement);
+  </script>
+  <!-- /partial:head -->
 </head>
 <body>
-  <div class="loader">
+  <!-- partial:top -->
+  <a class="skip-link" href="#main">Dive to content</a>
+
+  <!-- the intro is decoration: nothing in it is read aloud -->
+  <div class="loader" aria-hidden="true">
     <div class="loader-text">HEMRAJ</div>
     <div class="loader-bar"></div>
   </div>
 
   <canvas id="caustics-canvas" aria-hidden="true"></canvas>
 
-<nav class="navbar">
+  <nav class="navbar">
     <a href="./" class="nav-logo">HEMRAJ</a>
-    <ul class="nav-links">
+    <ul class="nav-links" id="nav-links">
       <li><a href="./">Home</a></li>
       <li><a href="about">About</a></li>
       <li><a href="experience">Experience</a></li>
       <li><a href="projects">Projects</a></li>
       <li><a href="blog">Blog</a></li>
-      <li><a href="contact" class="active">Contact</a></li>
-      <li><a href="media/Hemraj_Patel_Resume.pdf" class="nav-resume" target="_blank" rel="noopener">Resume</a></li>
+      <li><a href="contact" class="active" aria-current="page">Contact</a></li>
+      <li><a href="media/Hemraj_Patel_Resume.pdf" class="nav-resume" target="_blank" rel="noopener">Resume <span class="arrow" aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
     </ul>
-    <button class="mobile-menu-btn" aria-label="Toggle menu" aria-expanded="false">
-      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <!-- Still water: stops the ocean and the other looping motion (core.js).
+         Two glyphs, one shown at a time (style.css): waves while the ocean
+         moves, flat water while it is still -->
+    <button class="still-toggle" type="button" aria-label="Still water" aria-pressed="false" title="Still water: pause the moving ocean">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="still-waves" d="M2 9.5c2.5-2.5 4.5-2.5 7 0s4.5 2.5 7 0 4.5-2.5 6 0M2 15.5c2.5-2.5 4.5-2.5 7 0s4.5 2.5 7 0 4.5-2.5 6 0"/><path class="still-flat" d="M3 10h18M7 15h10"/></svg>
+    </button>
+    <button class="mobile-menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+      <svg class="icon-open" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <svg class="icon-close" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
   </nav>
+  <!-- /partial:top -->
+
+  <main id="main">
 
   <header class="hero page-hero">
     <div class="hero-content">
       <div class="hero-label">Contact</div>
       <h1 class="hero-title">
-        <span class="line"><span>Let's</span></span>
+        <span class="line"><span>Let’s</span></span>
         <span class="line"><span><em class="accent">connect</em></span></span>
       </h1>
-      <p class="hero-subtitle">IT Analyst at Luvansh and NYU M.S. in Cybersecurity graduate (May 2026) — open to new roles.</p>
+      <p class="hero-subtitle">IT Analyst at Luvansh and NYU M.S. in Cybersecurity graduate (May&nbsp;2026)&nbsp;— open to new roles.</p>
     </div>
   </header>
 
   <section class="section section-alt">
-    <div class="grid-2" style="align-items: start; gap: 3rem;">
-      <div class="reveal">
-        <div class="section-header" style="margin-bottom: 2rem;">
+    <div class="grid-2 contact-grid">
+      <div class="contact-links reveal">
+        <div class="section-header">
           <span class="section-label">Get in touch</span>
           <h2 class="section-title">Open to <em>opportunities</em></h2>
           <p class="section-desc">For Security Analyst or GRC opportunities in New York, feel free to reach out directly.</p>
         </div>
-        <div class="card" style="margin-bottom: 1.4rem;">
-          <div class="card-title">Email</div>
+        <div class="card">
+          <h3 class="card-title">Email</h3>
           <p class="card-text"><a href="mailto:Hemraj@osiris.cyber.nyu.edu" class="link-underline">Hemraj@osiris.cyber.nyu.edu</a></p>
         </div>
-        <div class="card" style="margin-bottom: 1.4rem;">
-          <div class="card-title">LinkedIn</div>
-          <p class="card-text"><a href="https://www.linkedin.com/in/hemraj-patel/" target="_blank" rel="noopener" class="link-underline">linkedin.com/in/hemraj-patel</a></p>
+        <div class="card card-cover">
+          <h3 class="card-title">LinkedIn</h3>
+          <p class="card-text"><a href="https://www.linkedin.com/in/hemraj-patel/" target="_blank" rel="noopener" class="link-underline">linkedin.com/in/hemraj-patel <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a></p>
         </div>
-        <div class="card" style="margin-bottom: 1.4rem;">
-          <div class="card-title">Resume</div>
-          <p class="card-text"><a href="media/Hemraj_Patel_Resume.pdf" target="_blank" rel="noopener" class="link-underline">Download my resume (PDF)</a></p>
+        <div class="card card-cover">
+          <h3 class="card-title">Resume</h3>
+          <p class="card-text"><a href="media/Hemraj_Patel_Resume.pdf" target="_blank" rel="noopener" class="link-underline">Resume (PDF) <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a></p>
         </div>
         <div class="card">
-          <div class="card-title">Location</div>
+          <h3 class="card-title">Location</h3>
           <p class="card-text">New York, NY, United States</p>
         </div>
       </div>
       <div class="reveal" style="--d: 0.15s;">
-        <form id="contact-form" class="card" style="padding: 2.5rem;">
-          <!-- honeypot: invisible to humans, bots fill it and get silently ignored -->
-          <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0;">
+        <!-- Shown until js/contact-form.js has wired up the form (html.form-ready):
+             without JavaScript, or if that script fails, the form can't send.
+             The wording holds in every case it shows: no JavaScript, a blocked
+             or broken script, or scripts still arriving on a slow connection. -->
+        <div class="card form-card form-fallback">
+          <p class="card-text">Can’t load the message form? Email me at <a href="mailto:Hemraj@osiris.cyber.nyu.edu" class="link-underline">Hemraj@osiris.cyber.nyu.edu</a> instead.</p>
+        </div>
+        <form id="contact-form" class="card form-card" method="post" aria-labelledby="form-title">
+          <!-- The form's own heading, read but not shown: heading navigation
+               reaches it, and it names the form, which makes it a form
+               landmark (an unnamed form is not one) -->
+          <h2 id="form-title" class="visually-hidden">Send a message</h2>
+          <!-- Spam trap: hidden from people, screen readers and autofill (an
+               unusual name, no autocomplete, password managers told to skip it).
+               Bots fill it; contact-form.js sends it under the JSON key "company",
+               the name the Apps Script checks. -->
+          <div class="visually-hidden" aria-hidden="true">
+            <label for="hp_note_7">Leave this empty</label>
+            <input type="text" id="hp_note_7" name="hp_note_7" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore>
+          </div>
           <div class="form-group">
             <label class="form-label" for="name">Name</label>
-            <input type="text" id="name" name="name" class="form-input" placeholder="Your name" required>
+            <input type="text" id="name" name="name" class="form-input" autocomplete="name" spellcheck="false" placeholder="Jane Smith…" required>
           </div>
           <div class="form-group">
             <label class="form-label" for="email">Email</label>
-            <input type="email" id="email" name="email" class="form-input" placeholder="your@email.com" required>
+            <input type="email" id="email" name="email" class="form-input" autocomplete="email" spellcheck="false" placeholder="jane@company.com…" required>
           </div>
           <div class="form-group">
-            <label class="form-label" for="subject">Subject</label>
-            <input type="text" id="subject" name="subject" class="form-input" placeholder="Job opportunity, collaboration, etc.">
+            <label class="form-label" for="subject">Subject (optional)</label>
+            <input type="text" id="subject" name="subject" class="form-input" autocomplete="off" placeholder="Job opportunity…">
           </div>
           <div class="form-group">
             <label class="form-label" for="message">Message</label>
-            <textarea id="message" name="message" class="form-input" placeholder="Your message..." required></textarea>
+            <textarea id="message" name="message" class="form-input" autocomplete="off" placeholder="Your message…" required></textarea>
           </div>
-          <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Send message</button>
+          <button type="submit" class="btn btn-primary btn-block">Send message</button>
+          <p class="form-note" role="status" aria-live="polite"></p>
         </form>
       </div>
     </div>
@@ -117,28 +215,31 @@
   <section class="section">
     <div class="section-header center reveal">
       <span class="section-label">Availability</span>
-      <h2 class="section-title">What I'm <em>looking for</em></h2>
+      <h2 class="section-title">What I’m <em>looking for</em></h2>
     </div>
     <div class="grid-2 stagger-children max-800">
       <div class="card reveal text-center">
-        <div class="card-title">Security Analyst</div>
+        <h3 class="card-title">Security Analyst</h3>
         <p class="card-text">Monitoring and triaging alerts, tuning SIEM detections, running vulnerability management, and driving findings to resolution.</p>
       </div>
       <div class="card reveal text-center">
-        <div class="card-title">GRC Analyst</div>
-        <p class="card-text">IT audits, control mapping, risk assessments, access reviews, and policy work against NIST CSF 2.0, ISO 27001, and SOC 2.</p>
+        <h3 class="card-title">GRC Analyst</h3>
+        <p class="card-text">IT audits, control mapping, risk assessments, access reviews, and policy work against NIST&nbsp;CSF&nbsp;2.0, ISO&nbsp;27001, and SOC&nbsp;2.</p>
       </div>
     </div>
   </section>
+  </main>
 
-<footer class="footer">
+
+  <!-- partial:footer -->
+  <footer class="footer">
     <div class="footer-content">
       <div>
         <div class="footer-brand">HEMRAJ</div>
-        <p class="footer-desc">Security analyst and GRC practitioner working across audits, vulnerability management, and security operations.</p>
+        <p class="footer-desc">Security analyst and GRC practitioner working across audits, vulnerability management, and security&nbsp;operations.</p>
       </div>
       <div>
-        <div class="footer-heading">Explore</div>
+        <h2 class="footer-heading">Explore</h2>
         <ul class="footer-links">
           <li><a href="about">About</a></li>
           <li><a href="experience">Experience</a></li>
@@ -147,39 +248,47 @@
         </ul>
       </div>
       <div>
-        <div class="footer-heading">Connect</div>
+        <h2 class="footer-heading">Connect</h2>
         <ul class="footer-links">
-          <li><a href="https://www.linkedin.com/in/hemraj-patel/" target="_blank" rel="noopener">LinkedIn</a></li>
-          <li><a href="https://github.com/Hemraj-Patel" target="_blank" rel="noopener">GitHub</a></li>
-          <li><a href="media/Hemraj_Patel_Resume.pdf" target="_blank" rel="noopener">Resume</a></li>
-          <li><a href="contact">Contact</a></li>
+          <li><a href="https://www.linkedin.com/in/hemraj-patel/" target="_blank" rel="noopener">LinkedIn <span class="arrow" aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://github.com/Hemraj-Patel" target="_blank" rel="noopener">GitHub <span class="arrow" aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="media/Hemraj_Patel_Resume.pdf" target="_blank" rel="noopener">Resume <span class="arrow" aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
         </ul>
       </div>
       <div>
-        <div class="footer-heading">Contact</div>
+        <h2 class="footer-heading">Contact</h2>
         <ul class="footer-links">
+          <li><a href="contact">Send a message</a></li>
           <li><a href="mailto:Hemraj@osiris.cyber.nyu.edu">Hemraj@osiris.cyber.nyu.edu</a></li>
           <li>New York, NY</li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
-      <div class="footer-copyright">&copy; 2026 Hemraj Patel — From pool to protocol.</div>
+      <div class="footer-copyright">&copy; 2026 Hemraj Patel&nbsp;— From pool to protocol.</div>
       <div class="footer-social">
-        <a href="https://www.linkedin.com/in/hemraj-patel/" target="_blank" rel="noopener" aria-label="LinkedIn">
-          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        <a href="https://www.linkedin.com/in/hemraj-patel/" target="_blank" rel="noopener" aria-label="LinkedIn (opens in a new tab)">
+          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
         </a>
-        <a href="https://github.com/Hemraj-Patel" target="_blank" rel="noopener" aria-label="GitHub">
-          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+        <a href="https://github.com/Hemraj-Patel" target="_blank" rel="noopener" aria-label="GitHub (opens in a new tab)">
+          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
         </a>
       </div>
     </div>
   </footer>
+  <!-- /partial:footer -->
 
+  <!-- partial:scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/ocean.js"></script>
+  <script src="js/cursor.js"></script>
   <script src="js/modal-data.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/modals.js"></script>
   <!-- GoatCounter analytics: privacy-friendly, no cookies -->
   <script data-goatcounter="https://hemrajpatel.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
+          async src="//gc.zgo.at/count.js"></script>
+  <!-- /partial:scripts -->
+  <script src="js/contact-form.js"></script>
 </body>
 </html>

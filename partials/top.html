@@ -1,0 +1,32 @@
+<a class="skip-link" href="#main">Dive to content</a>
+
+<!-- the intro is decoration: nothing in it is read aloud -->
+<div class="loader" aria-hidden="true">
+  <div class="loader-text">HEMRAJ</div>
+  <div class="loader-bar"></div>
+</div>
+
+<canvas id="caustics-canvas" aria-hidden="true"></canvas>
+
+<nav class="navbar">
+  <a href="./" class="nav-logo">HEMRAJ</a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="./">Home</a></li>
+    <li><a href="about">About</a></li>
+    <li><a href="experience">Experience</a></li>
+    <li><a href="projects">Projects</a></li>
+    <li><a href="blog">Blog</a></li>
+    <li><a href="contact">Contact</a></li>
+    <li><a href="media/Hemraj_Patel_Resume.pdf" class="nav-resume" target="_blank" rel="noopener">Resume <span class="arrow" aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
+  </ul>
+  <!-- Still water: stops the ocean and the other looping motion (core.js).
+       Two glyphs, one shown at a time (style.css): waves while the ocean
+       moves, flat water while it is still -->
+  <button class="still-toggle" type="button" aria-label="Still water" aria-pressed="false" title="Still water: pause the moving ocean">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="still-waves" d="M2 9.5c2.5-2.5 4.5-2.5 7 0s4.5 2.5 7 0 4.5-2.5 6 0M2 15.5c2.5-2.5 4.5-2.5 7 0s4.5 2.5 7 0 4.5-2.5 6 0"/><path class="still-flat" d="M3 10h18M7 15h10"/></svg>
+  </button>
+  <button class="mobile-menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+    <svg class="icon-open" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <svg class="icon-close" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+</nav>

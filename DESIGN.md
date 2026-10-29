@@ -1,0 +1,1246 @@
+---
+version: alpha
+name: Hemraj-Patel-Portfolio-Pool-at-Night
+description: "A single-theme dive. The page opens at the surface in mid-water blue (#134563) and darkens to the abyss (#040d18) as you scroll. Behind the content, a canvas draws caustic light and sea life that changes with depth; a Still water switch in the navbar freezes it. Fraunces display headlines carry an italic-300 accent word or phrase in every page and section title: pool-light aqua (#6fd8c6, security and interaction) and, on the athlete headings only, medal gold (#d8b26c, athletics only); the home overview title pairs one of each. Instrument Sans carries reading text. JetBrains Mono carries the data voice (dates, tags, labels, the depth gauge) like a dive-computer readout, never below 13 px except the 10 px gauge. Content sits on tinted-glass panels that follow the water colour. Pop-ups, the thank-you box and the first-visit tip surface from the fixed abyss. This is the personal portfolio of a Security Analyst & GRC practitioner who was a national-level competitive swimmer: 'From pool to protocol'."
+
+colors:
+  # Depth-driven: js/core.js applyDepth() rewrites the runtime vars on scroll.
+  # Values are the surface, p = 0 (see Depth ramp). foam/mist/hairline are the
+  # semantic aliases components use (--foam: var(--text-strong), etc.).
+  # Key names that differ from :root: canvas-top/canvas-bottom are
+  # --bg-top/--bg-bottom; abyss, surface-raised-top and surface-raised-bottom
+  # are values, not tokens (the 1.00 stop's bg-bottom, written as a literal
+  # inside --surface-raised and --scrim, and that gradient's two stops).
+  canvas-top: "#134563"
+  canvas-bottom: "#0d344f"
+  foam: "#e8f4f7"
+  mist: "#aacedb"
+  hairline: "#e8f4f72b"
+  hairline-strong: "#e8f4f74d"
+  panel: "#1345636b"
+  panel-2: "#0d344f5c"
+  footer-ground: "#0d344fb3"
+  # Fixed accents
+  aqua: "#6fd8c6"
+  aqua-deep: "#2f8f83"
+  aqua-glow: "#6fd8c624"
+  aqua-line: "#6fd8c62e"
+  aqua-line-strong: "#6fd8c659"
+  on-aqua: "#041018"
+  gold: "#d8b26c"
+  gold-soft: "#d8b26c29"
+  # Fixed abyss surfaces (raised UI surfaces from deep water)
+  abyss: "#040d18"
+  surface-solid: "#0b2e47"
+  surface-raised-top: "#0b2e47f7"
+  surface-raised-bottom: "#040d18fa"
+  scrim: "#040d18b8"
+  # Bubble cursor (css/ui.css); the hover states use the one gold
+  bubble-ring: "#6fd8c6a6"
+  bubble-ring-press: "#6fd8c6e6"
+  bubble-glint: "#ffffffbf"
+  bubble-glint-fade: "#ffffff2e"
+  bubble-ring-hover: "#d8b26cd9"
+  bubble-shade-hover: "#d8b26c38"
+  bubble-glow-hover: "#d8b26c47"
+
+typography:
+  display-hero:
+    fontFamily: "Fraunces, Fraunces Fallback, Georgia, serif"
+    fontSize: "clamp(3rem, min(9.5vw, 17vh), 7.5rem)"
+    fontWeight: 400
+    lineHeight: 1.02
+    letterSpacing: -0.015em
+  display-page:
+    fontFamily: "Fraunces, Fraunces Fallback, Georgia, serif"
+    fontSize: "clamp(2.6rem, 7vw, 5.4rem)"
+    fontWeight: 400
+    lineHeight: 1.02
+    letterSpacing: -0.015em
+  display-stat:
+    fontFamily: "Fraunces, Fraunces Fallback, Georgia, serif"
+    fontSize: "clamp(2.4rem, 4.5vw, 3.6rem)"
+    fontWeight: 300
+    lineHeight: 1.0
+    letterSpacing: 0
+  heading-section:
+    fontFamily: "Fraunces, Fraunces Fallback, Georgia, serif"
+    fontSize: "clamp(1.625rem, 4.2vw, 3.1rem)"
+    fontWeight: 400
+    lineHeight: 1.12
+    letterSpacing: -0.01em
+  heading-sub:
+    fontFamily: "Fraunces, Fraunces Fallback, Georgia, serif"
+    fontSize: "clamp(1.3rem, 2.8vw, 2rem)"
+    fontWeight: 400
+    lineHeight: 1.15
+    letterSpacing: 0
+  heading-popup:
+    fontFamily: "Fraunces, Fraunces Fallback, Georgia, serif"
+    fontSize: "clamp(1.5rem, 2.8vw, 2rem)"
+    fontWeight: 400
+    lineHeight: 1.15
+    letterSpacing: -0.01em
+  title:
+    fontFamily: "Fraunces, Fraunces Fallback, Georgia, serif"
+    fontSize: 1.3rem
+    fontWeight: 500
+    lineHeight: 1.25
+    letterSpacing: 0
+  quote:
+    fontFamily: "Fraunces, Fraunces Fallback, Georgia, serif"
+    fontSize: 1.3rem
+    fontWeight: 300
+    lineHeight: 1.5
+    letterSpacing: 0
+  wordmark:
+    fontFamily: "Fraunces, Fraunces Fallback, Georgia, serif"
+    fontSize: 1.2rem
+    fontWeight: 500
+    lineHeight: 1.65
+    letterSpacing: 0.22em
+  tip-title:
+    fontFamily: "Fraunces, Fraunces Fallback, Georgia, serif"
+    fontSize: 1rem
+    fontWeight: 500
+    lineHeight: 1.65
+    letterSpacing: 0
+  lead:
+    fontFamily: "Instrument Sans, -apple-system, Instrument Sans Fallback, sans-serif"
+    fontSize: "clamp(1rem, 1.6vw, 1.2rem)"
+    fontWeight: 400
+    lineHeight: 1.65
+    letterSpacing: 0
+  body:
+    fontFamily: "Instrument Sans, -apple-system, Instrument Sans Fallback, sans-serif"
+    fontSize: 1.0625rem
+    fontWeight: 400
+    lineHeight: 1.65
+    letterSpacing: 0
+  body-sm:
+    fontFamily: "Instrument Sans, -apple-system, Instrument Sans Fallback, sans-serif"
+    fontSize: 1rem
+    fontWeight: 400
+    lineHeight: 1.65
+    letterSpacing: 0
+  caption:
+    fontFamily: "Instrument Sans, -apple-system, Instrument Sans Fallback, sans-serif"
+    fontSize: 0.8125rem
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: 0
+  button:
+    fontFamily: "Instrument Sans, -apple-system, Instrument Sans Fallback, sans-serif"
+    fontSize: 0.875rem
+    fontWeight: 600
+    lineHeight: 1.65
+    letterSpacing: 0.03em
+  nav-link:
+    fontFamily: "Instrument Sans, -apple-system, Instrument Sans Fallback, sans-serif"
+    fontSize: 0.875rem
+    fontWeight: 500
+    lineHeight: 1.65
+    letterSpacing: 0.04em
+  mono-label:
+    fontFamily: "JetBrains Mono, SF Mono, monospace"
+    fontSize: 0.8125rem
+    fontWeight: 400
+    lineHeight: 1.4
+    letterSpacing: 0.08em
+  mono-eyebrow:
+    fontFamily: "JetBrains Mono, SF Mono, monospace"
+    fontSize: 0.8125rem
+    fontWeight: 400
+    lineHeight: 1.65
+    letterSpacing: 0.08em
+  mono-tag:
+    fontFamily: "JetBrains Mono, SF Mono, monospace"
+    fontSize: 0.8125rem
+    fontWeight: 400
+    lineHeight: 1.3
+    letterSpacing: 0.02em
+  mono-micro:
+    fontFamily: "JetBrains Mono, SF Mono, monospace"
+    fontSize: 0.625rem
+    fontWeight: 400
+    lineHeight: 1.65
+    letterSpacing: 0.1em
+
+rounded:
+  xs: 3px
+  sm: 10px
+  md: 14px
+  lg: 18px
+  pill: 999px
+  round: 50%
+
+spacing:
+  # The spacing scale on a 4px base (--space-* in :root), named by px at
+  # the default 16px root: 2px steps below 24px, 4px steps from 24 to
+  # 48px, 8px steps from 48 to 72px. See Layout > Spacing scale.
+  space-4: 0.25rem
+  space-6: 0.375rem
+  space-8: 0.5rem
+  space-10: 0.625rem
+  space-12: 0.75rem
+  space-14: 0.875rem
+  space-16: 1rem
+  space-18: 1.125rem
+  space-20: 1.25rem
+  space-22: 1.375rem
+  space-24: 1.5rem
+  space-28: 1.75rem
+  space-32: 2rem
+  space-36: 2.25rem
+  space-40: 2.5rem
+  space-44: 2.75rem
+  space-48: 3rem
+  space-56: 3.5rem
+  space-64: 4rem
+  space-72: 4.5rem
+  # Kept exact, off the scale, and named in :root because each does one
+  # job in more than one place (see Layout > Spacing scale for why, and for
+  # the values kept exact that are written where they are used)
+  grid-gap: 1.4rem
+  action-gap: 1.1rem
+  rail: 2.4rem
+  tag-pad-y: 0.3rem
+  bar-y-slim: 0.8rem
+  footer-link-y: 0.65rem
+  popup-pad: 2.6rem
+  popup-gap: 1.6rem
+  popup-flow: 0.9rem
+  # Page rhythm and layout (fluid, not on the scale)
+  gutter: "max(clamp(1.25rem, 5vw, 5rem), calc((100% - 77.5rem) / 2))"
+  section: "clamp(5rem, 12vh, 9rem)"
+  # 1240px at the default 16px; in rem so it grows with the browser font size
+  container: 77.5rem
+  # clamp(--space-40, 6vh, --space-72)
+  header-gap: "clamp(2.5rem, 6vh, 4.5rem)"
+  card: "{spacing.space-32}"
+  form-card: "{spacing.space-40}"
+  panel: "{spacing.space-48} {spacing.space-40}"
+  # off the scale: the sides set the text column's width
+  popup: "{spacing.popup-pad} {spacing.popup-pad} {spacing.space-36}"
+  # kept exact, off the scale (see Layout > Spacing scale)
+  timeline-step: 3.2rem
+
+components:
+  skip-link:
+    backgroundColor: "{colors.aqua}"
+    textColor: "{colors.on-aqua}"
+    # the button token's family, size and weight; in CSS no letter-spacing
+    # (not the token's 0.03em) and line-height 1
+    typography: "{typography.button}"
+    rounded: "{rounded.pill}"
+    # top and bottom kept exact, off the scale (Layout > Spacing scale)
+    padding: "0.7rem {spacing.space-18}"
+  button-primary:
+    backgroundColor: "{colors.aqua}"
+    textColor: "{colors.on-aqua}"
+    typography: "{typography.button}"
+    rounded: "{rounded.pill}"
+    # top and bottom kept exact, off the scale (Layout > Spacing scale)
+    padding: "0.95rem {spacing.space-32}"
+  button-outline:
+    backgroundColor: transparent
+    textColor: "{colors.foam}"
+    typography: "{typography.button}"
+    rounded: "{rounded.pill}"
+    padding: "0.95rem {spacing.space-32}"
+  button-outline-hover:
+    backgroundColor: transparent
+    textColor: "{colors.aqua}"
+    typography: "{typography.button}"
+    rounded: "{rounded.pill}"
+  nav-resume:
+    backgroundColor: transparent
+    textColor: "{colors.aqua}"
+    typography: "{typography.nav-link}"
+    rounded: "{rounded.pill}"
+    padding: "{spacing.space-6} {spacing.space-16}"
+  popup-link:
+    backgroundColor: transparent
+    textColor: "{colors.aqua}"
+    # the button token without its tracking: no letter-spacing in CSS
+    typography: "{typography.button}"
+    rounded: "{rounded.pill}"
+    padding: "{spacing.space-10} {spacing.space-18}"
+  popup-link-hover:
+    backgroundColor: "{colors.aqua}"
+    textColor: "{colors.on-aqua}"
+    # no letter-spacing, as popup-link
+    typography: "{typography.button}"
+    rounded: "{rounded.pill}"
+  button-icon:
+    backgroundColor: "{colors.surface-solid}"
+    textColor: "{colors.mist}"
+    rounded: "{rounded.round}"
+    size: 44px
+  still-toggle:
+    backgroundColor: transparent
+    textColor: "{colors.mist}"
+    rounded: "{rounded.round}"
+    size: 44px
+  still-toggle-on:
+    # the disc; it also takes a 1.5px aqua ring and the flat-water glyph
+    backgroundColor: "{colors.aqua-glow}"
+    textColor: "{colors.aqua}"
+    rounded: "{rounded.round}"
+    size: 32px
+  card:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.foam}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.md}"
+    padding: "{spacing.card}"
+  card-more:
+    backgroundColor: transparent
+    textColor: "{colors.aqua}"
+    typography: "{typography.mono-label}"
+  project-index:
+    backgroundColor: transparent
+    textColor: "{colors.mist}"
+    typography: "{typography.mono-label}"
+  blog-card:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.foam}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.md}"
+    padding: "{spacing.card}"
+  panel-feature:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.mist}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.lg}"
+    padding: "{spacing.panel}"
+  panel-athletics:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.foam}"
+    typography: "{typography.quote}"
+    rounded: "{rounded.lg}"
+    padding: "{spacing.panel}"
+  tag:
+    backgroundColor: "{colors.panel-2}"
+    textColor: "{colors.mist}"
+    typography: "{typography.mono-tag}"
+    rounded: "{rounded.pill}"
+    # the sides stay 0.7rem, off the scale: they decide where a row of tags wraps
+    padding: "{spacing.tag-pad-y} 0.7rem"
+  tag-gold:
+    backgroundColor: "{colors.panel-2}"
+    textColor: "{colors.gold}"
+    typography: "{typography.mono-tag}"
+    rounded: "{rounded.pill}"
+    padding: "{spacing.tag-pad-y} 0.7rem"
+  tag-raised:
+    # the pop-up's tags (.tag.tag-raised): the tag on a raised surface,
+    # with a 1 px aqua-line edge; the same top and bottom, 12 px sides
+    backgroundColor: "{colors.panel-2}"
+    textColor: "{colors.mist}"
+    typography: "{typography.mono-tag}"
+    rounded: "{rounded.pill}"
+    padding: "{spacing.tag-pad-y} {spacing.space-12}"
+  chip-skill:
+    backgroundColor: "{colors.panel-2}"
+    textColor: "{colors.mist}"
+    # caption size and family; the line-height is the body's 1.65 (inherited)
+    typography: "{typography.caption}"
+    rounded: "{rounded.pill}"
+    # off the scale: the sides decide where a row of chips wraps; the top
+    # and bottom are kept exact (Layout > Spacing scale)
+    padding: "0.45rem 0.95rem"
+  eyebrow:
+    backgroundColor: transparent
+    textColor: "{colors.mist}"
+    typography: "{typography.mono-eyebrow}"
+  timeline-item:
+    backgroundColor: transparent
+    textColor: "{colors.foam}"
+    typography: "{typography.title}"
+    # no padding: roles sit {spacing.timeline-step} apart by margin-bottom
+    # (0 on the last), so each role's click area and focus ring hug its content
+  stat-tile:
+    backgroundColor: transparent
+    textColor: "{colors.foam}"
+    typography: "{typography.display-stat}"
+    # top and bottom kept exact, off the scale (Layout > Spacing scale)
+    padding: "2.6rem {spacing.space-32}"
+  popup-backdrop:
+    backgroundColor: "{colors.scrim}"
+    padding: "{spacing.space-24}"
+  popup-panel:
+    backgroundColor: "{colors.surface-solid}"
+    textColor: "{colors.mist}"
+    typography: "{typography.body}"
+    rounded: "{rounded.lg}"
+    padding: "{spacing.popup}"
+  popup-sheet-mobile:
+    backgroundColor: "{colors.surface-solid}"
+    textColor: "{colors.mist}"
+    typography: "{typography.body}"
+    rounded: "18px 18px 0 0"
+    # the sides stay 1.4rem, off the scale: they set the text column's width
+    padding: "{spacing.space-32} 1.4rem {spacing.popup-gap}"
+  popup-grab:
+    # the phone sheet's grab handle: 36 × 5 px, mist at 0.4 opacity, decorative
+    backgroundColor: "{colors.mist}"
+    rounded: "{rounded.pill}"
+    width: 36px
+    height: 5px
+  thanks-box:
+    backgroundColor: "{colors.surface-solid}"
+    textColor: "{colors.mist}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.lg}"
+    padding: "{spacing.popup}"
+  tip:
+    backgroundColor: "{colors.surface-solid}"
+    textColor: "{colors.mist}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.md}"
+    # the right side is the 44 px ✕'s room, in px as the ✕ is
+    padding: "{spacing.space-18} 44px {spacing.space-18} {spacing.space-18}"
+  nav-bar:
+    backgroundColor: transparent
+    textColor: "{colors.mist}"
+    typography: "{typography.nav-link}"
+    padding: "{spacing.space-18} {spacing.gutter}"
+  nav-bar-scrolled:
+    backgroundColor: "{colors.canvas-top}"
+    textColor: "{colors.mist}"
+    typography: "{typography.nav-link}"
+    padding: "{spacing.bar-y-slim} {spacing.gutter}"
+  footer:
+    backgroundColor: "{colors.footer-ground}"
+    textColor: "{colors.mist}"
+    typography: "{typography.body-sm}"
+    padding: "{spacing.space-72} {spacing.gutter} {spacing.space-32}"
+  text-input:
+    backgroundColor: "{colors.panel-2}"
+    textColor: "{colors.foam}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.sm}"
+    padding: "{spacing.space-14} {spacing.space-18}"
+  text-input-focused:
+    backgroundColor: "{colors.aqua-glow}"
+    textColor: "{colors.foam}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.sm}"
+  form-label:
+    backgroundColor: transparent
+    textColor: "{colors.mist}"
+    typography: "{typography.mono-label}"
+  form-note:
+    backgroundColor: transparent
+    textColor: "{colors.mist}"
+    # mono-tag size and tracking; the line-height is the body's 1.65 (inherited)
+    typography: "{typography.mono-tag}"
+  form-note-error:
+    backgroundColor: transparent
+    textColor: "{colors.foam}"
+    # body-sm with line-height 1.6
+    typography: "{typography.body-sm}"
+  marquee:
+    backgroundColor: "{colors.panel-2}"
+    textColor: "{colors.mist}"
+    typography: "{typography.mono-eyebrow}"
+    padding: "{spacing.space-18} 0"
+  depth-gauge:
+    backgroundColor: transparent
+    textColor: "{colors.mist}"
+    typography: "{typography.mono-micro}"
+    # one width on every page, wide enough for the widest readout
+    width: 2.25rem
+---
+
+## Status
+
+This file describes the design system as it exists in the working copy after the October 2026 review fixes (the spec the owner approved on 2026-10-28). It was written from `css/style.css`, `css/ui.css`, `js/*.js`, the partials and the pages, not from the review's wish list: where the review suggested something the owner declined (see "Deliberate deviations"), this file describes what the site actually does.
+
+All tokens live in the `:root` block at the top of `css/style.css` (copied in the appendix). Most front-matter colour keys are those token names; the exceptions (`canvas-top`/`canvas-bottom` are `--bg-top`/`--bg-bottom`, and `abyss` and `surface-raised-*` are values, not tokens) are noted in the front matter's comments. `css/ui.css` owns the cursor, the "View details →" affordance, the pop-ups and the thank-you box; it uses the same tokens and has no `:root` block of its own. When you change a value in the code, change it here in the same commit. To add a value, add the token to `:root` and to this file first, then use it. Spacing comes from the spacing scale (`--space-*`, on a 4px base, see Layout › Spacing scale); the values kept off it are listed there. This file holds the rules and their reasons; how values were arrived at and what was measured (the spacing scale's fold, the blog covers' brightness) is in `DESIGN-notes.md`.
+
+## Overview
+
+The site is a dive. The visitor starts near the surface of a pool at night, and every scroll goes deeper. Three layers carry the concept and are never removed:
+
+1. **The water column.** A fixed full-viewport gradient (`body::before`, `--bg-top` → `--bg-bottom`) is re-tinted on scroll by `applyDepth()` in `js/core.js`. Text, hairlines, glass panels and the footer ground are recomputed from the same 4-stop ramp, so the whole UI darkens together.
+2. **The life in it.** A fixed canvas (`#caustics-canvas`, z −1, `aria-hidden`) draws a caustic light web and creatures in depth bands (`js/ocean.js`). The surface has a water-tinted school and the odd dolphin. Open water has rays, moon jellies, seahorses, angelfish and a whale. The deep has anglerfish and oarfish. Creatures cross-fade as their band arrives, shy away from the pointer, scatter on a nearby click or tap, and (all but the whale and anglerfish) dim to a shadow while they pass behind text. The **Still water** switch in the navbar freezes the scene on a still frame.
+3. **The instruments.** A depth gauge on the right edge, a water-fill loader, an air-bubble halo around the mouse pointer that drops sinking droplets, lane-rope dividers, a skills marquee, and JetBrains Mono data labels that read like a dive computer.
+
+The UI on top of that atmosphere stays quiet. The display face is a warm optical serif (Fraunces), the reading face is a neutral grotesque (Instrument Sans), and two accents carry meaning: **aqua is security and "you can click this"; gold is athletics.** The site is dark-only (`color-scheme: dark`). Depth does the job a light/dark mode would do elsewhere.
+
+**Key characteristics**
+- Scroll-driven depth tokens: background, text, lines, glass and the footer ground all derive from one ramp.
+- One display voice. Every display heading is Fraunces, including those built in JS (pop-up, thank-you box, first-visit tip). The few label headings (footer column heads, skill-group titles, pop-up section heads) are mono uppercase labels (see Typography › Principles).
+- Every page title and section title carries one italic-300 accent word or phrase: aqua, or gold on the athlete headings. The one exception is the home overview title, "The intersection of *security* and *discipline*", which pairs an aqua and a gold accent: it is the bridge between the two worlds.
+- Two text colours (`--foam`, `--mist`). Hierarchy below that comes from size and family, never from a third, dimmer grey or from opacity.
+- Reading sizes: 17 px long-form, 16 px scanning copy, 13 px labels. Nothing meant to be read is smaller, except the 10 px depth-gauge readout.
+- Small uppercase aqua text means "clickable" ("View details →"); small labels that are not clickable are mist or foam. The one exception is the pop-up's "Link copied" pill: aqua mono capitals in an aqua-bordered pill that confirm a share and do nothing when clicked (a success state, like the form's aqua success note).
+- Tinted glass panels for content in the water. Raised UI (pop-up, thank-you box, tip) surfaces from the fixed abyss, so it reads as deeper water and never as grey chrome.
+- Eyebrow labels appear only where they add information; the ones that restated their heading were removed.
+- Pills for actions, tags and chips; 14 px cards; 18 px feature panels and pop-ups; 10 px inputs and pop-up media.
+
+## Colors
+
+### Depth ramp (runtime)
+`applyDepth(p)` in `js/core.js` (the `ZONES` table) interpolates between these stops by scroll progress `p` (0 at the top of the page, 1 at the bottom) and writes them to `<html>`'s inline style. The CSS defaults in `:root` are the `p = 0` values; the first row must match `--bg-top` and the `theme-color` in `partials/head.html`.
+
+| Stop (p) | --bg-top | --bg-bottom | --text-strong (foam) | --text-soft (mist) | caustic (alpha) |
+|---|---|---|---|---|---|
+| 0.00 (surface) | #134563 | #0d344f | #e8f4f7 | #aacedb | #6fd8c6 (.12) |
+| 0.40 | #0b2e47 | #082135 | #eaf5f8 | #a2c6d5 | #69d2c2 (.11) |
+| 0.75 | #071e30 | #051422 | #ecf6f9 | #9cc0d0 | #62c6b8 (.10) |
+| 1.00 (abyss) | #051422 | #040d18 | #eef7fa | #98bccd | #5cbeb2 (.10) |
+
+The stops are named by position, not by depth. The metres in the code's comments ("4m" surface, "12m" abyss, in `:root` and above `ZONES`) are only the colour metaphor; the depth gauge shows page depth instead, from 0 m at the top to 3 m per screen of page (at least 6 m), so its numbers don't line up with them.
+
+The script also derives these on every update:
+- `--line` (foam at 17 %) and `--line-strong` (foam at 30 %). Hairlines come from the text colour, so borders stay visible at every depth.
+- `--panel` (bg-top at 42 %) and `--panel-2` (bg-bottom at 36 %): the tinted glass that follows the water.
+- `--footer-ground` (bg-bottom at 70 %). The footer is firmer than other glass, so fish swimming behind it barely show through its text.
+- The `theme-color` meta (the browser's own bar, in Chrome on Android and installed web apps): bg-top as hex, rewritten only when the rounded colour changes, so the bar matches the solid navbar under it at every depth. While a pop-up, the phone sheet or the thank-you box is open (`body.modal-open`, which `core.js` watches) it is what the scrim makes of that water instead (`--scrim` over bg-top, as the scrollbar strip below), so the bar doesn't stay water blue above a near-black screen; it goes back to the water's colour when the overlay closes. The static `#134563` in `partials/head.html` is the first paint's.
+- For the canvas only: fish shading mixes bg-top toward foam (back 30 %, belly 62 %, fin 24 %), and the caustic strength multiplier `causticMul = 1.05 − 0.25p` (richest near the surface, dimming toward the abyss).
+
+**Two layers.** JS writes the raw names (`--bg-top`, `--bg-bottom`, `--text-strong`, `--text-soft`, `--line`, `--line-strong`, `--panel`, `--panel-2`, `--footer-ground`). Components read the semantic aliases `--foam`, `--mist`, `--hairline` and `--hairline-strong`, plus `--panel`, `--panel-2`, `--footer-ground`, `--bg-top` and `--bg-bottom` directly (the water gradient, the loader, the scrolled navbar and the phone menu). Never global find-and-replace `var(--line)`: the aliases in `:root` reference it. Under Increase Contrast the two hairline aliases are fixed instead (see Accessibility contract): a rule must set the aliases there, because `core.js` writes `--line` and `--line-strong` inline on `<html>`, which would beat it.
+
+**When it runs.** `core.js` re-tints once per scroll frame, in one `requestAnimationFrame` with the depth gauge: it reads the scroll position first, then writes the colours and the gauge, so nothing reads layout after a write. `HP.scrollDepth()` (which `ocean.js` calls every frame) divides the scroll position by the page's scrollable height, which is measured only on load, resize, font load and body resize, never per frame.
+
+### Accents (fixed)
+- **Aqua** #6fd8c6 is for security content, links, the primary CTA, the focus ring, the "View details →" / "Read post →" affordance, accent words, timeline dots, list markers in pop-ups, the gauge value and the success states (the form note's `.success`, the thank-you ring and check, and the "Link copied" pill, the only small aqua capitals that can't be clicked). About 6.0:1 on the surface water and about 10.9:1 in the abyss. (Every contrast ratio under Colors is measured against the lighter, top colour of the water at each end: #134563 at the surface, #051422 in the abyss.)
+- **Aqua deep** #2f8f83 is for the nav Resume border, the lane-rope dashes, the timeline rail's top, the gauge fill's end, the short rule under the security story, marquee separators and the scrollbar thumb on hover. It is never used for readable text; the marquee's "◦" separators (a decorative glyph in an `aria-hidden` strip) are the one glyph drawn in it.
+- **Aqua alphas.** Never write a new `rgba(111,216,198,x)` in CSS; use one of these:
+  - `--aqua-glow` (14 %): the card pointer glow, the focused-input fill, the Still water "on" disc, the tip's icon disc, button and icon glows, the tap highlight.
+  - `--aqua-line` (18 %): the border of the pop-up panel and the thank-you box (the tip's border is `--hairline-strong`, see Elevation), the close and share buttons' borders, pop-up media and pop-up tags, the rule above the pop-up's tags, the pop-up scrollbar thumb, the bubble's faint body and glow.
+  - `--aqua-line-strong` (35 %): the tip's icon ring.
+- **Gold** #d8b26c is **athletics only**:
+  - `.tag.gold` (athlete traits)
+  - `em.gold` in the athlete headings ("discipline" on the home overview, "athlete" on home and About)
+  - `.highlight.gold` (About's training line)
+  - the athletics panel's lane stripe and quote cite (home)
+  - the "Personal Story" blog category
+  - the athletics pop-up (`entry.gold` → `.modal-panel.is-gold`: kicker and section heads)
+  - the swimmer illustration (home and About), and the check mark inside the favicon's shield (the brand mark), the one place where both worlds meet. The shield illustration on About stands beside the security story, so it is all aqua, check mark included
+  - the bubble cursor's hover state (`--bubble-*-hover`), the one gold used for interaction, by the owner's choice
+
+  Gold is about 5.1:1 on the surface water. It is never on dates, other blog categories, other pop-ups' headings, nav state or security content.
+- **Gold soft** (16 %) is the border of gold tags. Their fill stays the normal tag ground (`--panel-2`): a gold-tinted fill lifted the ground too far for the small gold text.
+- **On-aqua** #041018 is text on aqua fills: the primary button, `::selection`, the skip link and hovered pop-up links. About 11.3:1.
+
+### Surfaces
+- **Glass** is the one panel recipe, shared by `.card, .blog-card, .split-visual, .athletics-visual`: one flat fill, `background: var(--panel)` (the water's top colour at 42 %), with a 1 px `--hairline` border (under Reduce Transparency the fill is the water's top colour at 94 %, nearly solid). The border is not decoration: it is the only edge between a panel and the water at every depth, so it stays.
+- **Band** is `--panel-2`, used for `.section-alt` and the marquee strip.
+- **Footer** is `--footer-ground`, with a top `--hairline`.
+- **Raised** is `--surface-raised: linear-gradient(180deg, rgba(11,46,71,.97), rgba(4,13,24,.98))`, built from the 0.40 and 1.00 stops. It is used for the pop-up panel, the thank-you box and the first-visit tip. Always pair it with `background-color: var(--surface-solid)` (#0b2e47), so forced-colours mode (which drops gradients) keeps an opaque ground. `--surface-solid` alone fills small opaque chips on raised UI: the close and share buttons, the "Link copied" pill and the pop-up's sticky-bar backing.
+- **Scrim** is `--scrim` (abyss at 72 %) with an 8 px backdrop blur behind pop-ups and the thank-you box, drawn on the backdrop's own `::before` layer (see Pop-up). Under Reduce Transparency it is firmer, the abyss at 92 %, with no blur (see Accessibility contract). The locked page keeps its scrollbar's room (`scrollbar-gutter: stable` on `html`), a strip the scrim can't reach that shows the canvas colour (body's background colour), so `body.modal-open` makes that colour the scrim over `--bg-bottom` (`color-mix()` with a relative colour; without them the strip stays `--bg-bottom`). That is the one blur on the site: the tip has none (its raised surface is 97–98 % opaque, so a blur behind it would show nothing). While the phone sheet is swiped down, its dim and its blur thin together (see Pop-up).
+- There are no neutral greys, no teal-greys and no pure black (shadows aside).
+
+### Text
+- **Foam** is for headings, titles, strong text, stat numbers, skill-group titles, feature-panel highlight lines, pop-up section heads and error notes. About 9.1:1 on the surface water and about 17:1 in the abyss.
+- **Mist** is for reading text, descriptions, labels, metadata, dates, eyebrows, the pop-up kicker, tags, chips and the footer. About 6.1:1 on the surface water and about 9.2:1 in the abyss. This is the contrast floor against the water: a dimmer tier such as rgb(140,176,192) falls to about 4.4:1 on #134563, so there isn't one. (Text in front of the whale or the anglerfish can fall below it; see Known gaps.) Opacity on text is not used.
+
+### Semantic
+- **Success** is aqua (the form note's `.success` state, the thank-you ring and check, and the pop-up's "Link copied" pill).
+- **Error** is foam text in reading type (Instrument Sans 16 px) in the form's live region, with the direct email as an aqua link. There is deliberately no UI red.
+- **Focus** is `--focus-ring: 2px solid var(--aqua)` with `--focus-offset: 3px`.
+
+### Illustration-only palette (never for UI)
+Inline SVG and canvas creatures use their own pigments:
+- **Illustrations**: swimmer skin #e8ce9d, cap shade #b98f4f, goggles #0e2233, splash #a9ead9, and the favicon tile #081521.
+- **Creatures** (`js/ocean.js`): neutrals from #060a10 (the darkest eyes) to pure white #ffffff (eye glints), with #f0fafc for the bubbles' glint; the seahorse's teals #7abeb8 and #4e8c8a; the anglerfish's lure #d2faf0; and the oarfish's red #d46a62. The classic fish are shaded from the water itself (see Depth ramp), and the jellies, the lure's halo, the bubbles' rims and the caustic web take the depth's caustic colour.
+
+The shield illustration (About) also writes aqua as literal hex and the swimmer illustration aqua and gold, plus two literal aqua alpha fills: the shield's body `rgba(111,216,198,0.08)` (About) and the swimmer's water `rgba(111,216,198,0.16)` (home and About). So a change to either accent must be repeated in `index.html`, `about.html` and the favicon in `partials/head.html`. JS-built UI icons (the tip's fish, the thank-you check, the pop-up link, share-sheet and check icons, and the close ✕ of the pop-ups, the thank-you box and the tip) draw in `currentColor`, never hex, and are styled from CSS: the thank-you icon through its own classes (`.thanks-icon`, `.thanks-check`), the pop-up's share icons through their own (`.share-link`, `.share-native`, `.share-check`: all three sit in the button from the start, `.modal-share.is-native` shows the share-sheet glyph where the button opens the share sheet and `.modal-share.is-copied` the check, so no icon is ever swapped out from under a finger), the fish through its container's class (`.toast-icon svg`, with `.toast-eye` on the fish's eye). The fish's `<svg>` carries no class of its own (see Known gaps).
+
+## Typography
+
+### Font families
+- **Fraunces** (optical size 9–144) is for every display heading (the label headings are mono, see Principles), the wordmark, the loader, stat numbers and the athletics quote. Weights 300, 400 and 500, plus italic 300 as the accent-word and quote style.
+- **Instrument Sans** is for reading text, buttons, nav, inputs, skill chips, captions and error notes. Weights 400, 500 and 600, plus italic 400. **There is no 700:** `strong, b { font-weight: 600; }`.
+- **JetBrains Mono** is the data voice: eyebrows, dates, tags, the project label, blog meta, "View details →", stat and form labels, footer headings, skill-group titles, the hero's meta line, the "Descend" hint, pop-up kicker and section heads, cite, highlight lines, the marquee, the form note, the copyright line and the depth gauge. Weight 400 only (the cite sets 400 explicitly so it doesn't inherit the quote's 300).
+- **Loading**: in `partials/head.html`, preconnects to `fonts.googleapis.com` and `fonts.gstatic.com` (crossorigin), then one stylesheet `<link>` asking for exactly `Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300`, `Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400` and `JetBrains+Mono:wght@400`, with `display=swap`. A new weight or italic must be added to that URL. A second `<link>` asks for just the arrows → and ↗ (`text=`) in Instrument Sans 400–600 and JetBrains Mono 400: Google's latin subsets leave them out (↓ is in them), so every arrow is drawn in the face and weight of its label rather than by a system font. A new arrow or symbol in UI copy goes into that `text=` list. Never use `@import` in CSS.
+- **Fallback faces**: until the web fonts arrive (`display=swap`), `Fraunces Fallback` (Georgia: roman at `size-adjust` 100 %, italic at 90 %) and `Instrument Sans Fallback` (Arial, 101.8 %, its bold for 600) stand in, declared at the top of `style.css`. Their size matches the web fonts' widths at heading and reading sizes, and their ascent and descent overrides (divided by `size-adjust`, which scales them too) give the web fonts' metrics (0.98 / 0.26 em and 0.97 / 0.25 em), so the first screen doesn't move when the fonts swap in: on a slow connection About's first section used to re-wrap and jump about 53 px (a layout shift of 0.09; now under 0.006, see `DESIGN-notes.md` › Fallback fonts). They come right after the web font in `--font-display` and after `-apple-system` in `--font-body` (Safari keeps the system face); where Georgia or Arial isn't installed (Android) the stacks go on as before. Fraunces narrows as its optical size grows, so the display sizes (the hero titles, written as separate lines) still come in a little wider: that moves nothing. A new display or body font needs them measured again.
+
+### Hierarchy
+
+| Token | Family | Size | Weight | Line | Tracking | Use |
+|---|---|---|---|---|---|---|
+| display-hero | Fraunces | clamp(3rem, min(9.5vw, 17vh), 7.5rem) | 400 | 1.02 | −0.015em | Home h1 (17vh: on a window under about 706 px tall the height sizes it, so the buttons stay on the first screen; the 3rem floor still grows with the font size): name line at min(1.06em, 15vw) (1.06em from about 340 px wide; below that 15vw, so "Hemraj Patel" stays one line down to 320 px); tagline line at 0.58em, 0.18em below, tracking −0.005em |
+| display-page | Fraunces | clamp(2.6rem, 7vw, 5.4rem) | 400 | 1.02 | −0.015em | Inner-page and 404 h1, two authored lines. Below about 362 px wide it is at most 11.5vw (never under 2.1rem, so it still grows with the text size), so the longest line, About's “The story behind”, stays one line down to about 300 px; wider, the token alone |
+| display-stat | Fraunces | clamp(2.4rem, 4.5vw, 3.6rem) | 300 | 1 | 0 | Stat numbers (Fraunces has no tabular figures: while one counts, each digit sits in a fixed cell, see Stats) |
+| heading-section | Fraunces | clamp(1.625rem, 4.2vw, 3.1rem) | 400 | 1.12 | −0.01em | Section h2. The 1.625rem floor keeps phone section titles below the hero tagline |
+| heading-sub | Fraunces | clamp(1.3rem, 2.8vw, 2rem) | 400 | 1.15 (with 0.25em above and below, so a one-line heading sits where it did at the body's 1.65) | 0 | Split-layout h3 ("Cybersecurity & research", "From pool to protocol"). The 1.3rem floor (the `title` size, at weight 400) keeps it a clear step below the section h2 above it on phones (20.8 px under 26 px); from about 857 px wide it is the `heading-popup` size |
+| heading-popup | Fraunces | clamp(1.5rem, 2.8vw, 2rem) (`heading-sub`'s size from about 857 px wide; its own 1.5rem floor below) | 400 | 1.15 | −0.01em | Pop-up title and thank-you title (both `<h2>`) |
+| title | Fraunces | 1.3rem | 500 | 1.25 (`--leading-title`; the timeline title adds 0.2em above and below, so a one-line role sits where it did at 1.65) | 0 | Card, blog-card and timeline titles: one size, one leading |
+| quote | Fraunces italic | 1.3rem (the `title` size) | 300 | 1.5 | 0 | Athletics quote |
+| wordmark | Fraunces | 1.2rem | 500 | inherited | 0.22em | "HEMRAJ" in the nav; the footer's is 1.3rem at 400 |
+| tip-title | Fraunces | 1rem (the `body-sm` size) | 500 | inherited | 0 | "Scroll to dive" |
+| lead | Instrument Sans | clamp(1rem, 1.6vw, 1.2rem) | 400 | 1.65 | 0 | Hero subtitle (max 560 px) |
+| body | Instrument Sans | 1.0625rem (17 px) | 400 | 1.65 (pop-up 1.7) | 0 | Long-form: section descriptions, split-layout paragraphs, pop-up body |
+| body-sm | Instrument Sans | 1rem (16 px) | 400 | 1.65 (error notes 1.6) | 0 | Card text, timeline org and description, excerpts, footer items and description, inputs (16 px stops iOS zoom), error notes, pop-up sub, thank-you text |
+| caption | Instrument Sans | 0.8125rem (13 px) | 400 | 1.5 (skill chips inherit 1.65) | 0 | Skill chips, tip text, figure captions |
+| button | Instrument Sans | 0.875rem | 600 | inherited | 0.03em | Buttons; pop-up links (no tracking); skip link (no tracking, line 1) |
+| nav-link | Instrument Sans | 0.875rem (the `button` size) | 500 | inherited | 0.04em | Desktop nav and Resume pill. Phone menu: Fraunces 400, 1.4rem (1.15rem on short screens) |
+| mono-eyebrow | JetBrains Mono | 0.8125rem | 400 | inherited | 0.08em (`--track-label`, as every uppercase label) | UPPERCASE: hero and section eyebrows, footer headings, skill-group titles, the "Descend" hint, marquee items |
+| mono-label | JetBrains Mono | 0.8125rem | 400 | 1.4 ("View details"; kicker 1.5; others inherit) | 0.08em | UPPERCASE data labels: dates, project label, blog meta, stat labels, form labels, "View details →", pop-up kicker and section heads (h3), cite, highlight lines, hero meta, cert-pending, "Link copied" |
+| mono-tag | JetBrains Mono | 0.8125rem | 400 | 1.3 (tags; the form note and copyright line inherit 1.65) | 0.02em | Mixed case, not uppercased: tags (Title Case, as the names they are: "Vendor Risk", "Audit Readiness"), the form note and the copyright line (sentence case) |
+| mono-micro | JetBrains Mono | 0.625rem (10 px) | 400 | inherited | 0.1em (max line 0.08em) | Depth gauge only |
+
+Every size above is a token in `:root`: the reading and label sizes (`--text-body` 17 px, `--text-body-sm` 16 px, `--text-title` 1.3rem, `--text-button` 0.875rem, `--text-label` 13 px, `--text-micro` 10 px) and the fluid display sizes (`--text-hero`, `--text-page`, `--text-section`, `--text-stat`, `--text-sub` for the split-layout h3, `--text-popup` for the pop-up and thank-you titles, `--text-lead`). The only other sizes are two literals, each used in one place: the wordmark (1.2rem in the nav, 1.3rem in the footer, up to 3.5rem in the loader) and the phone menu's links (Fraunces 1.4rem, 22.4 px; 1.15rem, 18.4 px, on a short screen, so all seven items fit; see Navigation). The menu's two sit between steps of the scale (22.4 px between `--text-title` 20.8 px and the `--text-popup` floor 24 px, 18.4 px between `--text-body` 17 px and `--text-lead`'s 19.2 px) on purpose: the open menu is the navigation set large on a screen of its own, not a heading or reading text, and 1.4rem is the size it had before the type scale was drawn up. The close ✕ and the share icons are SVG icons, not text, sized 1em of their button's text, so they grow with a larger text size beside the text they sit by: 16 px in pop-ups and the thank-you box and 14 px in the tip at the default size, capped at 24 px and 21 px (1.5×) so they stay clear of their fixed 44 px targets' rings (the sizes rendered at 1440 px are in `DESIGN-notes.md`).
+
+### Principles
+- **One display voice.** A display heading is Fraunces: the page and section titles, the split-layout h3s, the card, timeline and blog-card titles, and the pop-up, thank-you and tip titles. The one other kind is the **label heading**, a real heading set as a mono uppercase label because it names the list under it rather than opening a story: the footer's column heads (`<h2 class="footer-heading">`, `mono-eyebrow`), the skill-group titles (`<h3 class="skill-group-title">`, `mono-eyebrow`) and the pop-up's section heads (`<h3>`, `mono-label`). They are headings so heading navigation reaches them; don't restyle them in Fraunces, and don't add a third kind.
+- **Accent words carry the colour code.** Every hero title and section title has one `<em>` in italic 300: aqua by default, `em.gold` on the athlete headings. The one exception is the home overview title, which has two: "The intersection of *security* (aqua) and *discipline* (gold)", the heading that bridges the two worlds. In page titles the accent is often the whole second line ("Selected / *projects*", "You’ve drifted / *off the map*"); it is never the whole title.
+- **Mono means data, and data is readable.** Uppercase labels are always mono, at 13 px with one tracking, `--track-label` (0.08em); only the gauge's micro readout keeps 0.1em. The one uppercase text in another face is the "HEMRAJ" wordmark: Fraunces in the navbar (1.2rem), the footer (1.3rem) and the loader (up to 3.5rem), tracked 0.22em (0.35em in the loader). There is no tiny, widely tracked caps text anywhere; the gauge is the only text under 13 px.
+- **Two reading sizes plus labels.** Long-form 17 px, scanning copy 16 px, labels 13 px. Don't add in-between sizes: a new role takes the nearest token (the phone menu's links, above, are the one exception).
+- **Tracking carries meaning.** Display text tracks negative, labels slightly positive, the wordmark at 0.22em and the loader at 0.35em.
+- **Headings balance.** `text-wrap: balance` on `h1–h4`, `.card-title`, `.timeline-title`, `.blog-card-title`, `.toast-title`, the project label and the copyright line; `text-wrap: pretty` (no lone last word) on section descriptions, the heroes' lead sub-lines, the footer's description (its last two words, `security&nbsp;operations.`, joined by a no-break space, where `pretty` alone still left one at about 900 px) and timeline org lines; `text-wrap: balance` on the short centred card copy (`.text-center .card-text`: /blog's "What I write about", /contact's "What I’m looking for"). Standard names and units carry non-breaking spaces in page copy, card tags and pop-up text: SOC&nbsp;2, ISO&nbsp;27001, NIST&nbsp;CSF&nbsp;2.0, GPA&nbsp;3.57, 7.5&nbsp;miles. A name with a hyphen stays whole in a `.nowrap` span (`<span class="nowrap">GPT-4</span>`, in the project cards and the pop-up text), not with a no-break hyphen, so find-in-page and copying still meet a plain "GPT-4". Titles, labels and sub-lines (the heroes' lead sub-lines and the section descriptions included) never start a line with a dash or a separator, or leave a place name alone on a line: the space before " — " and " · " is non-breaking, and so is the one in "New York,&nbsp;NY" and "GJ,&nbsp;India" (`&nbsp;` in the pages, e.g. the home hero's sub-line "SOC operations&nbsp;— with a national athlete’s discipline", the project labels "Authentication&nbsp;— Flask web app" and the degree cards’ lines "Graduated May 2026&nbsp;· GPA&nbsp;3.57" and "GPA&nbsp;3.8&nbsp;· Ahmedabad, GJ,&nbsp;India"; `\u00a0` in the pop-up kickers, titles and subs in `js/modal-data.js`, which are plain text). A month stays with its year in a sub-line ("graduate (May&nbsp;2026)&nbsp;— open to new roles"), and an institution's name doesn't leave its last word alone on a line: the degree and badge cards write "Tandon School&nbsp;of&nbsp;Engineering". The pop-up sub-line keeps each of its parts whole, as the timeline's org line does: `modals.js` splits it after each `\u00a0· ` and `\u00a0— ` into inline-block spans (`.modal-sub span`), so a date range ("Jul&nbsp;2026&nbsp;– Present", with `\u00a0` before its en dash too), a month and year ("Jan&nbsp;2026"), a place ("Gandhinagar, GJ, India", "New&nbsp;York,&nbsp;NY") or a year range ("NYU Osiris Lab, 2024–2026") moves to the next line whole; only a part longer than the whole line (at a large text size) wraps, inside itself. A sub with no separator is plain text and wraps as usual. Running prose keeps the dash rule too: in paragraphs, list items, card text, blog excerpts and the pop-ups' `p` and `li` (HTML in `js/modal-data.js`) the space before " — " is `&nbsp;`, and in the contact form's notes (plain text in `js/contact-form.js`) `\u00a0`, so a line of prose never starts with a dash either; it breaks after the dash instead (`… of training a day&nbsp;— forged …`). The home athletics quote's attribution, "— A swimmer’s truth", is a line of its own and starts with its dash on purpose. Two places still use ordinary spaces: the pop-up tags in `js/modal-data.js` (plain text, e.g. 'NIST CSF 2.0', 'SOC 2'; `\u00a0` would work there) and About's athletics highlight line "7.5 mi / 12 km" (see Known gaps).
+- **Real typography.** … (not ...), ’ and “ ” (not straight quotes, except inside code, URLs and attributes), an en dash for date ranges ("Jul 2026 – Present"), and an em dash for breaks in prose and in "category — context" labels.
+- **Sentence case.** Every heading that describes rather than names is in sentence case, like the section titles: "Cybersecurity & research", "Governance & identity", "SIEM & vulnerability management", "Athlete’s mindset", "AI security", "Personal growth". Names keep their capitals: projects, posts, credentials, employers, job titles ("Security Analyst", "GRC Analyst") and acronyms. Captions and sub-lines follow the same rule: About's swimmer panel reads "200+ state medals · National medalist", as its pop-up's sub-line does, beside the shield panel's "Security Analyst · GRC" (a job title). A pop-up sub-line that describes is in sentence case ("Offensive + defensive training environment", "Mar 2026 · Short research paper"); one that lists the project's keywords ("PII Detection · Privacy · Chrome Extension", "Flask · OpenCV · SQLAlchemy") is a row of names, like tags, and keeps their Title Case. The label headings are typed in sentence case too ("Blue-team operations", "Standards & frameworks", "Why it matters"; "AppSec" keeps its capitals as a name), though CSS shows them in capitals, so heading lists and reader mode read them like the page's other headings. Tags are not headings: they are names and keep Title Case ("Vendor Risk", "Audit Readiness"). The other uppercase labels (eyebrows, dates, "View details →") take their case from CSS.
+
+## Layout
+
+### Container and gutters
+- `--container: 77.5rem` (1240 px at the default 16 px), `--pad-x: clamp(1.25rem, 5vw, 5rem)` and `--gutter: max(var(--pad-x), calc((100% - var(--container)) / 2))`.
+- The navbar, hero, sections and footer pad their inline sides with `--gutter`; lane dividers use it as their margin; the hero's absolutely placed meta line and "Descend" hint use it as their offset. So the logo, hero, sections, dividers and footer always align.
+- Below about 1380 px wide (86 em) the gutter is `--pad-x`; wider than that, content locks at 1240 px (77.5 rem) and the margins grow while the water keeps bleeding edge to edge.
+- **The lock is in rem**, so it grows with the browser's font size, as the em breakpoints do (see Breakpoints). In px it didn't: with a 26 px or larger default font on a wide window (1536 px at 26 px, 1920 px at 32 px), the bar's row was held at 1240 px, too narrow in em for the desktop links, while the window stayed too wide in em for the phone nav. The wordmark ran into Home and the Resume pill split over two lines. Now the content column and the navbar row keep the same width in em at every font size, so the bar either fits on one row or switches to the menu button. At the default size nothing moves.
+- Text measures: hero content 1100 px, hero subtitle 560 px, section header 720 px, section description 580 px, timeline 860 px (description 640 px), pop-up 760 px, `.max-800` 800 px, footer description 300 px.
+
+### Spacing scale
+- **One spacing scale on a 4px base** for margins, paddings, gaps and the small offsets of fixed UI (the tip, the pop-up bar's inset, the hero meta line and "Descend" hint, the depth gauge): `--space-4` 0.25rem, `--space-6` 0.375rem, `--space-8` 0.5rem, `--space-10` 0.625rem, `--space-12` 0.75rem, `--space-14` 0.875rem, `--space-16` 1rem, `--space-18` 1.125rem, `--space-20` 1.25rem, `--space-22` 1.375rem, `--space-24` 1.5rem, `--space-28` 1.75rem, `--space-32` 2rem, `--space-36` 2.25rem, `--space-40` 2.5rem, `--space-44` 2.75rem, `--space-48` 3rem, `--space-56` 3.5rem, `--space-64` 4rem, `--space-72` 4.5rem.
+- **2 px steps below 24 px, 4 px steps from 24 to 48 px, 8 px steps from 48 to 72 px.** It is not a pure 4 px grid: text and labels sit close together at the small end, where a 4 px jump would show, so 6, 10, 14, 18 and 22 are steps too. Above 48 px the steps are 56, 64 and 72: there is no `--space-52`, `--space-60` or `--space-68` (a `var()` naming one would make the browser drop that declaration without a word).
+- **Names are px at the default 16 px root.** The values are rem, so they grow with the visitor's font size, as before.
+- **The page rhythm stays fluid**: `--section-y`, `--pad-x` and `--gutter` are not on the scale. The section header's gap is clamp(`--space-40`, 6vh, `--space-72`), the split layout's clamp(`--space-32`, 6vw, 5rem), and above 700 px an inner-page hero's bottom padding clamp(`--space-40`, 5vh, `--space-56`) and the first section's top padding after it clamp(`--space-56`, 8vh, 5.5rem).
+- **Kept exact, off the scale.** The owner's rule for the scale was "visible change at most about 1 px anywhere", so a value stays as it was where its nearest step would re-wrap text or a row, or move something by more than about 1 px. Each one carries a comment in the CSS. The ones that do one job in more than one place are named in `:root` (`--grid-gap`, `--action-gap`, `--rail`, `--tag-pad-y`, `--bar-y-slim`, `--footer-link-y`, `--popup-pad`, `--popup-gap`, `--popup-flow`); the others are written where they are used. A value that recurs in unrelated jobs (0.7rem is a tag's sides, a card title's gap and the button's label-to-arrow gap; 0.45rem a pop-up list item's gap, the gap between page tags and a skill chip's top and bottom) is written out in each, so changing one job doesn't move the others.
+  - **It decides where something wraps** (the nearest step re-wrapped text or moved a tag, chip or button to another row at some window widths): the card grid gap, `--grid-gap` 1.4rem (`.grid-2`, `.grid-3`); the timeline rail's room, `--rail` 2.4rem (the dot sits at minus it); the pop-up's sides, `--popup-pad` 2.6rem (1.4rem on the phone sheet), also the thank-you box's; the pop-up list indent, 1.15rem; the page tag's sides, 0.7rem, and the gap between page tags, 0.45rem; the skill chip's sides, 0.95rem; the button's gap between label and arrow, 0.7rem; `--action-gap` 1.1rem between hero buttons, between section-end buttons (`.hero-cta`, `.btn-row`) and between the footer's social icons; the no-JS phone nav's links, 1.4rem across.
+  - **The nearest step made a box 1.6 px bigger or smaller, or moved one value 1.6 px** (the values 0.1rem off the 4 px grid, and a value 0.05rem off on both sides of a box): the pop-up's top, `--popup-pad` 2.6rem; `--popup-gap` 1.6rem under the pop-up's subtitle, above its tags' rule and under the phone sheet's content; the stat tiles' top and bottom, 2.6rem; buttons' top and bottom, 0.95rem; the skip link's, 0.7rem; skill chips', 0.45rem; the nav links', 0.3rem; the navbar's with scripts, `--bar-y-slim` 0.8rem; the phone menu's Resume pill, 0.45rem 1.6rem (0.3rem 1.3rem on a short screen); "Link copied", 0.3rem 0.8rem (its own value, not `--tag-pad-y`, so a change to the tags can't resize it) and 2.6rem above the phone sheet; the desktop nav's gaps, 2.2rem (`--space-32` from 901 to 936 px wide, see Navigation); the gap under the feature panels' 84 px illustration, 2.625rem (42 px) on About's two panels and 1.875rem (30 px) on the home athletics panel. (What each value's nearest step moved is in `DESIGN-notes.md`.)
+  - **Small moves added up down a run** (a list, a column of tiles or cards, the timeline): the footer rows, `--footer-link-y` 0.65rem (a margin, or on touch the links' own padding); the pop-up's list items, 0.45rem, and its paragraphs and lists, `--popup-flow` 0.9rem; the stat labels, 0.9rem; the form's field groups, 1.4rem; a card's gaps (title 0.7rem, tags 1.2rem above, "View details" 1.1rem above), since cards stack on phones; a role's org line, 0.85rem, and the gap between roles, 3.2rem; the skill groups, 2.2rem apart, and their titles' bottom padding, 0.6rem.
+- **Also literal, because they are geometry, not rhythm**: the 44 px hit areas' negative margins, a lifted card's hover bridge (6 px, 12 px under a project card: the 5 px lift and the tilt, see Cards and panels), the Still water disc's 6 px inset, the timeline rail and dot offsets, the grab handle, em-based offsets set against a font (the titles' half-leading, the hero tagline's 0.18em, the hero title mask's 0.15em, the loader's 0.35em), the heroes' top padding clear of the fixed navbar (8rem; clamp(5.5rem, 14vh, 8rem) on the home hero in a short window, see Hero; clamp(8rem, 17vh, 11rem) on inner pages wider than 700 px; 6.5rem on phones), `scroll-padding-top: 5rem`, the kicker's room beside the share and close buttons (104 px; 100 px on phones; in px, as the buttons are, and dropped once the kicker starts below them, see Pop-up), and the pop-up bar backing's 1rem fade.
+- **Tags share their top and bottom padding, not their sides.** Page tags and pop-up tags share `--tag-pad-y`, 0.3rem, so both are the same height. Their sides stay different (0.7rem on the page, 12 px in pop-ups): either one taking the other's sides moves tags to another row at some window widths.
+- **Compensations** (don't "tidy" them away): with the shared tag padding, page tag rows sit 0.4rem apart and pop-up tag rows 0.55rem apart, so the rows keep their pitch (on the scale's 6 and 8 px they drift 0.6 px a row); below the pop-up tags' rule the tags start `--space-22` down. The navbar's contents sit `--space-18` minus `--bar-y-slim` (5.2 px), rounded to a whole pixel (5 px, with `round()`), lower while it is clear, so the active link's 1 px underline stays on one pixel row (browsers without `round()` keep 5.2 px).
+- **How the scale was folded and checked**, with the moves measured against the copy from before it, is in `DESIGN-notes.md`.
+
+### Grids
+- `.grid-3`: 3 columns → 2 at ≤61.25em (980 px) → 1 at ≤42.5em (680 px). Gap `--grid-gap` (1.4rem). In two columns (681–980 px) a grid of three or five cards ends with one card alone: it spans the row and sits centred at one column's width (`justify-self: center`, width `(100% − --grid-gap) / 2`), not on the left beside an empty cell (the home overview and "Academic grounding", /blog's topics, /experience's credentials).
+- `.grid-2`: 2 columns → 1 at ≤42.5em. Gap `--grid-gap` (1.4rem). The contact grid is a `.grid-2` with a 3rem gap (`--space-48`), aligned to the top.
+- `.split-layout`: 1.1fr / 0.9fr with a clamp(`--space-32`, 6vw, 5rem) gap, centred vertically → 1 column at ≤56.25em (900 px). The story (`.split-content`) always comes first in the page, so it leads on phones and for screen readers; `.split-layout.reverse` (About's athlete section) shows the panel on the left, in the 1.1fr column, beside the story while the two sit side by side (`order`), and the left column comes in first there, as in the other split layouts.
+- `.stats-grid`: 3 columns → 2 at ≤56.25em → 1 at ≤32.5em (520 px).
+- `.timeline`: one column, `--rail` (2.4rem) left padding for the rail and dots (kept off the scale). Roles are stacked blocks, not two-column rows.
+- Footer: 2fr 1fr 1fr 1.4fr (gap `--space-48`, 3rem) → 2 columns at ≤56.25em (gap `--space-40`) → 1 column at ≤33.75em (540 px).
+
+### Whitespace
+The water is the whitespace. Sections separate by alternating bands (`.section-alt`) and by lane ropes, not by boxes. Section padding is `--section-y` (clamp(5rem, 12vh, 9rem)); the header-to-content gap is clamp(`--space-40`, 6vh, `--space-72`) (`--space-32` in the contact grid). Every other gap is a step of the spacing scale (above). The home hero fills the screen (`min-height: 100vh`); inner-page heroes are only as tall as their text at every width (the 404 hero keeps `min-height: 62vh` above 700 px) (see Hero).
+
+### Cards, timeline and split layouts
+- **Card grids** carry the overview (3 static cards), education and credentials (the NYU card is static, the certificates open pop-ups), projects, posts, availability and blog topics. Dated cards run newest first, as the roles do: /experience's credentials go Apr 2026, Jan 2026, Aug 2025 (Security+), May 2025 (Google, then the Data Science badge), so Security+ comes before Google there as on the home page.
+- **The timeline** carries roles (home: 3 recent; Experience: all 5).
+- **Split layouts** carry the story sections (About's profile and athlete sections, the home athlete section): text on one side, a feature panel on the other.
+- **The stats grid** is a hairline table of tiles, not cards.
+
+## Elevation & Depth
+
+| Level | Treatment | Use |
+|---|---|---|
+| 0 · In the water | No fill; text sits directly on the column | Hero, section headers, timeline, stats, split-layout text |
+| Band | `--panel-2` fill, full width | `.section-alt`, the marquee |
+| 1 · Glass | The flat glass fill (`--panel`) + 1 px `--hairline`. Every `.card` shows an aqua radial glow at the pointer (`--mx`/`--my`, 500 px circle, `--aqua-glow` → transparent at 45 %) on hover. Only clickable cards (`[data-modal]`, and the contact `.card-cover` links) lift −5 px and take a `--hairline-strong` border, on hover and on keyboard focus | Cards, blog cards, feature panels, contact cards and form |
+| Ground | `--footer-ground` + top `--hairline` | Footer |
+| 2 · Float | `--surface-raised` + `--surface-solid`, 1 px `--hairline-strong`, `--shadow-float` (0 18px 50px rgba(0,0,0,.45)), no blur | First-visit tip |
+| 3 · Surfacing | `--scrim` + 8 px blur behind; `--surface-raised` + `--surface-solid`, 1 px `--aqua-line`, `--shadow-modal` (0 30px 80px rgba(0,0,0,.6)) | Pop-up, thank-you box |
+| Light, not elevation | Timeline dot on hover/focus: `0 0 14px var(--aqua-glow), 0 0 4px var(--aqua)`. Primary button hover: `0 8px 32px var(--aqua-glow), 0 0 0 1px var(--aqua)`. Feature-panel and athletics-panel icons: `drop-shadow(0 0 18px var(--aqua-glow))`; feature panels (`.split-visual`, not the athletics panel): a soft aqua glow pooled at the bottom | Signals only |
+| Focus | 2 px solid aqua, offset 3 px | Everything focusable |
+
+There are two shadows (float and modal). Glows are light in water, not lift. Glass cards never get a drop shadow, and static cards never lift.
+
+### Decorative depth
+- **Caustics**: a jittering point grid (spacing max(70 px, min(w, h)/11)) joined into a curved refraction web. Each point's wave (phase, speed, amplitude) comes from its grid cell and a seed drawn once per page view, so the web is new on every visit but keeps its pattern through a resize: a phone's toolbar showing or hiding as the page scrolls (a resize) only adds or removes rows at the bottom, and a resize keeps the grid's spacing unless the new one would differ by more than a quarter, so dragging a window's edge only adds or removes cells (a resize event with no size change doesn't touch the canvas at all). The web is drawn at alpha `causticA × causticMul` (about .13 at the surface down to .08 in the abyss), fading toward the bottom of the screen, with 1.2 px light nodes at 75 % of that. Within 240 px of the mouse the web ripples away from it. Canvas opacity .95, device pixel ratio capped at 2.
+- **Creatures**: 6–14 of them (by window width), in three bands of the dive: surface 0–20 %, open water 20–67.5 %, the deep 67.5–100 %, each cross-fading over a 0.09 margin. Two layers: the far layer (layer ≤ .55) draws behind the web at 0.45–0.615 alpha; the near layer draws in front at 0.92. Near fish sometimes exhale a bubble. Creatures are atmosphere only: they never carry information or take pointer events.
+- **Swimming into shadow**: while a creature's outline overlaps a text block or panel (hero text, section headers, split-layout text, skill titles, cert line, buttons, cards, timeline items, blog cards, stats, feature panels, skill lists, the marquee, the footer, the navbar's logo and links while the bar is still clear, and the depth gauge's three readouts wherever it shows), it eases down to 0.18 alpha, and back up when clear. The whale and anglerfish are exempt, as the approved spec asks: they have no outline (`ext`) in `SPECIES`, so they never dim. Their bodies are not darker than the water, though: the whale's back, brow and pale belly band and the anglerfish's body are all a little lighter than the water they swim in, and the anglerfish's lure glows, so text in front of them can drop below the mist floor (see Known gaps; the comment above `SPECIES` in `js/ocean.js` still gives the old "darker than the water" reason). Text rectangles are measured on load, resize, font load, body resize and animation end, never per frame.
+- **Lane rope**: a 1 px `--hairline` divider inset by the gutter, with a 60 × 5 px rope of `--aqua-deep` dashes (8 px on, 6 px off) at 70 %.
+- **Gold lane stripe**: a 4 px repeating gold dash (10 px on, 8 px off) at 50 % across the top of the home athletics panel.
+- **Deco line**: a 56 × 1 px `--aqua-deep` rule under the About security story.
+
+## Shapes
+
+| Token | Value | Use |
+|---|---|---|
+| --radius-xs | 3 px | Small details: focus-ring corners (`:focus-visible`), the lane rope's ends |
+| --radius-sm | 10 px | Inputs, pop-up cover and figures |
+| --radius-md | 14 px | Cards, blog cards, contact form, first-visit tip |
+| --radius-lg | 18 px | Feature and athletics panels, pop-up panel and thank-you box, phone sheet top corners |
+| --radius-pill | 999 px | Buttons, nav Resume, pop-up links, tags, chips, skip link, "Link copied", scrollbar thumbs |
+| --radius-round | 50 % | Timeline dots, icon buttons, Still water toggle, tip icon disc, cursor bubble |
+
+A focused timeline role, which has no box of its own, takes `calc(var(--radius-md) + var(--focus-offset) - 0.6rem)`: its ring sits 0.6rem out with the corners of a focused card's ring (14 px + 3 px). No radius is written as a literal.
+
+## Imagery
+
+- **Where pictures live.** Photos and screenshots appear in pop-ups and on blog-card covers. Project cards, the overview and the athlete sections carry no photos or screenshots, by the owner's choice; feature panels use 84 px line illustrations instead (the shield on About's profile, the swimmer in the home athletics panel and About's athlete panel).
+- **The athlete photo** (`media/blog/athlete-journey.jpg`) is the owner's own picture: the cover of the "My Journey as an Athlete" blog card and pop-up, and of the athletics pop-up. The two pop-ups share the photo but not a name: the athletics one (kicker "Athletics", opened by "Read the full journey →" on About and home) is titled "From pool to protocol", after the story it opens from, so its tab title, a bookmark or a shared link can't be mistaken for the longer blog post's.
+- **Blog covers**: a 190 px strip at the top of the card, `object-fit: cover`, with a bottom `--hairline`; the image zooms to 1.05 over 0.6 s on hover or keyboard focus. The `<img>` carries its real `width`/`height` with `loading="lazy" decoding="async"`, except the first cover on /blog: it is on the first screen and is the page's largest paint, so it loads at once with `fetchpriority="high"` (`decoding="async"` kept). The second /blog cover stays lazy: it reaches the first screen only on desktop, and loading it at once as well made the first paint later on a slow connection (it competed with the scripts). The home page's covers are far below the fold. CSS sets it to 100 % × 100 % of the strip, so the 190 px box, not the attributes, sets its height. Covers that are white or mostly light carry `.cover-veil` (in the page HTML): a `::after` layer of `--bg-bottom` (so it follows the depth) in `multiply` at 0.4 opacity (0.3 on a `.cover-top` cover, below), positioned over the image and under the card's stretched link, ignoring the pointer, and hidden in forced colours. The certificate (home and /blog), "Welcome" (/blog) and the Zero Trust table (home and /blog) wear it, so no cover outshines the athlete photo and all sit near its level (the owner's aim: about 110–160 of 255 mean brightness, at 1440 and 390, with no near-white pixels left; the measurements are in `DESIGN-notes.md`). A cover whose readable part is at its top also carries `.cover-top` (`object-position: 50% 0`): the Zero Trust table shows its row of five pillar headings and icons (legible on desktop, a tidy abstract strip at phone width). That row is the table's coloured header band, already darker than a white cover, so a `.cover-top` cover's veil is lighter, 0.3 (at 0.4 the Zero Trust strip fell below that range). The zoom on hover or focus scales the image under the veil.
+- **Pop-up media**: the cover is full width, `height: auto`, `--radius-sm`, 1 px `--aqua-line`, loaded at once (it is the first thing in the pop-up). Figures inside the write-up use the same frame, `loading="lazy" decoding="async"`, an alt that gives what the figure shows rather than its type again (a diagram's steps and labels in words, since in the 674 px column a full-width flowchart's labels are only a few pixels tall; a screenshot's result: the package flagged and its vulnerabilities, the form's fields), so the caption that follows never repeats it, and an optional centred caption (`caption`, mist: about 7–8.4:1 on the panel's top colour, 8.4:1 at the surface and about 7:1 in the abyss, because mist darkens with depth while the raised panel stays fixed).
+- **The images themselves stay untouched**: no edited files, no duotone, no filters. The one tint is the card-cover veil above (CSS, on the card only); pop-up covers and figures, and the athlete photo everywhere, show as they are.
+- **Privacy.** Never publish a picture that exposes a third party's data: the email address in `media/projects/swiper-pii-detected.webp` is blurred and must stay that way.
+- **Sizes.** Every image carries its real `width`/`height`: blog covers in the pages, pop-up images through `imgW`/`imgH` and `w`/`h` in `js/modal-data.js` (with CSS `height: auto`), so its space is kept while it loads. `tools/check.mjs` fails on an image without them. Large screenshots ship as WebP (quality ≈82, at most 1350 px wide); the three that were over 300 KB as PNG (`llm-scan-requirements`, `swiper-ui`, `swiper-pii-detected`) were converted and the PNGs deleted.
+- **Icons.** The shield (aqua outline, gold check) is the brand mark and favicon (a data-URI SVG in `partials/head.html`); the shield drawn on About is all aqua (gold stays with athletics on the page). The social preview image is `media/og-image.png` (1200 × 630).
+
+## Components
+
+### Buttons
+- **button-primary** (`.btn.btn-primary`): an aqua pill with `--on-aqua` text and a 1 px aqua border. Every `.btn` is at most the width of its line (`max-width: 100%`, so at a very large text size its label wraps inside the pill), and below 16em its sides narrow to `--space-16`. Hover: the CTA glow, and an `.arrow` child nudges 4 px right. One primary per group.
+- **button-outline** (`.btn.btn-outline`): transparent, foam text, 1 px `--hairline-strong` border. Hover: border and text turn aqua.
+- **Magnetic pull**: on non-touch devices with motion allowed, every `.btn` except submit buttons drifts toward the pointer (at most ±min(10 px, 8 % of its width) horizontally and ±7 px vertically) and settles back on leave. Submit buttons stay put and grow to `scale(1.02)` on hover.
+- **Press**: every `.btn`, the nav Resume pill and pop-up links take `scale: 0.97` while pressed (`--dur-press`); round icon buttons (menu, Still water, close, share, tip ✕) take `0.9`. `scale` is its own property, so it adds to hover and magnetic transforms.
+- **nav-resume**: aqua text in a 1 px `--aqua-deep` pill. Hover: aqua border, `--aqua-glow` fill, foam text.
+- **popup-link**: an aqua 1 px pill; hover fills aqua with `--on-aqua` text. Labels are verbs: "View on GitHub ↗", "Open report (PDF) ↗", "Open slides (PDF) ↗", "Read the full paper (PDF) ↗", "Verify credential ↗", "View credential ↗", and "Download slides (PPTX) ↓" (a real `download` link).
+- **button-icon** (pop-up close and share): a 44 px circle on every device, opaque `--surface-solid` fill, 1 px `--aqua-line`, a mist SVG icon, `min(1em, 24px)` of the buttons' `--text-body-sm`, so 16 px at the default text size and growing with it, both icons together (the link, the share sheet's box-and-arrow on phones, the check, or the ✕; stroke 2 on a 24 grid, as the navbar's menu icon). Hover: aqua border and glyph; Close also rotates 90°. Focus ring offset 2 px.
+- **Arrows are UI copy.** The same action to the same place carries the same mark everywhere. → means "go or open here" (pages, pop-ups, "View details →", "Read post →"). ↗ means "opens in a new tab" (the Resume link in the hero, the nav pill and the footer, the contact LinkedIn and Resume cards, the footer's LinkedIn and GitHub links, every pop-up link to GitHub, a PDF or a credential). ↓ means "downloads". Every arrow glyph is `aria-hidden="true"`, and every link that opens a new tab carries a visually hidden "(opens in a new tab)". Exceptions: links whose label already says where they go without moving on ("Email me directly", a mailto; "Back to the surface" on the 404 page, which goes back home) carry no arrow, and neither does the nav (its links are the pages themselves).
+- **Groups**: the home hero has "View projects →" (primary), "Get in touch →" and "Resume ↗" (outline), at every width; all three arrows nudge on hover (the ↗ up and right, see Motion › Rules). The home closing section has "Get in touch →" (primary) and "Email me directly" (outline, mailto). Sections end with an outline button, its label a verb, where there is more: "View full experience →", "Read more about me →", "View all projects →" or "Read all posts →" (each fits on one line at 320 px). The button lines up with what it closes: centred (`.text-center`) under a grid of cards, which fills the width; under the home timeline, a left-aligned column, "View full experience →" starts where the roles' text does, past the rail (`.timeline-end`, `padding-left: var(--rail)`), at every width, except below 16em (a phone at a very large text size), where it starts at the column's edge so its unbreakable "experience" still fits the screen. The athlete sections (home and About) end with an outline "Read the full journey →": like a card link, it is a real link (`about#from-pool-to-protocol`) with `data-modal`, so a plain click opens the athletics pop-up in place and Ctrl/Cmd/middle-click opens it in a new tab.
+
+### Cards and panels
+- **card**: glass, `--radius-md`, `--space-32` (2rem) padding (its sides `--space-16` below 16em, a phone at a very large text size; see Breakpoints), `overflow: hidden`. Title in `title` (foam), text in `body-sm` (mist), tags below. Static cards (overview, NYU, Silver Oak, contact Email and Location, availability, topics, the form) glow under the pointer but never lift. Every card title is a heading, `<h3 class="card-title">` under its section h2 (the projects grid's are h2, see below), static cards included: the overview, the degrees, the blog topics, the contact cards and the availability cards, like the certificate cards, so heading navigation (VoiceOver's rotor, NVDA's H) reaches every title it can see.
+- **Clickable card** (`[data-modal="key"]`): the title is a real heading containing `<a class="card-link" href="PAGE#slug">` (the canonical page from `PAGE_OF` in `js/modals.js`). The link's `::after` (`position:absolute; inset:0; z-index:1`) stretches over the card.
+  - Card titles are short names, so none wraps past two lines at any width from 360 px (and every project and blog title is one line at 1024 px; on a 320 px phone the research card's own full title, "Adversarial ML & LLM Supply Chain Security", takes three, as does the role "Graduate Administrative Assistant", a fact); the pop-up shows the full title. Shortened (card → pop-up): "LLM PackageGuard" (sub "Package Hallucination Detection · …"), "Neuraflix" → "Neuraflix — Movie Recommendation System", "Face Authentication" → "Web Authentication via Face Recognition", "Smart Attendance System" → "Smart Attendance Management System", "Adversarial ML & LLM Supply Chain Security" (the pop-up's own title), "Operational Cyber Resilience" → "Implementing Operational Cyber Resilience in the IT Sector", "Phishing Awareness" → "Security Training: Phishing Awareness". A short name uses only words already in the full title. The credential cards follow one rule of their own: the card names the credential without its type word, which the pop-up adds ("Career Hub LeetCode Bootcamp" → "… Bootcamp Badge", "Data Science Bootcamp" → "… Bootcamp Badge", "Google Cybersecurity" → "… Certificate"; "CompTIA Security+" and "Cybersecurity Job Simulation" have none to drop). A card's tags and its pop-up's tags name a skill the same way ("Penetration Testing", "WordPress / CMS", "Python Automation", "Recommenders" on both); the pop-up may list more.
+  - Headings: `<h2>` when the card sits directly under the page h1 (the projects grid), `<h3>` under a section h2 everywhere else. Each page's heading levels form a valid outline.
+  - Plain click: opens the pop-up in place and adds the `#slug` history entry.
+  - Ctrl/Cmd/Shift-click and middle-click: open `PAGE#slug` in a new tab, which opens straight into that pop-up.
+  - Without JavaScript: the link lands on the card. On the pop-up's share page the card's first child is `<noscript><span id="slug"></span></noscript>` (on About, for the athletics pop-up's "Read the full journey →", it stands first in the "From pool to protocol" story), so `PAGE#slug` has a target there, on the page itself and from the home page's cards. Inside `<noscript>` the anchor exists only when scripts are off: with them on, a real element with the slug as its `id` would make the browser scroll a shared link's card to the top and drop focus from the pop-up to `<body>`, so the slug stays the pop-up's alone. `tools/check.mjs` fails on a share page without its anchors, on an anchor on the wrong page and on a slug used as a plain `id`. (With scripts on but `modals.js` blocked or broken, the link reaches the page, not the card; so it does with `modal-data.js` blocked or broken, since `modals.js` cancels a card link's navigation only when it has that card's entry to open.)
+  - Keyboard: one Tab stop (the link); Enter opens the pop-up.
+  - Focus: the card gets the 2 px aqua outline via `[data-modal]:has(.card-link:focus-visible)`, plus the same lift, border, glow, tag borders, label colour and "View details" nudge as hover.
+  - Never use `role="button"` or `tabindex` on a card.
+  - Hover only inside `@media (hover: hover)`: lift −5 px, `--hairline-strong` border and tag borders, and `scale: 0.985` while pressed.
+  - The lift keeps the hit area still: lifted, the card's stretched link reaches 6 px below it (12 px under a project card, whose tilt raises its lower edge up to about 5 px more) and the card stops clipping (`overflow: visible`; `min-width: 0` keeps its grid column unchanged), so the hover ends where the card's edge sits at rest (up to 5 px lower under a tilted project card). Without it, a pointer resting in a card's bottom 5 px left the lifted card, which dropped back under it and lifted again: a flicker. Nothing else in a clickable card reaches its edge, so nothing else shows: the pointer glow (`.card::before`) and the blog cover strip round their own corners. The same holds for the contact link cards.
+- **Contact link cards** (`.card-cover`, LinkedIn and Resume): the card's link is stretched over the card the same way, with the same hover lift and the focus ring on the card. The Email card is left alone, so its address stays selectable.
+- **Project card**: card + the project label (`.project-index`, "category — context", typed in sentence case and shown uppercase in `mono-label` mist; aqua on hover or focus; identical on `projects.html`, `index.html` and the pop-up kicker, e.g. "AI security — NYU Osiris Lab"; from 681 to 880 px wide (`min-width: 42.5625em` to `max-width: 55em`), where cards sit two to a row and a long label wraps while the one beside it may not, every label keeps room for two lines (`2lh`) with its text at the foot of it, next to the title, so the titles of a row line up) + a gentle 3D tilt (±2.5°, `perspective(900px)`, lifted 5 px; non-touch devices with motion allowed) + `card-more`. There is no "01 —" numbering and no media strip, and nothing beside the title: it takes the card's full text width, as every other card title does (the tilt turns the card as one surface, so it needs no room kept clear).
+- **blog-card**: glass card with the 190 px cover, then a `--space-32` content block: a meta row (`mono-label`, mist; the "Personal Story" category gold; category left, date right, and the date on a line of its own, `--space-4` below, when the row can't hold both), the title link, the excerpt (fills the space) and a "Read post →" `card-more` pinned to the foot. "Read post →" is `aria-hidden`, since the title link carries the name (as every `card-more` is). Hover/focus: lift −5 px, `--hairline-strong`, cover zoom. Blog cards have no pointer glow (it belongs to `.card`).
+- **card-more** ("View details →"): one real `<span class="card-more" aria-hidden="true">` in every clickable card and timeline item (the card's title link is the control and carries the name, so screen readers don't meet a phrase that sounds like a control Tab skips; the arrow inside needs no `aria-hidden` of its own): inline-flex with an 8 px gap, at least 1.1rem above (22 px in blog cards), `mono-label` in full aqua; nudges 4 px right on hover or keyboard focus. In cards it sits at the foot (`align-self: flex-start`): every clickable card (`.card[data-modal]`), and every card in a `.grid-2` or `.grid-3`, is a flex column whose `.card-text` takes the height the row gives it (cards in a row share one height), as the blog card's excerpt does, so the tags and "View details →" line up across a row, `--space-32` above the card's foot. Static cards end the same way: the home overview's three tag rows, and the degree cards' (home and About), sit at their cards' feet, level with each other and with the certificates' "View details →" beside the NYU card. A card alone in its row, or stacked on a phone, is as tall as its content, so nothing moves there. In timeline roles it follows the text. About 6:1 on a card at the surface and higher deeper down.
+- **panel-feature** (`.split-visual`): glass, `--radius-lg`, padding `--space-48` `--space-40` (sides `--space-16` below 16em), centred 84 px illustration (a block, so only its 2.625rem (42 px) bottom margin sets the gap to the caption; kept exact, see Spacing scale), `body-sm` mist caption and a highlight line in `mono-label` **foam** (gold on the athlete panel).
+- **panel-athletics** (`.athletics-visual`, home): its own panel, sharing only some of panel-feature's recipe: glass, `--radius-lg`, padding `--space-48` `--space-40` (sides `--space-16` below 16em), the gold lane stripe across its top, a centred 84 px swimmer with the same aqua drop-shadow (a block, 1.875rem (30 px) above the quote; kept exact, see Spacing scale), then the quote in `quote` foam and a gold `mono-label` caption, both left-aligned: a `<figure>` holding a `<blockquote>` and a `<figcaption>` ("— A swimmer’s truth"). Unlike panel-feature it has no pooled aqua glow at the bottom and its text is not centred.
+
+### Tags and chips
+- **tag**: `mono-tag` in mist on `--panel-2`, 1 px `--hairline`, pill, padding `--tag-pad-y` (0.3rem) 0.7rem; rows 0.4rem apart, tags 0.45rem apart, 1.2rem under the text above. Its border strengthens while its clickable card (`.card[data-modal]`) is hovered or focused; tags in timeline roles don't change. Pop-up tags are the `tag-raised` variant (`.tag.tag-raised`, set by `js/modals.js`, styled in `css/ui.css`): the same type, ground and top and bottom padding (`--tag-pad-y`), 12 px sides (`--space-12`), rows 0.55rem apart, and an `--aqua-line` border. Only the top and bottom padding is shared: the sides differ on purpose (see Spacing scale).
+- **tag-gold**: gold text and a `--gold-soft` border on the usual tag ground, for athlete traits only.
+- **chip-skill** (`.skill-item`): `caption` (Instrument Sans 13 px) in mist on `--panel-2`, 1 px `--hairline`, pill, padding 0.45rem 0.95rem; rows and chips 8 px apart. No hover: it isn't clickable.
+- **skill-group-title**: `mono-eyebrow` in foam over a `--hairline` rule; an `<h3>` under "Technical arsenal" (weight 400 set, not the heading's bold).
+
+### Section header
+An optional eyebrow, then `heading-section` with its accent word, then an optional description in `body` mist (max 580 px). `.section-header` is max 720 px; `.center` centres all three and drops the eyebrow's rule. The header follows its content: it is centred only over content that is itself centred or narrowed (the home stats and closing call to action, /projects' single research card while it is narrowed to 800 px, /blog's centred topic cards, /contact's centred availability cards); at 56.25em (900 px) and below the research card fills the column, so its header is left-aligned there (`.section-header.center:has(+ .card.max-800)`; an eyebrow would get its rule back); over a full-width grid of left-aligned cards, a timeline or a split layout it stays left, so the two education sections (home "Academic grounding", About "Academic background") and /experience's "Verified credentials" are all left-aligned. A page's first section title doesn't repeat its hero title: /experience opens with "From India to *New York*" (under "Professional *journey*"), /blog with "Latest *posts*" (under "Writing on *security*"); the home page keeps "Recent *writing*".
+- **Eyebrow** (`.section-label`): `mono-eyebrow` in mist after a 30 px `--hairline-strong` rule. Used only where it adds information. Kept: home "Overview", "By the numbers", "Education & credentials", "Beyond the keyboard"; About "Profile", "Beyond cybersecurity"; Contact "Get in touch", "Availability". Removed because they restated their heading: home "Experience", "Featured work", "Writing", "Contact"; About "Education"; Experience "Career", "Skills", "Certifications"; Projects "Research"; Blog "Latest posts", "Topics".
+
+### Hero
+- **Home** (`.hero`, `min-height: 100vh`, padding 8rem gutter `--space-64`):
+  - eyebrow (`.hero-label`, `mono-eyebrow` mist after a 42 px rule; 28 px at ≤30em): "Security Analyst & GRC"
+  - h1 (`display-hero`): "Hemraj Patel" / "*secures* what matters."
+  - `lead` subtitle
+  - three buttons (see Buttons)
+  - the meta line (`.hero-meta`, `mono-label` mist, bottom-left, `--space-40` up, wrapping): "Base — New York, NY", "Now — IT Analyst, Luvansh", "Status — Open to new roles". It takes no room in the flow, so the hero keeps room for it: wherever it shows, the hero is a column with a spacer above and below the content that share the free height (centring the content as before), and the lower one is never less than the meta line needs, two lines below 52em, one from 52em (it wraps up to about 820 px), plus a `--space-40` gap above it. A tall window changes nothing; on a short one (a landscape phone, a small laptop window) the content rises or the hero grows, so the meta line sits at least `--space-40` under the buttons and never over them or their taps.
+  - the "Descend" hint (bottom-right, vertical, `mono-eyebrow` mist, a 44 px line that dives every 2.2 s)
+  - At ≤43.75em (700 px) the meta line and the hint are hidden.
+  - **Short windows**: the hero's content is sized by the window's width, so on a short laptop window its buttons would sit on the bottom edge. The title is also capped by the height (`--text-hero`'s 17vh, below about 706 px tall), and from 34em to 45em tall (544–720 px) wider than 700 px the hero's top padding becomes clamp(5.5rem, 14vh, 8rem) (still clear of the navbar, which ends at 58 px), the gap under the title `--space-24` and the gap under the sub-line clamp(`--space-32`, 6vh, `--space-48`). So at 1280–1920 px wide the name, the sub-line and the whole button row fit the first screen (the room left at each height is in `DESIGN-notes.md`). Shorter than 34em (a landscape phone) they can't fit, and the usual padding keeps the fold below the buttons rather than across them. Taller than 45em nothing changes. The meta-line spacer is untouched, so the meta line still never overprints the buttons (see Known gaps for its edge).
+  - Entrance: the two title lines rise through a line mask (1 s, the second 0.12 s later, from 125 % down); the mask reaches 0.15em below each 1.02 line (a padding its negative margin gives back), so descenders (the j of "Hemraj", "journey") show in full at rest, on every page's title; the subtitle, buttons, meta line and hint fade up 18 px over 0.9 s at 0.5, 0.65, 0.9 and 1 s. All of it is held (`animation-play-state: paused`) until `html.surfaced`, so it plays as the loader lifts. So are fade-in blocks already in view behind the loader (see Motion › Reveal).
+- **Inner pages** (`.hero.page-hero`): an eyebrow naming the page ("About", "Experience", "Portfolio", "Blog", "Contact", "Depth error · 404"), a `display-page` title in two authored lines with one accent ("The story behind / the *analyst*", "Professional / *journey*", "Selected / *projects*", "Writing on / *security*", "Let’s / *connect*", "You’ve drifted / *off the map*"; two lines on the narrowest phones too, see `display-page` in Typography › Hierarchy), and an optional short `lead` (one sentence; two on the 404 page). Above 43.75em (700 px): only as tall as its text: padding clamp(8rem, 17vh, 11rem) top and clamp(`--space-40`, 5vh, `--space-56`) bottom, no margin under its last line, and the next section starts clamp(`--space-56`, 8vh, 5.5rem) down, so the first section begins on the first screen at 1440×900 and 1920×1080 (a role on /experience, the story on /about, the first project cards, the first post covers, the Email card on /contact). In a shorter window (below about 750–800 px tall) the padding sits at its floors (the owner-approved values) and only the top of the first section reaches the first screen (what shows on each page is in `DESIGN-notes.md`). Whatever of it shows there fades in as the page opens (see Motion › Reveal); the Email card and the /blog covers start just below the fold (see Known gaps). The 404 hero (nothing after it) keeps `min-height: 62vh` there. Entrance: the title rises as on the home page, but the sub-line starts with it (no delay) and the 404's buttons 0.15 s later (the home page's gap): the first section shares the first screen and fades in at once, so starting with the title the first screen comes in as one. Phones (≤43.75em): `min-height: 0`, padding 6.5rem top and `--space-24` bottom, and the next section starts `--space-32` down, so /contact shows the Email card and /experience a role on the first screen; a hero with nothing after it (404) keeps `--space-64` below.
+
+### Timeline
+A 1 px vertical rail from `--aqua-deep` fading to `--hairline-strong`. Dots are 11 px aqua rings that fill aqua with the dot glow on hover (any hover-capable pointer: `(hover: hover)`, with no pointer-precision check) or keyboard focus. Each role, in one column:
+- date (`mono-label`, mist)
+- title link (`title`)
+- org line (`body-sm` mist; each part after the employer kept whole, unless it is longer than the line: below 16em)
+- description (`body-sm` mist, max 640 px), tags and `card-more`
+
+The whole role is clickable (its title link) and opens the role's pop-up; the focus ring sits 0.6rem outside it. Roles are 3.2rem apart (a margin, so each role's click area hugs its content; kept off the scale, see Spacing scale).
+
+### Stats ("By the numbers")
+A hairline grid of six tiles (padding 2.6rem `--space-32`; sides `--space-16` below 16em). Each tile has a number (`display-stat`, foam) and a label (`mono-label`, mist, uppercase). No hover. The numbers ship as their final values in the HTML (`data-target` + `data-suffix` must match the text; `tools/check.mjs` fails otherwise). When motion is allowed, a counter drops to 0 as it enters view and counts up over 1.6 s with a quartic ease-out once 40 % of it shows; screen readers get the final value from a visually hidden copy while it counts. Fraunces has no tabular figures (`tabular-nums` does nothing in it), so while it counts each character sits centred in a cell (`.stat-cell`) as wide as the final value's character in that place, measured on the final text (kerning included, in em, and again once the web font is in): the digits stay put, the "+" or "%" moves only when the number gains a digit, and the last frame ends where the plain final text then takes over. Under reduced motion they never move.
+
+### Marquee (home)
+A `--panel-2` strip between hairlines under the hero, `aria-hidden`. Items in `mono-eyebrow` mist, each followed by an `--aqua-deep` "◦" and a `--space-48` (3rem) trailing space (not a flex gap, so the duplicated halves are exactly equal and the loop has no seam). The track holds its items twice, written so in `index.html` (so the two halves are equal with or without scripts; keep them the same), and slides by half its width over 45 s, linear, once `core.js` has wired the Still water button that stops it (`html.nav-ready`). Without scripts, or with `core.js` blocked or broken, nothing but a hover could stop it, so the strip stands still. It pauses on hover and under Still water. The hover pause is the one component hover rule outside `@media (hover: hover)` (the scrollbar thumb's aside), so on a touch screen a tap leaves a sticky `:hover` and the strip stays paused until the visitor taps elsewhere (see Known gaps).
+
+### Pop-up (detail modal)
+- **Backdrop**: padding `--space-24`, z 9000. The backdrop itself never fades: it turns visible at once on open and hidden once its contents have faded out. The scrim (`--scrim` + 8 px blur) is its own `::before` layer, which fades in and out (`--dur-mid`, `--ease-soft`), and the panel fades on its own, so it is never dimmed twice. Clicking it closes the pop-up, except the click that is the tail of the one that opened it: the second click of a double-click or double tap (`e.detail > 1`), or any click in the first 0.4 s, lands on the scrim wherever the growing panel or rising sheet isn't (yet), so it is ignored, and its `mousedown` doesn't take focus off the panel. The thank-you box's scrim does the same. Closed, it is `visibility: hidden; pointer-events: none`, and so are the close and share buttons (they take pointer events only inside `.modal-backdrop.open`), so nothing swallows taps while it fades. On open, visibility switches instantly (`visibility 0s`), so focus can land.
+- **Panel**: `--surface-raised` + `--surface-solid`, 1 px `--aqua-line`, `--radius-lg`, width min(760 px, 100 %), max-height min(84vh, 900 px), `--shadow-modal`. The panel itself scrolls (`overflow-y: auto`, `overscroll-behavior: contain`, 8 px `--aqua-line` scrollbar) and takes focus on open (`tabindex="-1"`, no outline), so arrow keys and Page Down scroll it. Opened from a card (or the "Read the full journey →" link) wider than 600 px (`.from-card`), it grows out of that card from 0.4 scale, its `transform-origin` set on the card's centre (kept on screen) by `modals.js` (`--dur-shift`, `--ease-out-cubic`), and shrinks back into it on close (`--dur-fast`, `--ease-soft`). Opening, its fade answers at once (`--dur-fast`, `--ease-out`: about half there within 40 ms), so the grow or the rise is seen from its start; closing, it fades more softly (`--ease-soft`: `--dur-fast` into its card, `--dur-mid` otherwise), so it doesn't vanish before it has moved. Reopened while it still shrinks or fades out (within those 0.25 s), it turns round from where it is on screen, as a close in mid-grow does: from the same card the running transition reverses; from another card (or by Forward, with no card) `modals.js` carries its current scale, place and opacity over to the new origin and it grows from there. Without a card (a shared link, Back/Forward) it enters from 22 px down at 0.97 scale (`--dur-base`, `--ease-out-cubic`). Phones keep the bottom sheet (below); reduced motion opens and closes it at once.
+- **Sticky bar** (`.modal-bar`): the share and close buttons (44 px) sit in a sticky strip at the top of the panel, inset `--space-18` (`--space-12` on phones), taking no room in the flow; once the panel has scrolled (`.is-scrolled`) a `--surface-solid` backing fades in behind them so text slides under a clean strip.
+- **Content** (padding `--popup-pad` (2.6rem) on the top and sides, `--space-36` at the bottom; `--popup-pad` is kept off the scale):
+  1. kicker (`mono-label`, **mist**; gold in the athletics pop-up), balanced over two lines when long. Beside the share and close buttons it keeps 104 px clear of them (100 px on phones), in px as the buttons are, so a large text size can't squeeze it into a column that breaks its words; once the buttons end above its letters (from about 145 % text, 165 % on phones) it starts below them and takes the whole line (a `clamp()` on how far the buttons overlap its first line's capitals).
+  2. title (`heading-popup`, foam, an `<h2>`: while the pop-up is open the page behind is inert, so it is all a screen reader can reach, and its outline starts at the top, h2 then h3)
+  3. sub (`body-sm`, mist; each part between its separators stays whole on a line, see Typography › Principles)
+  4. cover (`--radius-sm`, `--aqua-line`)
+  5. body (`body` at line-height 1.7, mist): `<h3>` section heads in `mono-label` **foam** (gold in the athletics pop-up), `strong` in foam, aqua list markers, figures with captions, and links as `.link-underline` (the "Hello there!" post's email address, a mailto link as everywhere else on the site)
+  - A word longer than its whole line breaks anywhere in the content (`overflow-wrap: anywhere` on `.modal-content`: an email address, "governance/risk/compliance", a credential ID at 175–200 % text on a phone), so the panel never scrolls sideways; at the default size nothing comes near its line.
+  6. tags (above them a 1 px `--aqua-line` rule)
+  7. links (`popup-link`)
+- **Behaviour** (`js/modals.js`):
+  - On open, everything outside the backdrop becomes `inert` (`HP.inertOutside`), `body.modal-open` locks the page scroll (keeping the scrollbar's room, as the phone menu does, so the page behind doesn't shift sideways) and pauses the ocean, and focus moves to the panel.
+  - On close, the page is un-inerted first, then focus returns to the card link (or the "Read the full journey →" link) that opened it. If the Back step that closes it lands on an address with a `#fragment` of its own (one typed or arriving from elsewhere), the browser moves focus to that target and starts scrolling there; `modals.js` puts focus back on the opener once the step has landed (`hashchange`) and keeps the page where it was for half a second, unless the visitor scrolls, taps or types.
+  - Escape, ✕ and the backdrop close it.
+  - Each pop-up has a `#slug`. Opening pushes a history entry and Back closes it; Forward reopens it. A shared link (`/projects#llm-packageguard`) skips the loader, scrolls its card to the centre behind the pop-up and opens straight into it, with focus inside.
+  - The document title becomes "‹title› — Hemraj Patel", or "‹title› · Hemraj Patel" when the title has an em dash of its own (the five roles, Neuraflix: "IT Analyst — Luvansh · Hemraj Patel"), so a tab, history entry or bookmark shows one em dash and the site's name stays clear. A shared link's share sheet takes the same title.
+  - Share: on touch devices with a share sheet it opens the sheet, and the button is named and drawn for that ("Share a link to this pop-up", title "Share link", and the share sheet's own glyph, a box with an arrow out of its top, `.is-native`); elsewhere it is "Copy a link to this pop-up" ("Copy link") with the chain-link icon, and copies the link, shows a check in place of the link icon (`.is-copied`; all three icons are in the button all along) and shows "Link copied" (an aqua `mono-label` pill beside the button, not clickable; up to 43.75em (700 px) wide, where a long kicker runs on under that spot, centred in the water just above the panel instead) for 1.8 s, and a visually hidden live region announces it. Above the panel it is placed against the screen only while the panel has no transform, so up to 700 px it goes at once, without its fade, when the pop-up closes or a swipe starts moving the sheet (the panel would otherwise carry it down onto the kicker as it faded). If the clipboard is unavailable, a prompt shows the link.
+- **Phone (≤37.5em, 600 px)**: a flush bottom sheet. The backdrop has `--space-14` top padding and aligns to the bottom. The content is padded `--space-32` 1.4rem `--popup-gap` (plus the safe area at the bottom). The panel is 100 % wide, max-height 88dvh, with 18 px top corners, square bottom corners and no bottom border; it rises 48 px into place; its bottom padding includes `env(safe-area-inset-bottom)`. "Link copied" shows centred just above the sheet.
+  - **Grab handle** (`.modal-grab`, `aria-hidden`): a 36 × 5 px pill in `--mist` at 0.4 opacity (`CanvasText` in forced colours), centred 6 px from the top of the sticky bar, so it stays in view while the content scrolls. Phone sheet only; never on wider screens or the thank-you box.
+  - **Swipe down to close** (`js/modals.js`, touch events):
+    - **Where a drag starts**: on the handle or anywhere in the sticky bar's strip (the buttons included), or anywhere in the content while it is scrolled to its top or has nothing to scroll. The sheet follows the finger 1:1 after an 8 px slop that only decides the direction. Content that is scrolled scrolls as before; a sideways start, or an upward one in scrollable content, is left to the browser.
+    - **Hand-over from a scroll**: a scroll that brings the content back to its top hands over in the same touch, as an iOS sheet does: if the finger goes on down, the sheet follows it from that point (not after a sideways start). Where the browser's own scroll already owns the touch (Chrome, once the content has scrolled: its moves can no longer be cancelled), the sheet takes only the travel the content can't, the finger's travel less what the content has scrolled since: pushed back up, the content scrolls under the finger while the sheet stays where it is (never above its rest, so no rubber-band there), and nothing moves twice as far as the finger.
+    - **Above its rest** it rubber-bands (Apple's curve, constant 0.55, at most 64 px), with a band of its own bottom colour under it so no gap opens.
+    - **The scrim follows it**: while it moves, the scrim's dim and blur thin together (`--sheet-dim`, 1 at rest to 0 a sheet's height down; `blur(8px × --sheet-dim)`), so the page behind is sharp by the time the sheet has gone. (Without `color-mix()` both stay full.)
+    - **Release**: it closes if it is more than 25 % of its height down or was flicked down faster than 0.5 px/ms (the finger's speed over its last 100 ms). Not by a flick after a hand-over from a scroll, which closes by the distance only: a quick swipe that scrolls back to the top and runs on a little is still fast as it lifts, and that is reading, not a flick. Nor if the finger is on its way back up as it lifts: faster than 0.05 px/ms over its last 50 ms (a short window, so a quick push back just before letting go isn't outweighed by the drag down before it, and still a few samples, so a jitter at lift-off isn't), or, after a hand-over the browser's scroll kept, more than 8 px above its lowest point. A visitor who pushes the sheet back up has changed their mind, so the direction decides, not only the place.
+    - **Closing**, it carries on from where the finger left it at the finger's speed, gathering speed (0.018 px/ms²) until it is out of sight, and then closes exactly as ✕ does (history step, inert lifted, focus back on the card link).
+    - **Otherwise it springs back** (response 0.3 s, damping 1, or 0.8 after a release faster than 0.3 px/ms), at the finger's speed (pushed back up, its speed over that last 50 ms).
+    - **Interruptible**: a finger can catch it again mid-spring or mid-exit, where it is, and so while it still rises in as it opens: it goes on from where it is on screen, and its fade-in carries on (while the script moves the sheet only its transform transition is off). The click a drag's touch would make is swallowed.
+    - **Never stuck**: a touch whose end the sheet never hears (its target left the page mid-drag) can't leave it stuck: the next touch drops it and, if it was dragging, takes the sheet over where it was left; a new touch that reuses the old one's id (Android) starts afresh too.
+    - **The other ways out**: ✕, Escape, the backdrop and Back still close it; keyboard and screen-reader behaviour is unchanged. Closed one of those ways while held or moving, it never turns back up the screen: from no lower than the closed state (48 px down) its own transition takes it there, as ✕'s close does; further down it carries on down and out from where it is (at its speed, if it was going down) while it and the scrim fade.
+- Do not rebuild it on `<dialog>.showModal()`: the top layer would sit above the bubble cursor.
+
+### Thank-you box (contact)
+After a successful send: the same backdrop and panel, but compact (`.is-compact`: max-width 440 px, centred on every screen size, no sticky bar, the close button absolutely in the corner). It rises in like the pop-up (22 px and 0.97 scale to rest): `contact-form.js` lets the browser style the new box closed before it opens it, or it would appear at once the first time. A 64 px aqua ring and check (`currentColor`), the title "Message sent" (`heading-popup`, an `<h2>`, as the pop-up's) and a `body-sm` mist line. `role="dialog"`, `aria-modal`, page inert behind it, focus moves in; Escape, ✕ or the backdrop close it, focus returns to the Send button and the form note then reads "Message sent — thank you." It opens with a history entry of its own at the same address (`{ thanks: 1 }`), so Back (Android's Back button, a swipe back) closes it as it closes a pop-up and stays on /contact, and Forward opens it again; closed with ✕, Escape or the backdrop, it steps off that entry itself (`history.back()`).
+
+### First-visit tip (toast)
+- **When it shows**: home page only, once per visit (`sessionStorage 'hp-toast'`), after the visitor scrolls past 60 % of the hero (so it never covers the hero's buttons; at a large text size, where the hero is taller and its buttons sit lower than that, it also waits until they are clear of the spot it takes, measured on a hidden copy of the tip) and the scrolling has come to rest (`scrollend`, or 150 ms without a scroll event), so one long jump (a Tab to a role far down, End) can't flash it past; and not over an open pop-up. Never under reduced motion, Increase Contrast, Reduce Transparency or Still water: it is about the moving ocean, and with the first three the ocean isn't drawn at all, so there would be no fish to click. All four are checked again when the scrolling comes to rest, so one switched on since the page loaded counts too.
+- **When it goes**: on ✕ or Escape (unless focus is in a field or a pop-up or the phone menu is open: that Escape is theirs, and one Escape never closes both), after one more screen of scrolling down, on scrolling back up into the top half of the hero (where its buttons are), or when Still water, reduced motion, Increase Contrast or Reduce Transparency is turned on. There is no timer and no countdown bar. While the phone menu is open it is hidden (`html.menu-open`) and comes back after.
+- **Position and size**: fixed bottom-right at `--space-22`, z 950, max-width 21.875rem (350 px at the default size; it grows with the text, so its lines wrap as they do at 100 %); at ≤37.5em it spans the width with `--space-16` margins. It stays a corner note at any text size: it is at most the screen's height less 6rem, so it never climbs into the navbar (on a screen too short for that, a landscape phone at a large text size, its text scrolls inside it), and below 18em (a phone at about 125–145 % text and up) its decorative icon goes, giving the text its 40 px.
+- **Focus stays clear of it**: while it shows, `toast.js` sets `--tip-room` on `<html>` (its height plus its offset from the bottom, measured again on resize) and adds `html.tip-open`, which turns that into `scroll-padding-bottom` (plus `--space-16`), so a Tab to a role or button that would land under the tip scrolls it up above the tip, as `scroll-padding-top` does for the navbar. If the focused control (for a card's link, its card) already sits where the tip lands when it appears, it is scrolled up above it once. Both go when the tip does.
+- **Surface**: Float level (see Elevation), `--radius-md`, padding `--space-18` 44 px `--space-18` `--space-18` (the right side is the 44 px ✕'s room, in px as the ✕ is). It slides up 16 px and fades in over 0.5 s.
+- **Content**: a 40 px icon disc (`--aqua-glow` fill, `--aqua-line-strong` ring, a fish drawn in `currentColor` aqua with a foam eye); the title "Scroll to dive" (`tip-title`, foam); the `caption` text "Click near a fish to scatter the school. New creatures live deeper down." ("Tap near a fish …" on touch); a 44 × 44 ✕ in the corner (a 14 px icon at the default text size, growing with it up to 21 px, as the pop-up's icons do; mist, aqua on hover).
+- **Semantics**: an `<aside aria-label="Tip">`, placed right after `<main>` (so in the Tab and reading order it comes after the page's content and before the footer), whose text sits in a `role="status"` region, filled after it is on the page so it is announced.
+- **Focus**: if its ✕ has focus as it goes (Enter on it, Escape, scrolling on), focus returns to the element focused before it, without scrolling, or to `<main>` (focusable only until focus leaves it, as after the skip link), never to `<body>`, which would send the next Tab, and a screen reader, back to the top.
+
+### Navigation
+- **Desktop**:
+  - Fixed and transparent at the top. Past 30 px of scroll (`.scrolled`) it becomes solid `--bg-top` with a bottom `--hairline`, and its padding slims from `--space-18` to `--bar-y-slim` (0.8rem), over 0.4 s (`--dur-shift`, `--ease-soft`). Only opacity and translate move: the solid ground and its edge are a `::before` layer behind the contents that fades in (it has no colour transition, so it follows the water colour exactly), and with scripts the bar's box always has the `--bar-y-slim` padding while its contents sit 5 px lower at the top (`--space-18` minus `--bar-y-slim`, 5.2 px, rounded to a whole pixel so the current page's 1 px underline stays on one pixel row; see Spacing scale › Compensations) and glide up (`translate`; not the phone menu, which is the full-screen overlay). Without scripts the bar never turns solid and keeps its `--space-18` padding, so it isn't fixed either: it sits at the top of the page (`position: absolute`, so it still takes no room and nothing under it moves) and scrolls away with it, rather than printing its wordmark and links over the text on a clear ground. So too when `core.js` hasn't wired the nav 3 s in (`html.nav-late`, see Phone). The links sit 2.2rem apart (`--space-32` from 901 to 936 px wide, see Order below). On a touch screen this wide (`(pointer: coarse)`: a tablet in landscape, a touch laptop) the wordmark, each link and the Resume pill (28–32 px tall, "Blog" 33 px wide) get an invisible centred band of at least 44 × 44 (`::before`), as the phone nav does, so nothing moves; the bar is 58 px tall and the links at least 32 px apart, so no two bands meet.
+  - Wordmark (`wordmark`, foam; aqua on hover) on the left. Links in `nav-link`, mist → foam on hover, with a 1 px aqua underline that wipes in from the left and shrinks back to it as the pointer leaves: one `transform-origin` both ways, so a hover that ends (or starts again) part-way reverses from where the bar is rather than jumping to the link's other end.
+  - **Current page**: foam text with the aqua underline shown in full (`class="active" aria-current="page"`, written by `tools/sync-partials.mjs`). In forced colours it is a 2 px text underline.
+  - Order: wordmark, Home, About, Experience, Projects, Blog, Contact, the Resume pill ("Resume ↗": opens the PDF in a new tab; it fits beside the other links down to 901 px), the Still water toggle. Home is shown at every width. Just above the phone layout, from 901 to 936 px wide (56.3125em–58.5em), the links sit `--space-32` apart instead of 2.2rem: at 901 px the 2.2rem gaps left the wordmark 15 px before Home, so "HEMRAJ Home" read as one cluster, and with the closer links it keeps about 35 px, more than the links' 32. From about 924 px (936 px beside a 17 px classic scrollbar) 2.2rem fits with the wordmark further away than that.
+  - Keep the bottom border: it is the bar's only edge against the water.
+- **Phone and tablet (≤56.25em, 900 px)**:
+  - Visible bar: wordmark, Still water toggle, menu button (a 44 × 44 hit area around the 24 px icon, with negative margins so the bar's height and the icon's position don't change; foam, aqua on hover; hamburger ↔ ✕; `aria-expanded`, `aria-controls="nav-links"`). The wordmark's line is 32 px tall, so its tap target is a 44 px band centred on it (a `::before`, `height: max(100%, 44px)`), which moves nothing; so is each menu link's (its underline stays where it was). Not in the no-script row of links, where the rows sit closer.
+  - Open menu: a full-screen overlay in the water gradient, links in Fraunces 400 at 1.4rem, `--space-32` apart, centred while they fit. On a short screen (≤32em tall) they tighten to 1.15rem in 44 px rows with no gap between them (each row a link's whole 44 px target, so the targets meet without overlapping and leave no dead strip; the 7 rows take 308 px), and the list scrolls inside itself if they still don't fit. It answers the tap at once, fading in over 0.25 s on `--ease-out` (`--dur-fast`), and fades out more softly over 0.4 s (`--dur-shift`, `--ease-soft`).
+  - One `setMenu(open)` controls it: `.open`, `aria-expanded`, body scroll lock (the page keeps its scrollbar's room, `scrollbar-gutter: stable` on `html`, so where scrollbars take room, as on a desktop window this narrow, the ✕ appears exactly where the hamburger was and nothing in the bar moves), `html.menu-open`, and everything except the menu, its button and the Still water toggle `inert`. Focus moves to the first link; Escape closes it and returns focus to the button; a link click closes it; widening or rotating past the breakpoint always closes it and releases the scroll lock. Closed, it is `pointer-events: none`.
+  - **Back closes it**, as it closes a pop-up, and stays on the page: opening it adds a history entry at the same address (`{ menu: 1 }`), so Back (Android's Back button, a swipe back) steps off it, the menu closes and focus returns to the button; Forward opens it again. Closed any other way (✕, Escape, widening, the Resume link, which opens a tab), it steps off that entry itself (`history.back()`). A link to another page steps off it first and goes once it has, so the entry never stays in the history: Back from that page returns here with the menu closed (and the page still in the back/forward cache).
+  - A pop-up that opens while the menu is open (Forward, an edited address) closes the menu first (`HP.closeMenu`, called by `modals.js`), so the pop-up is never left inside the menu's inert page.
+  - Without JavaScript the menu button is hidden and the links show as a wrapping row under the wordmark, in `nav-link` type as on desktop (the Resume pill too). The bar then sits in the page flow and scrolls away (fixed, it would cover the text on a clear ground, since its solid scrolled look needs scripts), and the hero gives back the 4.2rem it keeps clear for the fixed bar. The footer also links every inner page.
+  - With scripts on, the menu button and the Still water toggle stay `visibility: hidden` until `core.js` has wired them up (`html.nav-ready`), so a blocked or broken `core.js` leaves no dead button and nothing in the bar moves when they appear. `core.js` wires the navbar as soon as it runs, not on `DOMContentLoaded` (the scripts sit at the end of `<body>`, so the bar is already parsed): a slow script after it (`ocean.js`, `modal-data.js`, `modals.js`) can't hold the buttons back or set off the fall-back below. If `core.js` hasn't 3 s in, the `<head>` script adds `html.nav-late` and the phone nav falls back to the row of links it shows without JavaScript (the two buttons go, the bar takes its no-script padding), so it never has no nav at all; should `core.js` still arrive, `nav-ready` ends the fall-back. On desktop it changes only the bar's position: it scrolls away with the page, as without scripts.
+- **No `backdrop-filter` or `transform` on `.navbar`**: either would make it the containing block for the fixed phone menu inside it. (Its slimming moves the contents with `translate`, never the bar.)
+- **Skip link**: the first focusable element on every page is "Dive to content" (an aqua pill, top-left, z 10001, above the loader), targeting `<main id="main">`. Every page wraps its content between the top and footer partials in that `<main>`, and `html { scroll-padding-top: 5rem }` keeps focused items and `#targets` clear of the fixed navbar. With scripts, `core.js` moves focus into `<main>` itself (`tabindex="-1"` only until focus leaves it, and no ring round the page) rather than following `#main`, so no `#main` history entry is left for a pop-up's closing Back step to land on; without scripts the plain link does the job. On the 404 page it is written `404#main` (see 404 page).
+
+### Still water toggle
+A 44 px icon button (a 20 px glyph) in the navbar after the links (before the menu button on phones), with `aria-label="Still water"`, `aria-pressed` and a `title` that says what a click will do. Negative margins keep the navbar height and line the icon up with the right gutter.
+- **Off**: two wave lines in mist, foam on hover.
+- **On**: the state shows by shape, not only by colour (a phone never shows the `title`). The waves lie flat (a long and a short straight line: still water; the svg holds both glyphs and `html[data-still]` picks one) and turn aqua, on a 32 px `--aqua-glow` disc ringed by a 1.5 px aqua line (`::before`, about 6:1 against the water). On hover the glyph turns foam, as in the off state, while the disc and ring stay, so the state still shows (an aqua glyph on a stronger disc, such as `--aqua-line-strong`, falls under 3:1). In forced colours: Highlight disc, HighlightText glyph and ring, hovered or not.
+- **State**: `html[data-still]`, saved in `localStorage['hp-still']` and applied by the `<head>` script before first paint, so it is remembered across visits and correct from the first frame. Other scripts hear about changes through the `hp:still` event.
+- **When on**: the ocean freezes on a still frame that still matches the depth (creatures of the current band, recoloured as the page scrolls and redrawn on resize with the same light web: a phone's toolbar coming and going as the page scrolls changes nothing visible). The still frame is drawn the moment Still water turns on, without the pointer's ripple in the light web and with every fade settled, so whatever the switch changes changes with the click and the first scroll after it only recolours the frame; clicks no longer scatter anything; the marquee and the "Descend" line stop; the first-visit tip doesn't appear (and closes if showing).
+- Turned off, the ocean moves on from the still frame and the pointer's ripple eases back in (see Motion › Signature motion).
+- Separately, the ocean pauses while a pop-up or the thank-you box is open and resumes after; a resize or a rotation meanwhile draws the paused frame again (it moves nothing), so the water behind the scrim never goes blank. Its motion follows elapsed time with `dt` capped at 3 frames, so nothing jumps after a pause.
+- Hidden without JavaScript and under reduced motion (nothing loops then), and kept out of sight until `core.js` has wired it up (`html.nav-ready`).
+
+### Footer
+- **Ground and padding**: `--footer-ground` with a top `--hairline`, padding `--space-72` gutter `--space-32`.
+- **Columns**: wordmark (Fraunces 1.3rem, tracked 0.22em) + description (`body-sm` mist, max 300 px); Explore (About, Experience, Projects, Blog); Connect (LinkedIn, GitHub, Resume); Contact ("Send a message", the link to /contact, then the email address and "New York, NY"). Each name means one thing in the footer: the Contact page's link sits under the Contact heading, named for what it does, so the word "Contact" is never both a link and the heading of another column.
+- **Headings**: `mono-eyebrow` mist, as `<h2 class="footer-heading">` (weight 400 set, not the heading's bold), so heading navigation reaches Explore, Connect and Contact.
+- **Items**: every item, link or plain text ("New York, NY"), is `body-sm` mist, set on the `<li>`. The new-tab links (LinkedIn, GitHub, Resume) end in an `aria-hidden` "↗". Links are `inline-block`, and on hover turn aqua and nudge 4 px right (`translate`, so nothing reflows). On coarse pointers each row becomes a ~47 px tap target (the gap moves into the links' padding; the plain row gets the same padding to line up), and each link is at least 44 px wide (`min-width`: only "Blog", 33 px, is narrower as a word), its text where it was, at the left.
+- **Bottom row**: "© 2026 Hemraj Patel — From pool to protocol." in `mono-tag` mist (sentence case, balanced over two lines on phones), and the LinkedIn and GitHub icons (20 px, `aria-hidden`, `focusable="false"`; mist → aqua with a −3 px lift on hover; 44 × 44 targets on coarse pointers).
+
+### Forms (contact)
+- **Name**: a visually hidden `<h2 id="form-title">Send a message</h2>` opens the form and names it (`aria-labelledby="form-title"`), so heading navigation reaches the page's main task and the form is a form landmark (an unnamed one is not). Nothing on screen changes; the outline stays h1 › h2 (with the contact cards' h3s) › h2 › h2.
+- **Label**: `mono-label` (uppercase) in mist, `--space-8` above the field. "Subject (optional)".
+- **Input**: `body-sm` (16 px, which stops iOS zoom) in foam on `--panel-2`, 1 px `--hairline`, `--radius-sm`, padding `--space-14` `--space-18`. Placeholder in mist, an example ending in "…" ("Jane Smith…", "jane@company.com…", "Job opportunity…", "Your message…"), short enough to show whole, ellipsis included, in the narrowest field (160 px of text at 320 px wide). Name and email carry `autocomplete="name"`/`"email"` and `spellcheck="false"`; Subject and Message are free text and carry `autocomplete="off"`, so form history doesn't offer stale entries.
+- **Focus**: `outline: 2px solid var(--aqua); outline-offset: 2px; border-color: var(--aqua); background: var(--aqua-glow)`. A real outline, so forced colours keep it.
+- **Textarea**: min-height 140 px, vertical resize.
+- **Required fields**: Name, Email and Message are `required`. A Name or Message of only spaces counts as empty: on Send, `contact-form.js` gives that field the browser's own empty-field message (`setCustomValidity`, with the text read from a blank required field of the same kind, so it is worded and translated as the browser words it for an empty Email: "Please fill out this field." in Chrome and Edge, which is also the fallback) and focus, and sends nothing; typing in it clears the message.
+- **Submit**: `button-primary` full width (`.btn-block`), "Send message". While sending it reads "Sending…" with `aria-disabled="true"` (not `disabled`, which would drop focus) and a sending guard; focus stays on it. The note says it too, for screen readers that don't announce a focused button's new name (VoiceOver) or when Enter was pressed in a field: a visually hidden "Sending your message…" (`.form-note.sending`, which keeps the note's empty spacing and isn't scrolled to, so nothing on screen changes). The result replaces it; a success clears it as the thank-you box opens.
+- **Note**: a permanent `<p class="form-note" role="status" aria-live="polite">` under the button, `mono-tag` mist centred, empty with no margin until used, scrolled into view when filled. `.success` is aqua. Errors (`.error`) are full sentences in `body-sm` foam, left-aligned, ending in an aqua mailto link built from DOM nodes (underlined at rest, as a link inside a sentence; the underline thickens to 2 px on hover): offline ("You’re offline …"), a 25 s timeout ("… may not have been sent"), or a failed send. The typed text is kept on every failure.
+- **Honeypot**: `hp_note_7`, labelled "Leave this empty", visually hidden and `aria-hidden`, `tabindex="-1"`, `autocomplete="off"` and ignored by password managers; sent to the Apps Script under the JSON key `company`.
+- **Without JS**: the form shows only once `contact-form.js` has wired it up (`html.form-ready`); until then a `.form-fallback` card with the email address stands in its place, so the form can never post natively. It reads "Can’t load the message form? Email me at … instead.", which holds whether scripts are off, blocked or broken, or still arriving on a slow connection (it never says JavaScript is off).
+- Testing: the form posts to a real Google Apps Script that emails the owner. Override `window.fetch` (or route `script.google.com`) before submitting in any test.
+
+### Depth gauge
+Fixed in its own strip of the right gutter, vertically centred, z 90, `aria-hidden` and `pointer-events: none` (decoration never takes a click from the cards under it). It is one fixed width, 2.25rem (36 px), wide enough for the widest readout ("13.5m", "↓ 27m": 35 px), with the track and readouts centred in it, so they sit at the same x on every page and at every depth. It sits `--space-22` in from the edge wherever the gutter has room, and always at least `--space-16` clear of the content column (cards, the stats grid, blog cards): on windows under about 1400 px wide (a gutter under 2.25rem + `--space-16` + `--space-22`) it moves out with the gutter (`right: clamp(var(--space-4), calc(var(--gutter) - 2.25rem - var(--space-16)), var(--space-22))`), down to `--space-4` from the edge at about 1120 px. Narrower, the gutter can't hold it with that clearance, so it is hidden at ≤68.75em (1100 px). It reads "0m", a 1 × 120 px `--hairline-strong` track with an aqua → aqua-deep fill, the current depth in aqua ("4.2m"), and the page's maximum in mist ("↓ 18m"; 3 m per screen of page, at least 6 m), all in `mono-micro`. In forced colours the track is 2 px GrayText and the fill CanvasText.
+
+### Cursor (bubble halo)
+- **When**: `(hover: hover) and (pointer: fine)`, no reduced motion, and not in forced colours or `prefers-contrast: more` (the last three re-checked live: `body.custom-cursor-on`, and `css/ui.css` hides the bubble and trail under any of them at once). The system pointer always stays visible; there is no `cursor: none`.
+- **Bubble**: a 22 px ring centred on the pointer's hot spot, moved with `transform: translate3d(x, y, 0)` on every mouse move, so it never lags. 1 px `--bubble-ring` border, a white specular glint, a faint aqua body and glow (`--aqua-line`).
+- **States**: over links, buttons and `[data-modal]` it swells to 34 px (`scale: 1.55`) and catches the gold light (`--bubble-*-hover`). Pressing compresses it to 15 px (`scale: 0.68`) with a firmer ring. Over text fields it disappears. It hides when the mouse leaves the window.
+- **Trail**: a canvas (`#cursor-trail-canvas`, `aria-hidden`, z 99998) created on the first mouse move and drawn at the screen's pixel density (up to 2×, read again on each resize), as the ocean's canvas is, so on a high-density screen the droplets are as sharp as the bubble and the water. A droplet drops every 14 px of travel (radius 1.6–3.8 px, at most 60), tinted with the depth's caustic colour; droplets fade, shrink and sink, and the loop runs only while there are droplets.
+
+### Loader
+- Plays only on the first page of a visit. The `<head>` script adds `.dived` (skip it) when `sessionStorage['hp-dived']` is set or the address carries a `#link`; `core.js` sets that flag.
+- The "HEMRAJ" wordmark (Fraunces 400, clamp(2rem, 6vw, 3.5rem), tracked 0.35em, `aria-hidden`) fills with aqua from below over 0.5 s against foam at 22 %, with a 120 px hairline bar sweeping in sync.
+- The `<head>` script adds `html.surfaced` 0.5 s after the loader first shows, or at once on any `pointerdown`, `keydown`, `wheel` or `touchstart`; the loader then fades over 0.3 s (0.8 s at most in all) and the held hero entrance plays, with any fade-in block already in view. A tap or click that lifts it only lifts it: the loader stops taking the pointer at once, so the click that press would make (on a touch screen, on whatever was under the finger: a hero button, the menu, Still water, a card) is swallowed, with the press's `mousedown`, until the finger lifts plus 0.4 s, a scroll takes over (`pointercancel`) or the next press starts. `core.js` has a 0.5 s backstop, and a CSS fail-safe lifts it after 3 s if scripts break.
+- Never shown without JS (`html:not(.js)`), on `.dived` pages, or under reduced motion.
+
+### 404 page
+Built like the other pages from the same partials, with `<base href="/">` right after `<meta charset>` (GitHub Pages serves it at any missing address, however deep) and `<meta name="robots" content="noindex">`; its canonical and `og:url` point at the site root. Under that base, the skip link's `#main` would lead to the home page, so `tools/sync-partials.mjs` writes it as `404#main` (this page at `/404`, for visitors without scripts) and an inline script at the end of the page points it, and any other `#` link, at the current address. A page hero: eyebrow "Depth error · 404", title "You’ve drifted / *off the map*", a two-sentence lead ("Nothing lives at this depth. The link may be old or mistyped …"), and "Back to the surface" (primary, to home) and "View projects →" (outline).
+
+## Motion
+
+| Token | Value | Use |
+|---|---|---|
+| --ease-out | cubic-bezier(0.19, 1, 0.22, 1) | Transforms and entrances: reveals, hero entrance, arrows and the card-more nudge, card and blog-card lift, magnetic pull, nav underline, the footer links' nudge and icons' lift, blog-cover zoom, press states. Also some fades: the loader's, the tip's, the phone menu opening, a pop-up panel's fade-in, and the link underline's wipe |
+| --ease-out-cubic | cubic-bezier(0.33, 1, 0.68, 1) | Pop-up panel entrance (the rise, and the grow out of a card), bubble swell |
+| --ease-soft | cubic-bezier(0.4, 0, 0.2, 1) | Every colour, border, fill and glow fade (hover, focus, the Still water disc and ring, the card pointer glow, the timeline dot), the navbar turning solid and its contents gliding, the phone menu closing, the pop-up scrim, the panel's fade-out and the bar backing, the bubble, `visibility` steps. Also some motion: the loader fill and sweep, the "Descend" line, the close button's 90° turn, the "Link copied" slide and the pop-up shrinking back into its card |
+| --dur-press | 0.12s | Press states (`scale`), the bubble's press included |
+| --dur-fast | 0.25s | Card-more nudge, the buttons' transform (magnetic pull, submit grow), icon buttons, pop-up links, share note, the pop-up bar's backing, bubble fade, tip ✕, the phone menu opening, the pop-up panel's fade-in, and its fade and shrink back into its card (`.from-card`) |
+| --dur-mid | 0.3s | Hover colours (nav, tags, footer, inputs, Still water), the footer links' nudge and the footer icons' lift, the Still water ring, the loader's fade, pop-up scrim fade and the panel's fade-out (also while the phone sheet is swiped), bubble swell |
+| --dur-base | 0.35s | Button colour, border and glow; button arrows; timeline dot; pop-up panel transform |
+| --dur-shift | 0.4s | The navbar turning solid (its ground's fade and its contents' glide), the phone menu closing, the link underline, a pop-up growing out of its card |
+| --dur-lift | 0.45s | Card lift, edge and glow; nav underline |
+| --dur-reveal | 0.5s | Scroll fade-ins, the tip's entrance |
+| --dur-intro | 0.5s | The loader's water fill and bar sweep (`partials/head.html` lifts the loader after the same 0.5 s: change both together) |
+| --dur-zoom | 0.6s | The blog-cover zoom |
+| --dur-slow | 0.9s | The hero's fade-ups (subtitle, buttons, meta line, "Descend") |
+| --dur-rise | 1s | The hero title rising through its line mask |
+
+Every transition and animation names one of these durations and one of the three curves (or `linear`). Still written as literals, on purpose: the loop lengths (the "Descend" line 2.2 s, the marquee 45 s), the hero's entrance delays (0.12 s between the title lines; the fade-ups at 0.5, 0.65, 0.9 and 1 s, and on inner pages the sub-line at 0 s and the 404's buttons at 0.15 s), the 3 s fail-safes, a `visibility 0s` that makes something visible at once, and the reduced-motion 0.01 ms. The phone sheet's swipe is the one motion run by script physics rather than a curve: a spring back (response 0.3 s) and a constant pull out (0.018 px/ms²), both started at the finger's speed (see Pop-up).
+
+Rules:
+- Three curves, plus `linear` for the marquee. Don't write a new cubic-bezier, and don't leave a transition on the browser's default `ease`: name a curve on every part.
+- Animate `transform`, `translate`, `scale` and `opacity`. Documented exceptions: the link underline's `background-size` and the loader's water fill (`background-position`, 0.5 s, once per visit). The navbar's slimming and the footer-link nudge are translates; the navbar's solid ground is an opacity fade.
+- Nothing transitions a property whose value reads a depth variable (`--foam`, `--mist`, `--hairline`, `--hairline-strong`, `--panel-2`, `--bg-top`): `applyDepth()` moves those every scroll frame, and a transition on top would restart on every frame for every element that uses it, and trail the water colour. A control whose colour, border or fill changes on hover or focus (nav links, the wordmark, the menu button, Still water, outline buttons, clickable card, blog-card and tag edges, the inputs, footer links and icons, the pop-up close and share, the tip ✕) transitions a number instead: `--hov` (`@property`, a `<number>`, not inherited; 0 at rest, 1 under the pointer or keyboard focus), and works its colour out from it, `color-mix(in srgb, HOVER calc(var(--hov, 0) * 100%), REST)` (the `, 0` keeps the resting colour where `@property` isn't supported). `--hov` never changes while the page scrolls, so nothing restarts, the colour follows the water live, and the fade runs both ways, back out as the pointer leaves in step with the lift or nudge beside it. Without `@property` the colour switches at once both ways; without `color-mix()` a fallback block at the end of `style.css` gives the plain colours. Transitions between fixed colours (the Resume pill at rest, pop-up links, the timeline dot, the bubble) stay on the element. Scrolling a page runs no colour transitions at all.
+- Arrows in buttons (`.btn .arrow`) nudge about 4 px on hover, the way they point: → 4 px right, the hero's "Resume ↗" (`.arrow.arrow-out`) 3 px right and 3 px up. The "View details →" / "Read post →" arrow moves with its label (4 px right). Arrows outside a button stay put while the whole control answers: the nav Resume pill fills, pop-up links fill, the contact link cards lift and footer links nudge as a whole. Lifts: cards −5 px, footer icons −3 px.
+- **Reveal**: every `.reveal` block uses one entrance, an animation of `translate` and `opacity` (so a component's own transition can't override it): it rises 12 px and fades in over 0.5 s, with no blur, when 12 % of it is in view (root margin −6 % at the bottom), or, for a block taller than the window, once it fills 12 % of the window. As the page opens (the observer's first report of each block), a block already on the first screen fades in however little of it shows, so on a short laptop window (1366×657, 1280×631) the first section's title and the tops of its cards at the foot of the first screen are not left blank. A block that hasn't faded in yet takes no taps or clicks (`pointer-events: none` until `.visible`), so a tap on what looks like open water near the foot of the screen reaches the water, not an unseen card's stretched link; keyboard focus still reaches it and shows it at once (below). Children of `.stagger-children` get a `--d` delay of 0.06 s each, capped at 0.24 s; a few blocks set `--d: 0.12s`/`0.15s` inline. A block that keyboard focus reaches before or during its fade is shown at once (`.instant`). Behind the intro loader (the first page of a visit) a block already in view is held (`animation-play-state: paused`) until the loader lifts (`html.surfaced`), as the hero is, so the first screen comes in together and not already there under the title. Content is hidden only under `html.js`, and a fail-safe shows everything after 3 s if `core.js` never adds `html.js-ready`.
+- **Ambient loops**: the "Descend" line (2.2 s), the marquee (45 s), and caustics, creatures and droplets on `requestAnimationFrame`. Still water stops the first three; the droplet loop runs only while the mouse moves.
+- **Signature motion, kept on purpose**: magnetic buttons, project-card tilt, the card pointer glow, the marquee, the bubble cursor, the droplet trail, creatures that shy from the pointer and scatter on a click. The glow and the tilt share one mouse handler per card that reads no layout as the mouse moves: the card's resting box (its layout box in page coordinates, without the lift or tilt) is measured as the pointer enters and again after the page's layout changes, and the pointer comes from the event, so a move never reads layout after a write and the tilt is worked out from where the card rests. The magnetic pull works the same way: each button's resting box is measured as the pointer enters and after a layout change, so the pull is 0.18 × (0.28 × vertically) the pointer's offset from where the button rests, not from where its own last pull moved it. The ocean forgets the pointer when it leaves the window (a `mouseout` with no `relatedTarget`, as the bubble does), so the light web and the creatures stop reacting to its last spot. The light web's ripple around the pointer eases in and out rather than switching: its strength eases toward 1 while the pointer is in the window and back to 0 once it has left (15 % of the way each 60 fps frame, the rate a creature eases into shadow), and its centre follows the pointer with a light ease (half the way each frame). A pointer that turns up far from the ripple (back in the window at another edge, or moved while a pop-up held the ocean) lets that ripple fade out where it is, then the new one fades in at the pointer. So the web never jumps from one frame to the next as the pointer comes and goes, a pop-up closes or Still water is turned off (the still frame has no ripple; turning Still water on still lets go of it with the click).
+- **Hover is gated**: hover lifts, glows, colour changes and nudges sit inside `@media (hover: hover)` (the marquee's hover pause is the one exception; see Marquee). Clickable cards, timeline roles and blog cards get the same treatment on keyboard focus through `:has(.card-link:focus-visible)`, and the contact link cards their lift through `:has(a:focus-visible)`, with the same fades. Other controls (buttons, nav links, the wordmark, the menu button, the Resume pill, Still water, footer links and icons, pop-up links, close and share, the tip ✕) show only the 2 px focus ring on keyboard focus, without their hover colour, arrow nudge, underline or rotation (see Known gaps).
+
+### Reduced motion (`prefers-reduced-motion: reduce`)
+- **CSS**: every animation and transition runs in 0.01 ms, once, with `animation-delay: 0s` and `transition-delay: 0s`, so everything appears in its final state at once. Smooth scrolling is off. `.reveal` blocks are simply visible. The phone menu and its items switch with no transition at all, so focus can land on the first link at once. The loader and the Still water toggle are not shown. The thank-you box and the pop-ups appear without their rise, and a pop-up opened from a card neither grows out of it nor shrinks back.
+- **JS**: the ocean canvas is not drawn (the water gradient remains; `style.css` hides the canvas too); the bubble cursor, card tilt and magnetic pull are off; counters keep their final values; no tip; the form note scrolls into view without smoothing. The phone sheet still follows a swipe (the finger moves it), then closes or goes back at once, with no spring or slide.
+- **Live**: the setting is followed while the page is open, not only when it loads, so a visitor who turns it on because the motion bothers them needn't reload. Switched on mid-visit: the ocean stops and its canvas is cleared and hidden, the bubble and its trail go, a tilted card or pulled button lets go, a counter that has dropped to 0 or is counting shows its value, and a showing tip closes (the Still water button, which would have nothing left to stop, goes with them). Switched off: the ocean starts (or shows its still frame under Still water), and the bubble, tilt, magnetic pull and counters not yet seen come back. `HP.reducedMotion` is a getter that gives the current setting. The scripts keep the setting from the query's `change` event rather than reading `.matches` as they go: in Chrome a read can use up a change before it is announced, and then no event fires.
+- Depth colour still updates on scroll: it is colour, not motion.
+- Any new motion must pass both gates: reduced motion, plus `(hover: hover)` / `(hover: hover) and (pointer: fine)` for pointer effects.
+
+## Accessibility contract
+- **Focus**: 2 px aqua ring, offset 3 px, on everything focusable (2 px offset on inputs and the pop-up's icon buttons; drawn around the whole card for card links). `scroll-padding-top: 5rem` keeps focused items clear of the fixed navbar, and while the first-visit tip shows a `scroll-padding-bottom` of its height keeps them clear of it (see First-visit tip). A focused fade-in block is fully visible at once.
+- **Landmarks**: the skip link "Dive to content" → `<main id="main">` on every page; the nav and footer sit outside `<main>`. The contact form is a named form landmark with a heading of its own ("Send a message", visually hidden).
+- **Overlays** (pop-up, thank-you box, phone menu): everything else `inert` while open (`HP.inertOutside`, whose undo runs before focus is restored), focus moved in, Escape closes, focus returned to the opener. Back closes each of them too and stays on the page: a pop-up through its `#slug` entry, the phone menu and the thank-you box through an entry of their own at the same address (see Navigation and Thank-you box). The first-visit tip, not modal, closes on Escape, and its ✕ hands focus back rather than dropping it to `<body>`. Closed overlays don't take pointer events. Swiping the phone sheet down is an extra way to close, never the only one: it runs the same close as ✕.
+- **Cards**: a heading plus a stretched link; never `role="button"` wrappers. Blog cards are one Tab stop.
+- **Live updates**: the form note is a persistent `role="status"` region (it says "Sending your message…", visually hidden, while a send runs); "Link copied" is announced by a visually hidden polite region; the tip's text is a `role="status"` region.
+- **Targets** of at least 44 × 44: the menu button, Still water toggle, tip ✕ and pop-up close/share everywhere; footer links and icons on coarse pointers; the contact LinkedIn and Resume cards are whole-card links. In the phone nav (≤56.25em) the wordmark and the menu's links are at least 44 px tall (an invisible centred band; on a short screen the menu's rows are 44 px with no gap). Wider, on a coarse pointer (a tablet in landscape), the desktop bar's wordmark, links and Resume pill are at least 44 × 44 the same way; footer links are at least 44 px wide as well as tall.
+- **Decoration hidden from assistive tech**: the loader, both canvases, the gauge, the bubble, the marquee, the hero's "Descend" cue, arrow glyphs, every card's "View details →" or "Read post →" (`.card-more`: the title link carries the name), the tip's icon and the footer and nav SVGs (`aria-hidden`, `focusable="false"`). The shield and swimmer illustrations are `role="img"` with a label; images that contain text keep it in their alt.
+- **Stats**: real values in the HTML; screen readers hear the final value while a counter animates.
+- **Forced colours**: raised surfaces and the phone menu declare a solid `background-color` (Canvas); the pop-up's bar backing and the thank-you check use system colours; the active nav link gets a text underline; the gauge uses GrayText/CanvasText; the Still water "on" state uses Highlight; the bubble cursor and trail are off.
+- **Reduce Transparency** (`prefers-reduced-transparency: reduce`, macOS and Windows' transparency settings; Chromium reads it): the glass panels are nearly solid (the water's top colour at 94 %), the ocean canvas is hidden and its loop stops (as under Increase Contrast, so nothing moves behind text), the first-visit tip doesn't show, and the pop-up and thank-you scrim is firmer (the abyss at 92 %) with no blur, also while the phone sheet is swiped.
+- **Increase Contrast** (`prefers-contrast: more`): the ocean canvas is hidden (plain water behind the text) and its loop stops; the bubble cursor and trail are off; the first-visit tip doesn't show (and goes if it was showing); `--hairline` becomes foam at 50 % and `--hairline-strong` foam at 70 %, so the edges of cards, inputs, tags and buttons reach 3:1 against the water (about 3.5:1 at the surface, 5:1 in the abyss; 1.6:1 by default).
+- **No JS**: the `<head>` script adds `.js`, and only `html.js` hides the loader and the fade-ins; the Still water toggle and phone menu button are hidden, and the phone nav shows its links as a row under the wordmark; the navbar sits at the top of the page and scrolls away (it can't turn solid); card links land on their cards (no-script anchors); the contact form is replaced by an email line; counters ship real values; the marquee stands still. A 3 s CSS fail-safe covers scripts that fail after `.js` is set, and the two nav buttons appear only once `core.js` has wired them (`html.nav-ready`); if it hasn't 3 s in (`html.nav-late`), the phone nav shows the no-script row of links.
+- **Language and colour scheme**: `lang="en"`; `<meta name="color-scheme" content="dark">` and `color-scheme: dark` in `:root`, so form controls, scrollbars and autofill stay dark. The tap highlight is faint aqua (`--aqua-glow`).
+
+## Do's and Don'ts
+
+### Do
+- Keep the dive: depth-driven tokens, caustics and creatures, depth gauge, lane ropes, marquee, bubble cursor, loader, and the Still water switch that pauses them.
+- Use aqua for security, links, CTAs, focus and interaction. Use gold only for athletics (and the check in the favicon's shield mark and the bubble's hover light).
+- Set every display heading in Fraunces (the label headings are mono labels, see Typography › Principles), with one italic-300 accent per page or section title (the home overview title's aqua-and-gold pair is the one exception).
+- Keep text at 13 px or larger (except the gauge): mono for data and uppercase labels, Instrument Sans for reading text and chips.
+- Use tokens for every colour, radius, duration and surface you add.
+- Build raised UI from the abyss (`--surface-raised` + `--surface-solid`, `--scrim`).
+- Give every pop-up image its real width and height, and ship large screenshots as WebP.
+- Use → for in-page actions, ↗ for content links that open a new tab, ↓ for downloads; give every new-tab link the hidden "(opens in a new tab)".
+- Ship hover effects inside `@media (hover: hover)`. Give clickable cards a keyboard-focus twin of their hover; every other control gets at least the focus ring (today that is all most of them get; see Known gaps).
+
+### Don't
+- Don't add a light theme, grey or teal-grey surfaces, or pure black.
+- Don't add an eyebrow that restates its heading, or text under 13 px (except the gauge).
+- Don't use Instrument Sans for display headings, or any weight 700.
+- Don't put gold on dates, metadata, non-athlete headings, nav state or security content.
+- Don't use opacity to dim text, or add a third text colour.
+- Don't hard-code hex or rgba in CSS or JS-built markup. Illustration pigments are the only exception.
+- Don't remove the 1 px edge from glass panels, the navbar or the footer. It is their only separation from the water.
+- Don't put drop shadows on glass cards, or lift static cards on hover.
+- Don't animate layout properties beyond the documented exceptions, or add motion without its gates.
+- Don't add `backdrop-filter` or a `transform` to `.navbar` (move its contents instead), use `<dialog>.showModal()` for pop-ups, hide the system pointer, or load fonts with `@import`.
+- Don't use ES modules: the scripts are classic scripts sharing `window.HP`.
+
+## Responsive Behavior
+
+### Breakpoints
+Media queries are in em (px ÷ 16), so a large browser font size switches to the phone layout instead of pushing the nav off-screen. The content lock (`--container`) is in rem for the same reason, so on a wide window the desktop bar keeps, in em, the room it has at the default size and fits on one row at any font size until the phone nav takes over (see Container and gutters). Nothing moves at the default font size. Up to 200 % text on a phone 320–414 px wide (and down to 260 px wide at the default size, as page zoom does), no page is wider than the screen, so the menu button stays in reach, nothing in a card or panel is cut off at its edge, and no pop-up scrolls sideways (its content breaks long words, see Pop-up): a word longer than its whole line breaks in titles (`overflow-wrap: anywhere` on `h1`–`h4` and the card, timeline and blog-card titles; at the default size none comes near); the email address breaks anywhere in one-column layouts (the contact cards and fallback line up to 42.5em, the footer up to 33.75em; in wider layouts its column makes room for it); a blog card's date takes a line of its own when the meta row can't hold it (at the default size only on a 320 px phone); and below 16em (a phone at about 150 % text and up) the timeline's org parts may wrap, the home timeline's closing button starts at the column's edge instead of past the rail, cards, feature panels, stat tiles, buttons and the form card narrow their sides to `--space-16`, and a word or label longer than its line breaks in card text, tags, project labels, blog meta and excerpts, the feature panels' lines, the athletics quote and the timeline's org line and description. (`.btn` also has `max-width: 100%`, so a label wraps inside its pill rather than widen the page.) The one limit left is the navbar's own row: at 200 % on a 320 px phone the wordmark leaves the menu icon partly past the screen's edge (whole from 340 px), and on the narrowest phones from about 175 % the button's tap area narrows to its 24 px icon.
+
+| Query | Changes |
+|---|---|
+| wider than ~1380 px (86em) | Content locks at `--container` (77.5rem: 1240 px at the default size); the gutters grow |
+| ≤61.25em (980 px) | `.grid-3` → 2 columns (down to 681 px a lone last card sits centred at one column’s width) |
+| 681–880 px (42.5625em–55em) | Project-card labels keep room for two lines, so the titles of a row line up |
+| ≤68.75em (1100 px) | Depth gauge hidden (its gutter can't keep it `--space-16` clear of the content) |
+| ≤56.25em (900 px) | Phone nav (menu button, full-screen menu, Still water beside it), split layouts → 1 column, stats → 2, footer → 2 |
+| ≤56.25em and ≤32em tall | Phone menu tightens to 44 px rows with no gap, and scrolls if it must |
+| 901–936 px (56.3125em–58.5em) | Desktop nav links `--space-32` apart instead of 2.2rem, so the wordmark keeps more room before Home than the links have between them |
+| ≥43.8125em (701 px) | Inner-page hero sized to its text with fluid padding (the 404 hero keeps 62vh); the home hero keeps room for its meta line (two lines; one from 52em) |
+| ≥43.8125em and 34em–45em tall (544–720 px) | The home hero's top padding and the gaps under its title and sub-line follow the height, so its buttons fit the first screen (see Hero) |
+| ≤43.75em (700 px) | Hero meta line and "Descend" hint hidden; phone inner-page hero padding; the pop-up's "Link copied" shows above the panel |
+| ≤42.5em (680 px) | `.grid-2` and `.grid-3` → 1 column; the contact cards' email address may break anywhere |
+| ≤37.5em (600 px) | Tip spans the width; pop-up becomes a flush bottom sheet with a grab handle, closed by swiping down (wider, a pop-up opened from a card grows out of it) |
+| ≤33.75em (540 px) | Footer → 1 column (its items may break anywhere: the email address) |
+| ≤32.5em (520 px) | Stats → 1 column |
+| ≤30em (480 px) | Hero eyebrow rule shortens to 28 px |
+| ≤18em (288 px; a phone at about 125–145 % text and up) | The first-visit tip drops its decorative icon |
+| ≤16em (256 px; a phone at about 150 % text and up) | Timeline org parts may wrap inside themselves; "View full experience →" starts at the column's edge; the sides of cards, blog-card content, feature panels, stat tiles, buttons and the form card narrow to `--space-16`; long words and labels in cards, panels and the timeline break (see above) |
+| `(hover: hover)` | Hover lifts, glows, colour changes, nudges, card press |
+| `(pointer: coarse)` | Footer link rows ~47 px tall and at least 44 px wide, footer icons 44 × 44; wider than 56.25em (a tablet in landscape), the desktop bar's wordmark, links and Resume pill get 44 × 44 bands |
+
+### Collapsing strategy
+- Display type is fluid through `clamp()`, with no stepped overrides (except the inner-page hero's padding: fluid above 700 px, fixed on phones).
+- Cursor, tilt and magnetic effects disappear on touch screens. Every hover affordance also has a resting state ("View details →" is always visible). Clickable cards also have a keyboard-focus twin of their hover; other controls show the focus ring.
+- `body` has `overflow-x: hidden`; still check `scrollWidth === clientWidth` at 320 px after layout changes.
+
+## Iteration Guide
+1. Change one component at a time, and reference it by its `components:` key and tokens. Don't paraphrase values.
+2. A new value means adding the token in `:root` and here first. Spacing takes a `--space-*` step; a value stays off the scale only when it decides where text or a row wraps, or its nearest step would move something by more than about 1 px (see Spacing scale), with a comment saying so. A value kept off the scale that does one job in more than one place gets a named token in `:root`; one that recurs in unrelated jobs is written out in each.
+3. Shared markup lives in `partials/`. Edit there, then run `node tools/sync-partials.mjs`; never hand-edit between `<!-- partial:x -->` markers. Before pushing, run `node tools/sync-partials.mjs --check`, `node tools/check.mjs` and `node --check` on each file in `js/` (the deploy runs the first two).
+4. JS-built UI is styled by classes in the CSS. JS writes inline styles only for values it computes at run time (the bubble's position and opacity, the tilt and magnetic transforms, `--d`, `--mx`/`--my`, `--sheet-top`, the phone sheet's transform and `--sheet-dim` while it is swiped, the pop-up's `transform-origin` on the card it grows from (set with its transition off for one style flush, then restored; when it is reopened mid-close from elsewhere, its carried-over `transform` and `opacity` too, for that one flush only), `--tip-room` on `<html>` while the first-visit tip shows, the gauge fill, the canvas size), apart from two toggles listed in Known gaps. SVG icons use `currentColor`.
+5. Every new effect ships with its reduced-motion, hover/fine-pointer, forced-colours and Still water handling in the same commit.
+6. Check contrast at both ends of the ramp for any new text colour, against the lighter (top) water colour at each end: #134563 at the surface and #051422 in the abyss. Mist (about 6:1 at the surface) is the floor.
+7. Keep CRLF line endings in `.html`, `.css` and `.js` files.
+8. Run `npx @google/design.md lint DESIGN.md` after editing this file.
+
+## Deliberate deviations from the reference systems
+These rules come from the taste skill and from the Linear, Apple and Sentry DESIGN.md files. They don't fit this portfolio and are deliberately not followed. Don't "fix" the site toward them.
+- **"No gradients"**: the water column and its depth zones are the dive, and raised UI is a navy gradient from the same ramp. (The glass panels are one flat fill.)
+- **"No styled accent word"**: every page and section title keeps its italic aqua (or gold) accent; it carries the colour code.
+- **"No monospace" / "mono only in code"**: mono is the dive-computer data voice. The evidence-backed part (no tiny tracked caps) is followed.
+- **"No thin rules"**: the caustic web, lane ropes, the stats hairline grid, and the navbar and footer edges stay.
+- **"No custom cursor"**: the bubble is part of the concept. It is a halo around the real pointer, never a replacement for it.
+- **"No preloaders"**: the loader stays, at most 0.8 s, once per visit and skippable by any input.
+- **"No glass"**: the glass panels stay. The one blur is the 8 px scrim behind the pop-up and thank-you box.
+- **"Never document hover" (Apple)**: hover is where the ocean responds, so hover and focus states are specified.
+- **"Exactly one shadow" (Apple)**: two elevations (float, surfacing); glows are light, not lift.
+- **"Two canvas polarities" (Sentry)**: dark-only; depth replaces polarity.
+- **"Second person, avoid first person" / Title Case (Vercel)**: this is a personal portfolio in an editorial sentence-case voice.
+
+The October 2026 review also proposed changes the owner declined. They are not gaps; don't reintroduce them without asking:
+- Removing the magnetic buttons, project-card tilt, card pointer glow or the skills marquee.
+- Deleting or restructuring "By the numbers".
+- Setting the timeline as two-column rows.
+- Adding photos or project screenshots to cards or the athlete sections.
+- Limiting the italic accent words to page titles.
+- Restructuring the overview, education or blog-topics sections into rows or lists.
+- A hero role line under the name.
+- Removing the hero Resume button or the Home nav link.
+- A two-column phone footer.
+- Deleting section descriptions.
+- Removing every eyebrow label (only the repeating ones went).
+- `translate="no"` on product names.
+- Saving contact-form drafts.
+- Capping long reading lines (timeline descriptions, pop-up body text, the About story: about 80–86 characters on desktop) at about 68 characters.
+
+## Known Gaps
+- **Press states on touch**: buttons and icon buttons press everywhere, but cards press (`scale: 0.985`) only inside `@media (hover: hover)`, so tapping a card on a phone gives no press feedback.
+- **Focus twins only on cards**: clickable cards, timeline roles, blog cards and the contact link cards mirror their hover on keyboard focus. Buttons (glow, outline colour, arrow nudge), nav links (colour, underline wipe), the wordmark and the menu button (colour), the Resume pill, Still water, `.link-underline`, footer links (colour, nudge) and icons (colour, lift), pop-up links (fill), close and share (colour, the close button's turn) and the tip ✕ show only the focus ring. The fix is adding `:focus-visible` to those hover selectors, outside the `(hover: hover)` query, as the cards do.
+- **Marquee hover pause on touch**: `.marquee:hover .marquee-track` sits outside `@media (hover: hover)`, so a tap on the strip leaves it paused until the next tap elsewhere.
+- **Whale and anglerfish in front of text**: they are exempt from swimming into shadow (by the approved spec) but are lighter than the water, not darker, so mist (and aqua) in front of the near-layer whale's pale belly band falls under 4.5:1, and the few pixels over the anglerfish's glowing lure far below it (the measured ratios are in `DESIGN-notes.md`). Neither ever dims to 0.18. The fix is darker pigments below the ramp water (body, belly band, lure), or an `ext` outline so they shade like the rest; then correct the comment above `SPECIES` in `js/ocean.js`.
+- **Non-breaking spaces**: the pop-up tags in `js/modal-data.js` ('NIST CSF 2.0', 'ISO 27001', 'SOC 2', 'NIST AI RMF') use ordinary spaces (`\u00a0` would work in that plain text; the short pills don't wrap in practice), and so does About's athletics highlight "7.5 mi / 12 km daily training", which can break between number and unit on a narrow phone.
+- **JS-built icons and inline toggles**: the tip's fish `<svg>` (`js/toast.js`) carries no class of its own and is styled through its container (`.toast-icon svg`). `js/modals.js` hides empty pop-up sections with `style.display = 'none'` (the `hidden` attribute or a class would follow the classes-not-inline-styles rule), and the phone menu locks the page with `body.style.overflow` (the pop-ups use the `body.modal-open` class).
+- **Literal values**: the loader text's `rgba(232, 244, 247, 0.22)` fallback for browsers without `color-mix()`; the hex pigments in the inline shield and swimmer illustrations and the favicon duplicate `--aqua` and `--gold`.
+- **Durations follow components, not kinds of motion**: the duration tokens follow each component's own timing, so similar effects run at slightly different speeds. The aqua underline wipe takes 0.45 s under a nav link (`--dur-lift`) and 0.4 s under `.link-underline` (`--dur-shift`); a 4 px nudge takes 0.25 s on "View details →" (`--dur-fast`), 0.3 s on footer links (`--dur-mid`) and 0.35 s on button arrows (`--dur-base`); on a card hover the card's edge fades over 0.45 s and its tags' edges over 0.3 s. Grouping durations by interaction (hover feedback, nudge and wipe, lift) would be a visible change, for the owner to decide.
+- **Small labels in pop-up diagrams**: a wide diagram is scaled to the pop-up's column, so the Face Authentication flowchart's labels render only a few pixels tall, and no link opens the full-size file. Its alt (and the other diagrams') gives the content in words for screen readers, but a sighted visitor who needs larger text can only zoom the page. The fix is an "Open full size ↗" link per diagram (a new control, for the owner to decide).
+- **Home hero on a short window, at its edges**: the short-window rules (see Hero) are tuned for 1280–1920 px wide windows, where no height cuts the button row. A window about 1024 px wide and 496–543 px tall still cuts it. And because the meta line follows the content wherever the hero grows past the screen, from about 600 to 640 px tall it sits on the bottom edge; the buttons above it are whole.
+- **Inner-page hero on a short laptop window**: below about 750–800 px tall the hero's owner-approved floors hold (8rem top, `--space-40` bottom, `--space-56` before the first section; see Hero), so on a 1366×768 or 1280×720 laptop the Email card and the first post covers start below the first screen (the section titles above them show). Lower floors for short windows only (for example clamp(6.5rem, 17vh, 11rem) on top, as on phones) would gain about 25–35 px there and change nothing at 1440×900 or 1920×1080, but they are the owner's approved values, so that is for the owner to decide.
+- **Wrapped button groups on phones**: a `.btn` is as wide as its label, so a group that wraps stacks pills of different widths (the home hero, the home closing pair and the 404 pair; the widths are in `DESIGN-notes.md`). Giving a wrapped group's buttons one width below 30em (or the hero's two outline buttons one equal-width row under a full-width primary) would make each read as one set, but it is a visible change, for the owner to decide.
+- **The pointer glow vs small aqua text**: where the card glow sits right under "View details →" at the surface, the label drops to about 4.5:1 for as long as the mouse stays there.
+- Firefox scrollbars are not styled (`scrollbar-color`, `scrollbar-width: thin`).
+- No print styles.
+- No UI error colour, by design. If validation grows beyond one note, decide here first.
+- Illustration pigments are listed but not tokenized. Keep the list current when adding creatures.
+- This file has not been run through `npx @google/design.md lint` yet; its front matter keeps the draft's format.
+
+## Appendix: `:root` token block (css/style.css)
+
+```css
+:root {
+  color-scheme: dark;   /* the site is dark only: native controls and autofill match */
+
+  /* ---- Depth-driven variables (JS updates these on scroll) ----
+     Defaults are the deep-water SURFACE (4m). The page darkens
+     to the 12m abyss as you descend. */
+  --bg-top: rgb(19, 69, 99);
+  --bg-bottom: rgb(13, 52, 79);
+  --text-strong: rgb(232, 244, 247);
+  --text-soft: rgb(170, 206, 219);
+  --line: rgba(232, 244, 247, 0.17);
+  --line-strong: rgba(232, 244, 247, 0.30);
+  --panel: rgba(19, 69, 99, 0.42);
+  --panel-2: rgba(13, 52, 79, 0.36);
+
+  /* ---- Fixed accents (tuned for the underwater range) ----
+     Aqua = security and "you can click this"; gold = athletics only. */
+  --aqua: #6fd8c6;
+  --aqua-deep: #2f8f83;
+  --aqua-glow: rgba(111, 216, 198, 0.14);
+  --aqua-line: rgba(111, 216, 198, 0.18);
+  --aqua-line-strong: rgba(111, 216, 198, 0.35);
+  --on-aqua: #041018;            /* text on an aqua fill */
+  --gold: #d8b26c;
+  --gold-soft: rgba(216, 178, 108, 0.16);
+
+  /* ---- The bubble cursor (css/ui.css) ----
+     An aqua ring with a white glint; over something clickable it catches
+     the gold light, and it firms up when pressed. Its faint aqua body and
+     glow are --aqua-line. */
+  --bubble-ring: rgba(111, 216, 198, 0.65);
+  --bubble-ring-press: rgba(111, 216, 198, 0.9);
+  --bubble-glint: rgba(255, 255, 255, 0.75);
+  --bubble-glint-fade: rgba(255, 255, 255, 0.18);
+  --bubble-ring-hover: rgba(216, 178, 108, 0.85);
+  --bubble-shade-hover: rgba(216, 178, 108, 0.22);
+  --bubble-glow-hover: rgba(216, 178, 108, 0.28);
+
+  /* ---- Semantic names for the depth vars: components use these ---- */
+  --foam: var(--text-strong);
+  --mist: var(--text-soft);
+  --hairline: var(--line);
+  --hairline-strong: var(--line-strong);
+  /* the footer's own ground: firmer than the glass panels, so the moving
+     ocean shows only faintly behind its text (js/core.js follows the depth) */
+  --footer-ground: rgba(13, 52, 79, 0.70);
+
+  /* ---- Raised surfaces (pop-up, toast, thank-you box) ----
+     Navy from the depth ramp's 0.40 and 1.00 stops, so raised UI reads as
+     deeper water. Pair the gradient with the solid colour: forced colours
+     drop gradients and keep the solid one. */
+  --surface-raised: linear-gradient(180deg, rgba(11, 46, 71, 0.97), rgba(4, 13, 24, 0.98));
+  --surface-solid: #0b2e47;
+  --scrim: rgba(4, 13, 24, 0.72);
+  --shadow-float: 0 18px 50px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 30px 80px rgba(0, 0, 0, 0.6);
+
+  --focus-ring: 2px solid var(--aqua);
+  --focus-offset: 3px;
+
+  /* ---- Type ---- */
+  --font-display: 'Fraunces', 'Fraunces Fallback', Georgia, serif;
+  --font-body: 'Instrument Sans', -apple-system, 'Instrument Sans Fallback', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', monospace;
+  /* reading sizes: long-form, scanning copy (cards, timeline, excerpts,
+     footer, inputs), one title size, one label size. Nothing meant to be
+     read is smaller than a label, except the depth-gauge readout. */
+  --text-body: 1.0625rem;
+  --text-body-sm: 1rem;
+  --text-title: 1.3rem;
+  --text-button: 0.875rem;
+  --text-label: 0.8125rem;
+  --text-micro: 0.625rem;
+  /* display sizes: fluid between phone and desktop */
+  --text-hero: clamp(3rem, min(9.5vw, 17vh), 7.5rem);   /* home h1; 17vh: on a short window (below about 706px tall) the height sizes it, so the buttons stay on the first screen (HERO); the 3rem floor still grows with the font size */
+  --text-page: clamp(2.6rem, 7vw, 5.4rem);        /* inner-page and 404 h1 */
+  --text-section: clamp(1.625rem, 4.2vw, 3.1rem); /* section h2; the floor keeps phone section titles below the hero tagline */
+  --text-stat: clamp(2.4rem, 4.5vw, 3.6rem);      /* "By the numbers" */
+  --text-sub: clamp(1.3rem, 2.8vw, 2rem);         /* split-layout h3; the floor (the card-title size) keeps it well below the section h2 above it on phones (20.8px under 26px) */
+  --text-popup: clamp(1.5rem, 2.8vw, 2rem);       /* pop-up and thank-you titles */
+  --text-lead: clamp(1rem, 1.6vw, 1.2rem);        /* hero subtitle */
+  --leading-title: 1.25;       /* card, timeline and blog-card titles */
+  --track-label: 0.08em;       /* uppercase mono labels (≤ 0.1em) */
+  --track-tag: 0.02em;
+
+  /* ---- Shape ---- */
+  --radius-xs: 3px;            /* small details: focus-ring corners, the lane rope's ends */
+  --radius-sm: 10px;           /* inputs, pop-up media */
+  --radius-md: 14px;           /* cards, toast */
+  --radius-lg: 18px;           /* feature panels, pop-up */
+  --radius-pill: 999px;
+  --radius-round: 50%;
+
+  /* ---- Motion ----
+     Every transition and animation names one of these. Only the loop
+     lengths (the "Descend" line, the marquee), the hero's entrance delays
+     and the 3 s fail-safes are written as literals. */
+  --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-press: 0.12s;          /* press states (scale) */
+  --dur-fast: 0.25s;
+  --dur-mid: 0.3s;
+  --dur-base: 0.35s;
+  --dur-shift: 0.4s;           /* the navbar turning solid, the phone menu closing, the link underline */
+  --dur-lift: 0.45s;
+  --dur-reveal: 0.5s;          /* scroll fade-ins, the tip's entrance */
+  --dur-intro: 0.5s;           /* the intro's water fill; partials/head.html lifts it after the same 0.5 s */
+  --dur-zoom: 0.6s;            /* the blog-cover zoom */
+  --dur-slow: 0.9s;            /* the hero's fade-ups */
+  --dur-rise: 1s;              /* the hero title rising through its line mask */
+
+  /* ---- Spacing ----
+     A spacing scale on a 4px base for margins, paddings, gaps and the
+     small offsets of fixed UI: 2px steps below 24px (4, 6, 8 … 22),
+     where text and labels sit close together and a 4px jump would show,
+     4px steps from 24 to 48px, and 8px steps from 48 to 72px. Each token
+     is named by its size in px at the default 16px root (it grows with
+     the visitor's font size, as rem does). --section-y, --pad-x and
+     --gutter (Layout) are the fluid page rhythm and stay as they are.
+     Kept off the scale, on purpose: a value
+     whose nearest step would re-wrap text or a row of tags, chips or
+     buttons, or move something by more than 1px (a box 1.6px taller,
+     or small moves adding up down a list); the ones repeated for one job
+     are named below, the others say so where they are used. Also
+     one-off geometry (the 44px hit areas' negative margins, em-based
+     offsets set against a font). */
+  --space-4: 0.25rem;
+  --space-6: 0.375rem;
+  --space-8: 0.5rem;
+  --space-10: 0.625rem;
+  --space-12: 0.75rem;
+  --space-14: 0.875rem;
+  --space-16: 1rem;
+  --space-18: 1.125rem;
+  --space-20: 1.25rem;
+  --space-22: 1.375rem;
+  --space-24: 1.5rem;
+  --space-28: 1.75rem;
+  --space-32: 2rem;
+  --space-36: 2.25rem;
+  --space-40: 2.5rem;
+  --space-44: 2.75rem;
+  --space-48: 3rem;
+  --space-56: 3.5rem;
+  --space-64: 4rem;
+  --space-72: 4.5rem;
+  /* Kept exact, off the scale, and named because each does one job in
+     more than one place (a value that recurs in unrelated jobs, such as
+     0.7rem or 0.45rem, is written out in each, so changing one job doesn't
+     move the others; DESIGN.md, Layout > Spacing scale, lists every value
+     kept off the scale and why) */
+  --grid-gap: 1.4rem;         /* between cards (.grid-2, .grid-3): it sets their width */
+  --action-gap: 1.1rem;       /* between the buttons of a row (.hero-cta, .btn-row) and the footer's icons */
+  --rail: 2.4rem;             /* the timeline rail's room; its dots sit at minus this */
+  --tag-pad-y: 0.3rem;        /* page tags and pop-up tags, top and bottom */
+  --bar-y-slim: 0.8rem;       /* the navbar's top and bottom padding with scripts */
+  --footer-link-y: 0.65rem;   /* between footer rows (on touch, the links' own padding) */
+  --popup-pad: 2.6rem;        /* the pop-up's and the thank-you box's top and sides */
+  --popup-gap: 1.6rem;        /* in the pop-up: under the subtitle, above the tags' rule, and (phones) under the content */
+  --popup-flow: 0.9rem;       /* in the pop-up's write-up: under each paragraph and each list */
+
+  /* ---- Layout ----
+     Content locks at --container; on wider screens the side margins
+     (--gutter) grow instead, so the navbar, hero, sections, footer and
+     lane dividers stay aligned. Below ~1380px (86em) the gutter is
+     --pad-x. The lock is in rem (1240px at the default 16px), so it grows
+     with the browser's font size as the em breakpoints do: in px, a 26px+
+     font on a wide window left the desktop bar too narrow for its links
+     (the wordmark ran into Home, the Resume pill split over two lines)
+     while the window stayed too wide, in em, for the phone nav. */
+  --pad-x: clamp(1.25rem, 5vw, 5rem);
+  --container: 77.5rem;
+  --gutter: max(var(--pad-x), calc((100% - var(--container)) / 2));
+  --section-y: clamp(5rem, 12vh, 9rem);
+}
+
+/* Increase Contrast: the edges of cards, inputs, tags and buttons reach
+   3:1 against the water (foam at 50%: about 3.5:1 at the surface, 5:1 in
+   the abyss; the strong line at 70%). This sets the semantic aliases, not
+   --line/--line-strong, which js/core.js writes inline on <html> and which
+   would win over any rule here. */
+@media (prefers-contrast: more) {
+  :root {
+    --hairline: rgba(232, 244, 247, 0.5);
+    --hairline-strong: rgba(232, 244, 247, 0.7);
+  }
+}
+/* Reduce Transparency: the pop-up's scrim is firmer, the abyss at 92 %
+   (css/ui.css also drops its blur), so the page behind an open pop-up or
+   the thank-you box hardly shows. The glass panels: GLASS below. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --scrim: rgba(4, 13, 24, 0.92);
+  }
+}
+```
+
+Local custom properties set elsewhere: `--hov` (registered with `@property` in `style.css`: a control's hover or focus, 0 to 1, see Motion › Rules), `--mx`/`--my` (the card glow's position, set by `core.js` on mouse move), `--d` (a reveal's stagger delay), `--bar-inset` (the pop-up bar's inset, `ui.css`), `--sheet-top` (the pop-up panel's top edge, set by `modals.js` for the "Link copied" pill, which sits above it up to 700 px wide), `--sheet-dim` (how much of the scrim shows while the phone sheet is swiped, 1 to 0, set by `modals.js` on the backdrop) and `--tip-room` (the room the first-visit tip takes at the bottom of the screen, set by `toast.js` on `<html>` while it shows, for `html.tip-open`'s `scroll-padding-bottom`).
+
+Layers (z-index, used in place): water gradient −2 · ocean canvas −1 · hero, sections, lane dividers, marquee, footer 1 · stretched card links 1 (pop-up bar 2) · depth gauge 90 · navbar 100 · phone menu 101 · menu and Still water buttons 102 · tip 950 · pop-up and thank-you 9000 · loader 10000 · skip link 10001 · cursor trail 99998 · bubble 99999.

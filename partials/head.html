@@ -1,0 +1,84 @@
+<meta name="theme-color" content="#134563">
+<!-- dark only: form controls, scrollbars and autofill stay dark -->
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="{{url}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hemraj Patel">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="https://hemrajpatel.me/media/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hemraj Patel — secures what matters.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{title}}">
+<meta name="twitter:description" content="{{description}}">
+<meta name="twitter:image" content="https://hemrajpatel.me/media/og-image.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23081521'/%3E%3Cpath d='M32 8 L52 15 V30 C52 44 43 52 32 56 C21 52 12 44 12 30 V15 Z' fill='none' stroke='%236fd8c6' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M23 31 L29 37 L42 24' fill='none' stroke='%23d8b26c' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<!-- Fonts: linked here (not @import in style.css) so the browser finds them
+     on the first pass. Only the weights in use: Fraunces 300-500 + italic 300,
+     Instrument Sans 400-600 + italic 400, JetBrains Mono 400. A new
+     weight or style needs adding to this URL. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300&amp;family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;family=JetBrains+Mono:wght@400&amp;display=swap">
+<!-- The arrows → and ↗ (UI copy: buttons, links, "View details →") from
+     the site's own faces, at each label's weight: Google's latin subsets
+     leave them out (↓ is in them), so without this each fell back to a
+     different system font. text= asks for just those two glyphs. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;text=%E2%86%92%E2%86%97&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/ui.css">
+<!-- .js: scripts run, so style.css may show the intro loader and hide the
+     fade-ins until core.js shows them (with a fail-safe if it never does).
+     .dived: the intro loader plays once per visit; later pages, and
+     arrivals on a shared #link (straight into its pop-up), skip it.
+     data-still: the visitor turned on Still water (navbar), remembered
+     across visits. .surfaced: the intro has lifted (style.css hides it and
+     lets the hero's entrance play). Timed from here, as the loader first
+     shows, so scripts that arrive late can't keep it up longer; any tap,
+     key, wheel or touch lifts it at once. A tap or click that lifts it
+     only lifts it: the click it would make is swallowed, or on a touch
+     screen it would land on whatever was under the loader.
+     .nav-late: core.js hasn't wired the navbar 3 s in, so the phone nav
+     falls back to its links as a row (style.css). -->
+<script>
+  (function (d) {
+    d.classList.add('js');
+    try { if (sessionStorage.getItem('hp-dived')) d.classList.add('dived'); } catch (e) {}
+    if (location.hash.length > 1) d.classList.add('dived');
+    try { if (localStorage.getItem('hp-still') === '1') d.setAttribute('data-still', ''); } catch (e) {}
+    var skip = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+    function surface(e) {
+      d.classList.add('surfaced');
+      skip.forEach(function (t) { removeEventListener(t, surface, true); });
+      if (e && (e.type === 'pointerdown' || e.type === 'touchstart')) swallow();
+    }
+    // The loader stops taking the pointer as it lifts, so this press's
+    // click would land under it. Eat that click (and the press that focuses
+    // a field), until the finger lifts plus 0.4 s, a scroll takes over, or
+    // the next press starts.
+    function swallow() {
+      var next = window.PointerEvent ? 'pointerdown' : 'touchstart', timer;
+      var ends = { click: eat, mousedown: eat, pointerup: soon, touchend: soon, pointercancel: done };
+      ends[next] = done;
+      function eat(e) { e.preventDefault(); e.stopPropagation(); if (e.type === 'click') done(); }
+      function soon() { clearTimeout(timer); timer = setTimeout(done, 400); }
+      function done() {
+        clearTimeout(timer);
+        for (var t in ends) removeEventListener(t, ends[t], true);
+      }
+      for (var t in ends) addEventListener(t, ends[t], true);
+    }
+    if (d.classList.contains('dived') || matchMedia('(prefers-reduced-motion: reduce)').matches) surface();
+    else {
+      setTimeout(surface, 500);
+      skip.forEach(function (t) { addEventListener(t, surface, { capture: true, passive: true }); });
+    }
+    // core.js wires the navbar's buttons (.nav-ready). If it hasn't 3 s in
+    // (blocked or broken), .nav-late: the phone nav shows its links as a
+    // row instead, as without scripts (style.css), never no nav at all.
+    setTimeout(function () { if (!d.classList.contains('nav-ready')) d.classList.add('nav-late'); }, 3000);
+  })(document.documentElement);
+</script>

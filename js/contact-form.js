@@ -1,0 +1,243 @@
+/* ============================================================
+   CONTACT FORM (contact page only) — sends each message to a
+   private Google Sheet through the Apps Script in js/config.js,
+   and falls back to a mailto: draft when no endpoint is set.
+   Every outcome is written into the form's live region
+   (<p class="form-note" role="status">), so screen readers hear
+   it. A failed send keeps the typed text and offers an email link.
+   The form shows only once this script has wired it up (html.form-ready);
+   until then contact.html shows an email line in its place.
+   ============================================================ */
+
+document.addEventListener('DOMContentLoaded', () => {
+  const { contactEndpoint: CONTACT_ENDPOINT, email: EMAIL } = window.SITE;
+  const TIMEOUT_MS = 25000;   // stop waiting for the Apps Script after this
+
+  const form = document.getElementById('contact-form');
+  if (!form) return;
+  const sendBtn = form.querySelector('button[type="submit"]');
+
+  // The live region ships in the HTML (one added later may never be
+  // announced); this only rebuilds it if the markup ever loses it.
+  let note = form.querySelector('.form-note');
+  if (!note) {
+    note = document.createElement('p');
+    note.className = 'form-note';
+    note.setAttribute('role', 'status');
+    note.setAttribute('aria-live', 'polite');
+    form.appendChild(note);
+  }
+
+  // Writes into the live region. kind: 'error', 'success', 'sending' or ''
+  // (plain); parts: strings and DOM nodes. It is emptied first and filled a
+  // moment later, so the same message twice in a row is announced again.
+  // The note sits under the full-width Send button, so on a phone it can
+  // land below the fold: once filled, all of it is scrolled into view
+  // (focus stays where it is, on Send). 'sending' holds only a visually
+  // hidden line, so it is not scrolled to.
+  let noteTimer;
+  function setNote(kind, ...parts) {
+    window.clearTimeout(noteTimer);
+    note.textContent = '';
+    note.className = 'form-note' + (kind ? ' ' + kind : '');
+    if (parts.length) noteTimer = window.setTimeout(() => {
+      note.append(...parts);
+      if (kind === 'sending') return;
+      const reduce = window.HP && window.HP.reducedMotion;
+      note.scrollIntoView({ block: 'nearest', behavior: reduce ? 'instant' : 'smooth' });
+    }, 100);
+  }
+  // While a send is under way, sighted visitors see Send read "Sending…".
+  // A screen reader may not say that (VoiceOver doesn't announce a focused
+  // button's new name, and after Enter in a field focus isn't on the
+  // button at all), so the live region says it too, in a visually hidden
+  // line (.form-note.sending keeps the note's empty spacing): nothing on
+  // screen changes, and the result replaces it.
+  function sendingNote() {
+    const line = document.createElement('span');
+    line.className = 'visually-hidden';
+    line.textContent = 'Sending your message…';
+    setNote('sending', line);
+  }
+
+  // "<what happened> Your text is still in the form — <retry>, or email me
+  // at <link>." The link is a real node, never HTML pasted into a string.
+  function sendFailed(what, retry) {
+    const mail = document.createElement('a');
+    mail.href = 'mailto:' + EMAIL;
+    mail.textContent = EMAIL;
+    setNote('error', what + ' Your text is still in the form\u00a0— ' + retry + ', or email me at ', mail, '.');
+  }
+  const offline = () => sendFailed('You’re offline, so your message wasn’t sent.',
+    'reconnect and press Send message again');
+
+  // The thank-you box — reuses the site's modal styling. While it is
+  // open the page behind is inert; closing it returns focus to Send.
+  // Back closes it, as it closes a pop-up (Android's Back button, a swipe
+  // back), rather than leaving the page: it opens with a history entry at
+  // the same address ({ thanks: 1 }); closed with ✕, Escape or the
+  // backdrop, it steps off that entry itself. Forward opens it again.
+  let thanksBox = null;
+  let thanksAt = -Infinity;   // when the box last opened
+  let releasePage = null;
+  const inertOutside = (window.HP && window.HP.inertOutside) || (() => () => {});
+  const onThanksEntry = () => !!(history.state && history.state.thanks);
+  const thanksOpen = () => !!thanksBox && thanksBox.classList.contains('open');
+  // A page loaded afresh onto that entry (reloaded with the box open) has
+  // no box open: drop the mark, so nothing steps back across pages later
+  if (onThanksEntry()) { try { history.replaceState(null, ''); } catch (e) { /* history blocked */ } }
+  window.addEventListener('popstate', () => {
+    const want = onThanksEntry();
+    if (want === thanksOpen()) return;
+    if (want) showThanks();
+    else closeThanks(true);
+  });
+  // fromHistory: Back did it, so the entry is already gone
+  function closeThanks(fromHistory) {
+    if (!thanksOpen()) return;
+    thanksBox.classList.remove('open');
+    document.body.classList.remove('modal-open');
+    // Lift inert first: an inert element can't take focus
+    if (releasePage) { releasePage(); releasePage = null; }
+    if (sendBtn) sendBtn.focus();
+    // ...and leave a trace on the page that the message went
+    setNote('success', 'Message sent\u00a0— thank you.');
+    if (!fromHistory && onThanksEntry()) history.back();
+  }
+  function showThanks() {
+    if (!thanksBox) {
+      thanksBox = document.createElement('div');
+      // is-compact: a small centred box, also on phones (not a bottom sheet)
+      thanksBox.className = 'modal-backdrop is-compact';
+      // colours come from css/ui.css (.thanks-icon: an aqua ring and check)
+      thanksBox.innerHTML =
+        '<div class="modal-panel is-compact" role="dialog" aria-modal="true" aria-label="Message sent" tabindex="-1">' +
+        // the close mark as an icon, as in the pop-ups (js/modals.js)
+        '<button class="modal-close" type="button" aria-label="Close">' +
+        '<svg class="close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
+        '<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="thanks-icon" aria-hidden="true" focusable="false">' +
+        '<circle cx="32" cy="32" r="29" stroke="currentColor" stroke-width="2.5" fill="currentColor" fill-opacity="0.08"/>' +
+        '<path class="thanks-check" d="M20 33 L28.5 41.5 L44 25" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</svg>' +
+        '<h2 class="modal-title">Message sent</h2>' +
+        '<p class="thanks-text">Your message is on its way&nbsp;&mdash; I&rsquo;ll read it and get back to you soon.</p>' +
+        '</div>';
+      document.body.appendChild(thanksBox);
+      // Let the browser style it closed first: a box opened in the same
+      // moment it is added has no "before" state, so it would appear at
+      // once instead of rising in like the other pop-ups
+      void thanksBox.offsetWidth;
+      thanksBox.querySelector('.modal-close').addEventListener('click', () => closeThanks());
+      // A double-click on Send whose answer comes back fast: its second
+      // click lands on the scrim of the box it opened. As for the pop-ups
+      // (js/modals.js), the second click of a double-click, or any click in
+      // the first 0.4 s, doesn't close it (nor its mousedown take focus).
+      const echo = e => e.detail > 1 || performance.now() - thanksAt < 400;
+      thanksBox.addEventListener('mousedown', e => { if (e.target === thanksBox && echo(e)) e.preventDefault(); });
+      thanksBox.addEventListener('click', e => { if (e.target === thanksBox && !echo(e)) closeThanks(); });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && thanksOpen()) closeThanks();
+      });
+    }
+    if (!onThanksEntry()) {
+      try { history.pushState({ thanks: 1 }, ''); } catch (e) { /* history blocked: Back leaves the page, as before */ }
+    }
+    thanksAt = performance.now();
+    thanksBox.classList.add('open');   // visible at once (ui.css), so focus can land
+    document.body.classList.add('modal-open');
+    if (!releasePage) releasePage = inertOutside(thanksBox);
+    thanksBox.querySelector('.modal-panel').focus();
+  }
+
+  // `required` accepts a field of only spaces, which would send an empty
+  // name or message. Such a field gets the browser's own message for an
+  // empty field and focus, like an empty one; typing in it clears the
+  // message again. The message is read from a blank required field of the
+  // same kind, so it is worded and translated as the browser words it for
+  // the other fields ("Please fill out this field." in Chrome and Edge).
+  const mustHaveText = ['name', 'message'].map(n => form.elements[n]).filter(Boolean);
+  mustHaveText.forEach(el => el.addEventListener('input', () => el.setCustomValidity('')));
+  const emptyMessage = el => {
+    const probe = document.createElement(el.tagName === 'TEXTAREA' ? 'textarea' : 'input');
+    probe.required = true;
+    return probe.validationMessage || 'Please fill out this field.';
+  };
+  function blankField() {
+    const el = mustHaveText.find(f => f.value.trim() === '');
+    if (!el) return false;
+    el.setCustomValidity(emptyMessage(el));
+    el.focus();
+    el.reportValidity();   // the browser's bubble, as for an empty field
+    return true;
+  }
+
+  let sending = false;
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    // Send stays focusable while sending (aria-disabled, not disabled, so
+    // focus doesn't fall to the page); this stops a second press sending twice
+    if (sending) return;
+    if (blankField()) return;
+    const fields = {
+      name: form.elements.name.value.trim(),
+      email: form.elements.email.value.trim(),
+      subject: form.elements.subject.value.trim(),
+      message: form.elements.message.value.trim(),
+      // the spam trap, under the key the Apps Script checks
+      company: form.elements.hp_note_7 ? form.elements.hp_note_7.value : ''
+    };
+
+    // No endpoint configured yet — fall back to a plain email draft
+    if (!CONTACT_ENDPOINT) {
+      const body = encodeURIComponent(fields.message) + '%0D%0A%0D%0A— ' +
+        encodeURIComponent(fields.name) + ' (' + encodeURIComponent(fields.email) + ')';
+      window.location.href = 'mailto:' + EMAIL + '?subject=' +
+        encodeURIComponent(fields.subject || 'Hello from your portfolio') + '&body=' + body;
+      setNote('success', 'Opening your email client…');
+      return;
+    }
+
+    if (!navigator.onLine) { offline(); return; }
+
+    sending = true;
+    const label = sendBtn.innerHTML;
+    sendBtn.setAttribute('aria-disabled', 'true');
+    sendBtn.textContent = 'Sending…';
+    sendingNote();
+
+    let sent = false;
+    const abort = new AbortController();
+    const timer = window.setTimeout(() => abort.abort(), TIMEOUT_MS);
+    fetch(CONTACT_ENDPOINT, { method: 'POST', body: JSON.stringify(fields), signal: abort.signal })
+      .then(r => r.json())
+      .then(res => {
+        if (!res || res.result !== 'success') throw new Error((res && res.message) || 'send failed');
+        sent = true;
+        form.reset();
+        setNote('');   // the dialog says it now (closing it leaves the success note)
+        showThanks();
+      })
+      .catch(err => {
+        if (sent) { console.error(err); return; }   // it went; only the thank-you box failed
+        if (err && err.name === 'AbortError') {
+          sendFailed('No reply from the server after ' + TIMEOUT_MS / 1000 +
+            ' seconds, so your message may not have been sent.', 'press Send message to try again');
+        } else if (!navigator.onLine) {
+          offline();
+        } else {
+          sendFailed('Your message wasn’t sent.', 'press Send message to try again');
+        }
+      })
+      .finally(() => {
+        window.clearTimeout(timer);
+        sending = false;
+        sendBtn.removeAttribute('aria-disabled');
+        sendBtn.innerHTML = label;
+      });
+  });
+
+  // Wired up: swap the email line for the form (css/style.css). Until
+  // then, or if this script or config.js never runs, the form stays
+  // hidden, so it can't fall back to a native post that goes nowhere.
+  document.documentElement.classList.add('form-ready');
+});

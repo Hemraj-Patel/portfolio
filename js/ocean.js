@@ -1,170 +1,35 @@
 /* ============================================================
-   HEMRAJ PATEL — Portfolio
-   Interactions: caustics canvas + depth-banded ocean life,
-   page-scaled depth gauge, scroll reveals, counters,
-   card glow + tilt, magnetic buttons, mobile menu
+   OCEAN (every page) — caustic light and the sea life that lives
+   at each depth, drawn on #caustics-canvas behind the content.
+   Reads window.HP from core.js.
    ============================================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const { isTouch, depth, scrollDepth } = window.HP;
 
-  /* ============ CLEAN URLS ============
-     GitHub Pages (and most static hosts) happily serve about.html at
-     /about — this just tidies the address bar when someone arrives on
-     a .html URL directly, e.g. /portfolio/index.html → /portfolio/ */
-  if (location.protocol !== 'file:' && /\.html$/i.test(location.pathname)) {
-    const clean = location.pathname.replace(/index\.html$/i, '').replace(/\.html$/i, '');
-    history.replaceState(null, '', clean + location.search + location.hash);
-  }
-
-  /* ============ LOADER ============
-     The water-fill intro plays on the first page of a visit only. Pages
-     opened after that skip it: the inline script in each <head> adds
-     .dived to <html> before first paint, so the loader never flashes. */
-  const loader = document.querySelector('.loader');
-  if (loader) {
-    let dived = false;
-    try {
-      dived = sessionStorage.getItem('hp-dived') === '1';
-      sessionStorage.setItem('hp-dived', '1');
-    } catch (e) { /* storage blocked: always play the intro */ }
-    if (dived) loader.classList.add('hidden');
-    else window.setTimeout(() => loader.classList.add('hidden'), reducedMotion ? 150 : 1250);
-  }
-
-  /* ============ DESCENT — mid-water blue deepens to abyss as you scroll ============
-     The page lives underwater: it opens at a deep 4m blue (calm, high
-     text contrast) and darkens to the 12m abyss at the bottom. */
-  const ZONES = [
-    // p,    bg top          bg bottom       text-strong    text-soft      caustic rgb      caustic alpha
-    [0.00, [ 19, 69, 99], [ 13, 52, 79], [232,244,247], [170,206,219], [111,216,198], 0.12],
-    [0.40, [ 11, 46, 71], [  8, 33, 53], [234,245,248], [162,198,213], [105,210,194], 0.11],
-    [0.75, [  7, 30, 48], [  5, 20, 34], [236,246,249], [156,192,208], [ 98,198,184], 0.10],
-    [1.00, [  5, 20, 34], [  4, 13, 24], [238,247,250], [152,188,205], [ 92,190,178], 0.10]
-  ];
-  const lerpN = (a, b, t) => a + (b - a) * t;
-  const mixC = (c1, c2, t) => [
-    Math.round(lerpN(c1[0], c2[0], t)),
-    Math.round(lerpN(c1[1], c2[1], t)),
-    Math.round(lerpN(c1[2], c2[2], t))
-  ];
-  const rgbStr = c => `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
-
-  const depth = { caustic: [111, 216, 198], causticA: 0.13, causticMul: 1.05,
-    fishBack: [81, 121, 143], fishBelly: [147, 176, 189], fishFin: [69, 110, 134] };
-
-  function applyDepth(p) {
-    p = Math.max(0, Math.min(1, p));
-    let i = 0;
-    while (i < ZONES.length - 1 && p > ZONES[i + 1][0]) i++;
-    const a = ZONES[i], b = ZONES[Math.min(i + 1, ZONES.length - 1)];
-    const span = (b[0] - a[0]) || 1;
-    const t = Math.max(0, Math.min(1, (p - a[0]) / span));
-
-    const bgTop  = mixC(a[1], b[1], t);
-    const bgBot  = mixC(a[2], b[2], t);
-    const strong = mixC(a[3], b[3], t);
-    const soft   = mixC(a[4], b[4], t);
-
-    const root = document.documentElement.style;
-    root.setProperty('--bg-top', rgbStr(bgTop));
-    root.setProperty('--bg-bottom', rgbStr(bgBot));
-    root.setProperty('--text-strong', rgbStr(strong));
-    root.setProperty('--text-soft', rgbStr(soft));
-    // hairlines derive from the text color so borders stay visible at any depth
-    root.setProperty('--line', `rgba(${strong[0]}, ${strong[1]}, ${strong[2]}, 0.17)`);
-    root.setProperty('--line-strong', `rgba(${strong[0]}, ${strong[1]}, ${strong[2]}, 0.30)`);
-    // tinted-glass panels that follow the water color
-    root.setProperty('--panel', `rgba(${bgTop[0]}, ${bgTop[1]}, ${bgTop[2]}, 0.42)`);
-    root.setProperty('--panel-2', `rgba(${bgBot[0]}, ${bgBot[1]}, ${bgBot[2]}, 0.36)`);
-
-    depth.caustic = mixC(a[5], b[5], t);
-    depth.causticA = lerpN(a[6], b[6], t);
-    // fish shading: darker back, lighter belly, both tinted by the water
-    depth.fishBack = mixC(bgTop, strong, 0.30);
-    depth.fishBelly = mixC(bgTop, strong, 0.62);
-    depth.fishFin = mixC(bgTop, strong, 0.24);
-    // refracted light is richest in mid-water, dimming toward the abyss
-    depth.causticMul = 1.05 - p * 0.25;
-  }
-
-  function scrollDepth() {
-    const docH = document.documentElement.scrollHeight - window.innerHeight;
-    return docH > 0 ? window.scrollY / docH : 0;
-  }
-  let depthTick = false;
-  applyDepth(0);
-  window.addEventListener('scroll', () => {
-    if (depthTick) return;
-    depthTick = true;
-    requestAnimationFrame(() => { applyDepth(scrollDepth()); depthTick = false; });
-  }, { passive: true });
-  window.addEventListener('resize', () => applyDepth(scrollDepth()));
-
-  /* ============ NAVBAR ============ */
-  const navbar = document.querySelector('.navbar');
-  const onScrollNav = () => navbar && navbar.classList.toggle('scrolled', window.scrollY > 30);
-  window.addEventListener('scroll', onScrollNav, { passive: true });
-  onScrollNav();
-
-  const menuBtn = document.querySelector('.mobile-menu-btn');
-  const navLinks = document.querySelector('.nav-links');
-  if (menuBtn && navLinks) {
-    menuBtn.addEventListener('click', () => {
-      const open = navLinks.classList.toggle('open');
-      menuBtn.setAttribute('aria-expanded', String(open));
-      document.body.style.overflow = open ? 'hidden' : '';
-    });
-    navLinks.querySelectorAll('a').forEach(a =>
-      a.addEventListener('click', () => {
-        navLinks.classList.remove('open');
-        document.body.style.overflow = '';
-      })
-    );
-  }
-
-  /* ============ DEPTH GAUGE ============ */
-  const gauge = document.createElement('div');
-  gauge.className = 'depth-gauge';
-  gauge.setAttribute('aria-hidden', 'true');
-  gauge.innerHTML =
-    '<span>0m</span><div class="gauge-track"><div class="gauge-fill"></div></div><span class="gauge-value">0.0m</span><span class="gauge-max"></span>';
-  document.body.appendChild(gauge);
-  const gaugeFill = gauge.querySelector('.gauge-fill');
-  const gaugeValue = gauge.querySelector('.gauge-value');
-  const gaugeMax = gauge.querySelector('.gauge-max');
-
-  // The dive is as deep as the page is long: every viewport of content
-  // is ~3 m of water, so longer pages descend further.
-  let pageDepthM = 12;
-  function computePageDepth() {
-    const screens = document.documentElement.scrollHeight / Math.max(1, window.innerHeight);
-    pageDepthM = Math.max(6, Math.round(screens * 3));
-    gaugeMax.textContent = '↓ ' + pageDepthM + 'm';
-  }
-
-  function updateGauge() {
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const p = docHeight > 0 ? Math.min(window.scrollY / docHeight, 1) : 0;
-    gaugeFill.style.height = (p * 100).toFixed(1) + '%';
-    gaugeValue.textContent = (p * pageDepthM).toFixed(1) + 'm';
-  }
-  computePageDepth();
-  window.addEventListener('scroll', updateGauge, { passive: true });
-  window.addEventListener('resize', () => { computePageDepth(); updateGauge(); });
-  window.addEventListener('load', () => { computePageDepth(); updateGauge(); });
-  updateGauge();
-
-  /* ============ CAUSTICS CANVAS ============ */
+  /* ============ CAUSTICS CANVAS ============
+     Not drawn under reduced motion (style.css also hides the canvas then),
+     and that is checked live: turned on mid-visit, the ocean stops and goes
+     at once; turned off, it starts (see "Still water and pauses"). */
   const canvas = document.getElementById('caustics-canvas');
-  if (canvas && !reducedMotion) {
+  if (canvas) {
     const ctx = canvas.getContext('2d');
     let w, h, points = [];
     let mouse = { x: -9999, y: -9999 };
+    // The pointer's ripple in the light web (see easeRipple): where it is
+    // centred and how strong it is, 0 (none) to 1
+    const ripple = { x: 0, y: 0, s: 0 };
+    const RIPPLE_R = 240;       // its reach, px
     const DPR = Math.min(window.devicePixelRatio || 1, 2);
+    const isStill = window.HP.isStill || (() => false);
+    let running = false;        // the animation loop is going (not still, not paused)
+    const SHADOW_A = 0.18;      // the most a creature shows behind text
 
+    // Setting the canvas size clears it, so it is set only when the size
+    // has changed (a resize event can come with none). The caller puts a
+    // frame back (the loop's next one, or redraw(), below).
     function resize() {
+      if (window.innerWidth === w && window.innerHeight === h) return;
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = w * DPR;
@@ -175,31 +40,60 @@ document.addEventListener('DOMContentLoaded', () => {
       initPoints();
     }
 
+    // The light web's grid. Each point's wave (phase, speed, amplitude)
+    // comes from its cell, with a seed drawn once per page view, not from
+    // Math.random() at every resize: the web is new on each visit but keeps
+    // its pattern through a resize. On a phone the toolbar showing or
+    // hiding as the page scrolls is a resize, which used to snap the whole
+    // web to a new pattern (and the Still water frame with it); now only
+    // rows come or go at the bottom. The spacing follows the window's
+    // shorter side, but a resize keeps the spacing the grid has unless the
+    // new one differs by more than a quarter, so dragging a desktop
+    // window's edge only adds or removes cells too; past that (a much
+    // smaller or larger window) the same pattern is laid out at the new
+    // spacing.
+    const SEED = (Math.random() * 4294967296) >>> 0;
+    function cellRandom(x, y, k) {
+      // murmur3's finaliser over the cell, the value's slot and the seed: [0, 1)
+      let n = Math.imul(x + 1, 0x27d4eb2d) ^ Math.imul(y + 1, 0x165667b1) ^ Math.imul(k + 1, 0x9e3779b1) ^ SEED;
+      n = Math.imul(n ^ (n >>> 15), 0x85ebca6b);
+      n = Math.imul(n ^ (n >>> 13), 0xc2b2ae35);
+      return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+    }
     function initPoints() {
-      points = [];
-      const gap = Math.max(70, Math.min(w, h) / 11);
+      let gap = Math.max(70, Math.min(w, h) / 11);
+      if (points.gap && Math.abs(gap - points.gap) < points.gap * 0.25) gap = points.gap;
       const cols = Math.ceil(w / gap) + 2;
       const rows = Math.ceil(h / gap) + 2;
+      if (points.gap === gap && points.cols === cols && points.rows === rows) return;   // the same grid
+      points = [];
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
           points.push({
             bx: x * gap - gap / 2,
             by: y * gap - gap / 2,
             x: 0, y: 0,
-            phase: Math.random() * Math.PI * 2,
-            speed: 0.25 + Math.random() * 0.35,
-            amp: gap * (0.22 + Math.random() * 0.18),
+            phase: cellRandom(x, y, 0) * Math.PI * 2,
+            speed: 0.25 + cellRandom(x, y, 1) * 0.35,
+            amp: gap * (0.22 + cellRandom(x, y, 2) * 0.18),
             cols, gap
           });
         }
       }
       points.cols = cols;
+      points.rows = rows;
+      points.gap = gap;
     }
 
     window.addEventListener('resize', resize);
     if (!isTouch) {
       window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
-      window.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
+      // Leaving the window: window gets no mouseleave, but the document gets
+      // a mouseout with nowhere to go (as in cursor.js). Forget the pointer,
+      // so the light web and the creatures stop reacting to its last spot.
+      document.addEventListener('mouseout', e => {
+        if (!e.relatedTarget) { mouse.x = -9999; mouse.y = -9999; }
+      });
     }
 
     /* ---- OCEAN LIFE — the species change as you descend ----
@@ -814,15 +708,19 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.beginPath(); ctx.arc(lx, ly, lr * 6, 0, Math.PI * 2); ctx.fill();
     }
 
+    // ext: the creature's outline as [half-width, above, below] in units
+    // of its size, for "swimming into shadow" behind text (see below).
+    // The whale and anglerfish have none: their bodies are darker than
+    // the water, so text in front of them keeps its contrast.
     const SPECIES = {
-      fish:      { size: [14, 34],  speed: 0.40, tailSpeed: 0.13,  draw: drawFishClassic },
-      dolphin:   { size: [46, 64],  speed: 0.55, tailSpeed: 0.09,  draw: drawDolphin, calm: true, pitch: 0.09 },
-      angelfish: { size: [22, 32],  speed: 0.30, tailSpeed: 0.085, draw: drawAngelfish },
-      ray:       { size: [34, 52],  speed: 0.28, tailSpeed: 0.04,  draw: drawRay, calm: true, pitch: 0, bobScale: 0 },
-      seahorse:  { size: [24, 34],  speed: 0.05, tailSpeed: 0.30,  draw: drawSeahorse, pitch: 0 },
-      jelly:     { size: [18, 34],  speed: 0.20, tailSpeed: 0.035, draw: drawJelly, drifts: true },
+      fish:      { size: [14, 34],  speed: 0.40, tailSpeed: 0.13,  draw: drawFishClassic, ext: [0.80, 0.45, 0.45] },
+      dolphin:   { size: [46, 64],  speed: 0.55, tailSpeed: 0.09,  draw: drawDolphin, calm: true, pitch: 0.09, ext: [1.02, 0.44, 0.44] },
+      angelfish: { size: [22, 32],  speed: 0.30, tailSpeed: 0.085, draw: drawAngelfish, ext: [0.68, 0.88, 0.88] },
+      ray:       { size: [34, 52],  speed: 0.28, tailSpeed: 0.04,  draw: drawRay, calm: true, pitch: 0, bobScale: 0, ext: [1.0, 0.58, 0.58] },
+      seahorse:  { size: [24, 34],  speed: 0.05, tailSpeed: 0.30,  draw: drawSeahorse, pitch: 0, ext: [0.32, 0.62, 0.70] },
+      jelly:     { size: [18, 34],  speed: 0.20, tailSpeed: 0.035, draw: drawJelly, drifts: true, ext: [0.70, 0.48, 1.45] },
       angler:    { size: [30, 46],  speed: 0.14, tailSpeed: 0.05,  draw: drawAngler, calm: true },
-      oarfish:   { size: [55, 85],  speed: 0.16, tailSpeed: 0.06,  draw: drawOarfish, calm: true, pitch: 0.02 },
+      oarfish:   { size: [55, 85],  speed: 0.16, tailSpeed: 0.06,  draw: drawOarfish, calm: true, pitch: 0.02, ext: [1.1, 0.76, 0.76] },
       whale:     { size: [85, 130], speed: 0.22, tailSpeed: 0.045, draw: drawWhale, calm: true, pitch: 0.03 }
     };
 
@@ -876,6 +774,7 @@ document.addEventListener('DOMContentLoaded', () => {
         burst: 0,
         skittish: 0.6 + Math.random() * 0.8,
         fade: 0,
+        shade: 0,          // 0 in open water → 1 behind text (eased)
         startle: null
       };
       f.baseY = f.y;
@@ -969,7 +868,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function drawCreature(f, alphaBase) {
-      const a = alphaBase * f.fade;
+      let a = alphaBase * f.fade;
+      // behind text: no brighter than SHADOW_A
+      if (f.shade > 0) a += (Math.min(a, SHADOW_A) - a) * f.shade;
       if (a <= 0.015) return;
       ctx.save();
       ctx.translate(f.x, f.y);
@@ -988,6 +889,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // upward. The big species (whale, dolphin, ray, anglerfish,
     // oarfish) are unbothered and glide on.
     window.addEventListener('pointerdown', e => {
+      if (!running) return;   // a still or paused ocean doesn't react
       const cx = e.clientX, cy = e.clientY, R = 180;
       for (const f of creatures) {
         if (f.def.calm) continue;
@@ -1025,16 +927,151 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    /* ---- Swimming into shadow ----
+       A creature whose outline overlaps a block of text eases down to
+       SHADOW_A (0.18) and back up when it swims clear, so the words in
+       front keep their contrast while open water stays vivid. Text blocks
+       are measured only when the layout may have moved (load, resize,
+       fonts, the page changing height, an entrance animation ending), as
+       page coordinates; each frame just subtracts the scroll position, so
+       drawing never reads layout.
+       The navbar is the exception: it is fixed, so its logo and links are
+       kept in viewport coordinates (navRects) and count only while the
+       bar is still clear over the water (core.js adds .scrolled past 30px,
+       and then the bar has its own background). They are measured only
+       while it is clear, because its contents glide up as it turns solid.
+       The depth gauge (core.js, fixed at the right edge wider than 1100px) is
+       always over the water, so its readouts count at every scroll
+       position, also in viewport coordinates (gaugeRects). */
+    const TEXT_SEL = '.hero-label, .hero-title .line > span, .hero-subtitle, .hero-meta > span, ' +
+      '.scroll-hint, .section-header > *, .split-content > :not(.btn), .skill-group-title, .cert-pending';
+    const BOX_SEL = '.btn, .card, .timeline-item, .blog-card, .stat-item, .split-visual, .athletics-visual, ' +
+      '.skill-list, .marquee, .footer-content > *, .footer-bottom';
+    const navbar = document.querySelector('.navbar');
+    // at phone width the links live in the closed full-screen menu (which
+    // has its own background when open): only the logo is over the water
+    const phoneNav = window.matchMedia('(max-width: 56.25em)');
+    const navClear = () => !!navbar && !navbar.classList.contains('scrolled');
+    const textRange = document.createRange();
+    let textRects = [];
+    let navRects = [];
+    let gaugeRects = [];
+    function measureText() {
+      const sy = window.scrollY, out = [];
+      const add = r => {
+        if (r.width > 0 && r.height > 0) out.push({ l: r.left - 4, r: r.right + 4, t: r.top + sy - 4, b: r.bottom + sy + 4 });
+      };
+      // headings and paragraphs: the extent of their text, not the full-width block
+      document.querySelectorAll(TEXT_SEL).forEach(el => {
+        textRange.selectNodeContents(el);
+        add(textRange.getBoundingClientRect());
+      });
+      // panels and buttons: their whole box
+      document.querySelectorAll(BOX_SEL).forEach(el => add(el.getBoundingClientRect()));
+      textRects = out;
+      measureNav();
+      measureGauge();
+    }
+    // Each readout ("0m", the depth, "↓ 24m") as wide as the whole gauge,
+    // so a reading that grows a digit while scrolling still counts. Hidden
+    // (1100px wide and narrower), the gauge measures to nothing.
+    const gauge = document.querySelector('.depth-gauge');
+    function measureGauge() {
+      const out = [];
+      const g = gauge && gauge.getBoundingClientRect();
+      if (g && g.width > 0 && g.height > 0) {
+        gauge.querySelectorAll(':scope > span').forEach(el => {
+          const r = el.getBoundingClientRect();
+          if (r.height > 0) out.push({ l: g.left - 4, r: g.right + 4, t: r.top - 4, b: r.bottom + 4 });
+        });
+      }
+      gaugeRects = out;
+    }
+    function measureNav() {
+      if (!navClear()) return;   // keep the last clear-bar rects
+      const out = [];
+      const els = [navbar.querySelector('.nav-logo')];
+      if (!phoneNav.matches) els.push(...navbar.querySelectorAll('.nav-links a'));
+      for (const el of els) {
+        const r = el && el.getBoundingClientRect();
+        if (r && r.width > 0 && r.height > 0) out.push({ l: r.left - 4, r: r.right + 4, t: r.top - 4, b: r.bottom + 4 });
+      }
+      navRects = out;
+    }
+    // Back at the top the bar turns clear again and its contents glide
+    // back down over 0.4 s (--dur-shift, style.css): measure them once
+    // they have settled, in case the layout changed meanwhile
+    let navWasClear = navClear(), navTimer;
+    function watchNav() {
+      const clear = navClear();
+      if (clear && !navWasClear) {
+        window.clearTimeout(navTimer);
+        navTimer = window.setTimeout(measureNav, 450);
+      }
+      navWasClear = clear;
+      return clear;
+    }
+    // A burst of triggers (a row of cards fading in) makes one measurement
+    let measureTimer;
+    function queueMeasure() {
+      window.clearTimeout(measureTimer);
+      measureTimer = window.setTimeout(() => {
+        measureText();
+        if (!running) stillFrame();
+      }, 150);
+    }
+    function behindText(f, sy, nav) {
+      const e = f.def.ext;
+      if (!e) return false;
+      const s = f.size;
+      const l = f.x - e[0] * s, r = f.x + e[0] * s;
+      const top = f.y - e[1] * s, bot = f.y + e[2] * s;
+      // the clear navbar and the depth gauge: viewport coordinates, no scroll offset
+      if (nav) {
+        for (const q of navRects) {
+          if (r > q.l && l < q.r && bot > q.t && top < q.b) return true;
+        }
+      }
+      for (const q of gaugeRects) {
+        if (r > q.l && l < q.r && bot > q.t && top < q.b) return true;
+      }
+      const pt = top + sy, pb = bot + sy;
+      for (const q of textRects) {
+        if (r > q.l && l < q.r && pb > q.t && pt < q.b) return true;
+      }
+      return false;
+    }
+
     // Motion follows elapsed time, not frame count: dt is the time since
     // the last frame in 60 fps frames (1 at 60 Hz, ~0.34 at 179 Hz), so the
     // ocean keeps the same pace on any monitor. Capped so a long pause
     // (a background tab) doesn't fling creatures across the screen.
+    // render(0) redraws without moving anything: a still frame.
     let t = 0;
     let lastFrame = performance.now();
-    function draw(now = performance.now()) {
-      const dt = Math.min(3, Math.max(0, (now - lastFrame) / (1000 / 60)));
-      lastFrame = now;
+    /* The ripple never switches on or off, or jumps, from one frame to the
+       next. Its strength eases toward 1 while the pointer is in the window
+       and back to 0 once it has left (15% of the way each 60 fps frame, as
+       a creature eases into shadow), and its centre follows the pointer
+       with a light ease (half the way each frame). A pointer that turns up
+       far from the ripple (back in the window at another edge, or where it
+       moved to while a pop-up held the ocean) lets that ripple fade out
+       where it is, then the new one fades in at the pointer. A still frame
+       has none (stillFrame), so turning Still water off eases it back in. */
+    function easeRipple(dt) {
+      const here = mouse.x > -9000;
+      if (here && ripple.s < 0.01) { ripple.x = mouse.x; ripple.y = mouse.y; }
+      const near = here && Math.hypot(mouse.x - ripple.x, mouse.y - ripple.y) < RIPPLE_R * 0.66;
+      ripple.s += ((near ? 1 : 0) - ripple.s) * (1 - Math.pow(0.85, dt));
+      if (near) {
+        const k = 1 - Math.pow(0.5, dt);
+        ripple.x += (mouse.x - ripple.x) * k;
+        ripple.y += (mouse.y - ripple.y) * k;
+      }
+    }
+    function render(dt) {
       t += 0.008 * dt;
+      if (dt > 0) easeRipple(dt);
       ctx.clearRect(0, 0, w, h);
 
       // Depth-aware light color
@@ -1046,6 +1083,11 @@ document.addEventListener('DOMContentLoaded', () => {
       // light web). Which species appear depends on the scroll depth.
       const depthP = scrollDepth();
       updateCreatures(depthP, dt);
+      // into shadow behind text, and out again (at once on a still frame)
+      const sy = window.scrollY;
+      const nav = watchNav();
+      const ease = dt > 0 ? 1 - Math.pow(0.85, dt) : 1;
+      for (const f of creatures) f.shade += ((behindText(f, sy, nav) ? 1 : 0) - f.shade) * ease;
       drawFishBubbles(dt);
       for (const f of creatures) {
         if (f.layer <= 0.55) drawCreature(f, 0.45 + f.layer * 0.30);
@@ -1057,13 +1099,16 @@ document.addEventListener('DOMContentLoaded', () => {
         let ox = Math.sin(t * p.speed + p.phase + p.by * 0.012) * p.amp;
         let oy = Math.cos(t * p.speed * 0.85 + p.phase + p.bx * 0.010) * p.amp;
 
-        // Ripple away from mouse
-        const dx = p.bx - mouse.x, dy = p.by - mouse.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 240) {
-          const force = (1 - dist / 240) * 26;
-          ox += (dx / (dist || 1)) * force;
-          oy += (dy / (dist || 1)) * force;
+        // Ripple away from the pointer, at its eased strength (none on a
+        // still frame; a paused frame drawn again keeps the one it had)
+        if (ripple.s > 0.002) {
+          const dx = p.bx - ripple.x, dy = p.by - ripple.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < RIPPLE_R) {
+            const force = (1 - dist / RIPPLE_R) * 26 * ripple.s;
+            ox += (dx / (dist || 1)) * force;
+            oy += (dy / (dist || 1)) * force;
+          }
         }
         p.x = p.bx + ox;
         p.y = p.by + oy;
@@ -1110,576 +1155,124 @@ document.addEventListener('DOMContentLoaded', () => {
       for (const f of creatures) {
         if (f.layer > 0.55) drawCreature(f, 0.92);
       }
-
-      requestAnimationFrame(draw);
     }
 
-    resize();
-    draw();
-  }
-
-  /* ============ SCROLL REVEALS ============ */
-  const reveals = document.querySelectorAll('.reveal');
-  if (reveals.length) {
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.classList.add('visible');
-          io.unobserve(e.target);
+    /* ---- Still water and pauses ----
+       The loop stops while a pop-up or the thank-you box is open
+       (body.modal-open), keeping its last frame on screen, and with
+       Increase Contrast, Reduce Transparency or reduced motion, where
+       style.css hides the canvas (hidden()). When the visitor turns on Still
+       water it stops and puts a still frame (stillFrame(), below) in its
+       place at once. It restarts with a fresh clock, so nothing jumps. */
+    const contrastMore = window.matchMedia('(prefers-contrast: more), (prefers-reduced-transparency: reduce)');
+    // Reduced motion is kept in calmOn, which only its change event updates:
+    // reading .matches every frame (as held() is) can use up the change
+    // before it is announced (Chrome then fires no event), and the event
+    // is what stops the loop and clears the canvas at once
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let calmOn = calm.matches;
+    const hidden = () => contrastMore.matches || calmOn;
+    const held = () => document.body.classList.contains('modal-open') || hidden();
+    let frameId = 0;
+    function loop(now) {
+      frameId = 0;
+      if (isStill() || held()) { running = false; return; }
+      const dt = Math.min(3, Math.max(0, (now - lastFrame) / (1000 / 60)));
+      lastFrame = now;
+      render(dt);
+      frameId = requestAnimationFrame(loop);
+    }
+    function wake() {
+      if (running || held()) return;
+      if (isStill()) { stillFrame(); return; }
+      running = true;
+      lastFrame = performance.now();
+      frameId = requestAnimationFrame(loop);
+    }
+    // Still water turned on: stop at once and draw the still frame now, so
+    // whatever it changes (the pointer's ripple in the light web let go,
+    // part-way fades settled) changes with the click, and the first scroll
+    // after it only recolours the frame. Turned off: start again.
+    function onStill() {
+      if (running && isStill()) {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+        running = false;
+      }
+      wake();
+    }
+    // A still frame that matches the depth: each creature shows its zone's
+    // presence right away, and one whose zone has passed is replaced by a
+    // local (no fading in or out while the water is still)
+    function settle(p) {
+      ensureCreatures(p);
+      const dom = dominantBand(p);
+      for (const f of creatures) {
+        let wgt = bandWeight(f.band, p);
+        if (wgt <= 0.01 && f.band !== dom) {
+          Object.assign(f, spawnFor(dom));
+          wgt = bandWeight(dom, p);
         }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-    reveals.forEach(el => io.observe(el));
-  }
-
-  // Stagger children
-  document.querySelectorAll('.stagger-children').forEach(parent => {
-    parent.querySelectorAll('.reveal').forEach((child, i) => {
-      child.style.setProperty('--d', (i * 0.09).toFixed(2) + 's');
-    });
-  });
-
-  /* ============ COUNTERS ============ */
-  const counters = document.querySelectorAll('.stat-number[data-target]');
-  if (counters.length) {
-    const cio = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (!e.isIntersecting) return;
-        cio.unobserve(e.target);
-        const el = e.target;
-        // A suffix like ".5" is treated as part of the number (7 + ".5" -> 7.5)
-        const rawSuffix = el.dataset.suffix || '';
-        const numericSuffix = /^\.\d+$/.test(rawSuffix);
-        const target = parseFloat(el.dataset.target) + (numericSuffix ? parseFloat('0' + rawSuffix) : 0);
-        const suffix = numericSuffix ? '' : rawSuffix;
-        const decimals = numericSuffix ? 1 : 0;
-        const finalText = target.toFixed(decimals) + suffix;
-        if (reducedMotion) { el.textContent = finalText; return; }
-        const dur = 1600;
-        const start = performance.now();
-        function tick(now) {
-          const p = Math.min((now - start) / dur, 1);
-          const eased = 1 - Math.pow(1 - p, 4);
-          el.textContent = (target * eased).toFixed(decimals) + suffix;
-          if (p < 1) requestAnimationFrame(tick);
-          else el.textContent = finalText;
-        }
-        requestAnimationFrame(tick);
-      });
-    }, { threshold: 0.4 });
-    counters.forEach(el => cio.observe(el));
-  }
-
-  /* ============ CARD GLOW (mouse-tracked radial) ============ */
-  if (!isTouch) {
-    document.querySelectorAll('.card').forEach(card => {
-      card.addEventListener('mousemove', e => {
-        const r = card.getBoundingClientRect();
-        card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
-        card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
-      });
-    });
-  }
-
-  /* ============ PROJECT CARD TILT ============ */
-  if (!isTouch && !reducedMotion) {
-    document.querySelectorAll('.project-card').forEach(card => {
-      card.addEventListener('mousemove', e => {
-        const r = card.getBoundingClientRect();
-        const rx = ((e.clientY - r.top) / r.height - 0.5) * -5;
-        const ry = ((e.clientX - r.left) / r.width - 0.5) * 5;
-        card.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-5px)';
-      });
-      card.addEventListener('mouseleave', () => { card.style.transform = ''; });
-    });
-  }
-
-  /* ============ MAGNETIC BUTTONS ============
-     The pull is capped so wide buttons (like the full-width Send
-     button) drift a few px instead of chasing the pointer around. */
-  if (!isTouch && !reducedMotion) {
-    document.querySelectorAll('.btn').forEach(btn => {
-      // submit buttons stay fixed — they scale up on hover via CSS instead
-      if (btn.type === 'submit') return;
-      btn.addEventListener('mousemove', e => {
-        const r = btn.getBoundingClientRect();
-        const maxX = Math.min(10, r.width * 0.08);
-        const maxY = 7;
-        const x = Math.max(-maxX, Math.min(maxX, (e.clientX - r.left - r.width / 2) * 0.18));
-        const y = Math.max(-maxY, Math.min(maxY, (e.clientY - r.top - r.height / 2) * 0.28));
-        btn.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
-      });
-      btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
-    });
-  }
-
-  /* ============ MARQUEE (duplicate track for seamless loop) ============ */
-  document.querySelectorAll('.marquee-track').forEach(track => {
-    track.innerHTML += track.innerHTML;
-  });
-
-  /* ============ CONTACT FORM — sends to a private Google Sheet ============
-     CONTACT_ENDPOINT is the Google Apps Script web-app URL (ends in /exec).
-     Each submission appends a row to the sheet and emails an alert.
-     While the endpoint is empty, the form falls back to a mailto: draft. */
-  const CONTACT_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxHk5grd4mDCi_9Q0HKVoQFFxxVBX0AjBbPUyFJjGPNaoIXavZRu0-itytPPKfpofyX/exec';
-
-  const form = document.getElementById('contact-form');
-  if (form) {
-    const formNote = msg => {
-      let note = form.querySelector('.form-note');
-      if (!note) {
-        note = document.createElement('p');
-        note.className = 'form-note';
-        form.appendChild(note);
+        f.fade = wgt;
       }
-      note.textContent = msg;
-      return note;
-    };
-
-    // The thank-you box — reuses the site's modal styling
-    let thanksBox = null;
-    function showThanks() {
-      if (!thanksBox) {
-        thanksBox = document.createElement('div');
-        thanksBox.className = 'modal-backdrop';
-        thanksBox.innerHTML =
-          '<div class="modal-panel" role="dialog" aria-modal="true" aria-label="Message sent" tabindex="-1" style="max-width: 440px; text-align: center;">' +
-          '<button class="modal-close" aria-label="Close">&#10005;</button>' +
-          '<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 64px; height: 64px; margin: 0.4rem auto 1rem; display: block;">' +
-          '<circle cx="32" cy="32" r="29" stroke="#6fd8c6" stroke-width="2.5" fill="rgba(111,216,198,0.08)"/>' +
-          '<path d="M20 33 L28.5 41.5 L44 25" stroke="#d8b26c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '</svg>' +
-          '<h3 class="modal-title">Thank you!</h3>' +
-          '<p style="color: var(--mist); font-size: 0.97rem; line-height: 1.65; margin-top: 0.5rem;">Your message is on its way &mdash; I&rsquo;ll read it and get back to you soon.</p>' +
-          '</div>';
-        document.body.appendChild(thanksBox);
-        const closeThanks = () => {
-          thanksBox.classList.remove('open');
-          document.body.classList.remove('modal-open');
-        };
-        thanksBox.querySelector('.modal-close').addEventListener('click', closeThanks);
-        thanksBox.addEventListener('click', e => { if (e.target === thanksBox) closeThanks(); });
-        document.addEventListener('keydown', e => {
-          if (e.key === 'Escape' && thanksBox.classList.contains('open')) closeThanks();
-        });
-      }
-      thanksBox.classList.add('open');
-      document.body.classList.add('modal-open');
-      thanksBox.querySelector('.modal-panel').focus();
+    }
+    function stillFrame() {
+      if (running || held() || !isStill()) return;
+      settle(scrollDepth());
+      ripple.s = 0;   // let go of the pointer's ripple with the click (see easeRipple)
+      render(0);
     }
 
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-      const fields = {
-        name: form.elements.name.value.trim(),
-        email: form.elements.email.value.trim(),
-        subject: form.elements.subject.value.trim(),
-        message: form.elements.message.value.trim(),
-        company: form.elements.company ? form.elements.company.value : ''  // honeypot
-      };
-
-      // No endpoint configured yet — fall back to a plain email draft
-      if (!CONTACT_ENDPOINT) {
-        const body = encodeURIComponent(fields.message) + '%0D%0A%0D%0A— ' +
-          encodeURIComponent(fields.name) + ' (' + encodeURIComponent(fields.email) + ')';
-        window.location.href = 'mailto:Hemraj@osiris.cyber.nyu.edu?subject=' +
-          encodeURIComponent(fields.subject || 'Hello from your portfolio') + '&body=' + body;
-        formNote('Opening your email client…').classList.add('success');
-        return;
-      }
-
-      const btn = form.querySelector('button[type="submit"]');
-      const original = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = 'Sending…';
-
-      fetch(CONTACT_ENDPOINT, { method: 'POST', body: JSON.stringify(fields) })
-        .then(r => r.json())
-        .then(res => {
-          if (res.result !== 'success') throw new Error(res.message || 'send failed');
-          form.reset();
-          const note = form.querySelector('.form-note');
-          if (note) note.remove();
-          showThanks();
-        })
-        .catch(() => {
-          formNote('Something went wrong — please email me directly at Hemraj@osiris.cyber.nyu.edu');
-        })
-        .finally(() => {
-          btn.disabled = false;
-          btn.innerHTML = original;
-        });
+    window.addEventListener('hp:still', onStill);
+    contrastMore.addEventListener('change', wake);
+    // Reduce Motion switched on mid-visit: stop now and clear the canvas,
+    // as it is when a page loads with it (style.css hides the canvas too);
+    // switched off: start, or draw the still frame
+    calm.addEventListener('change', e => {
+      calmOn = e.matches;
+      if (!calmOn) { wake(); return; }
+      cancelAnimationFrame(frameId);
+      frameId = 0;
+      running = false;
+      ripple.s = 0;
+      ctx.clearRect(0, 0, w, h);
     });
-  }
-
-  /* ============ CUSTOM CURSOR — air bubble + sinking droplet trail ============ */
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (finePointer && !reducedMotion) {
-    document.body.classList.add('custom-cursor-on');
-
-    // The pointer: a single air bubble with a light-refraction highlight
-    const bubble = document.createElement('div');
-    bubble.className = 'cursor-bubble';
-    // The trail: small droplets that fade, shrink, and sink like water
-    const trailCanvas = document.createElement('canvas');
-    trailCanvas.id = 'cursor-trail-canvas';
-    document.body.append(trailCanvas, bubble);
-
-    const tctx = trailCanvas.getContext('2d');
-    let tw, th;
-    function resizeTrail() {
-      tw = trailCanvas.width = window.innerWidth;
-      th = trailCanvas.height = window.innerHeight;
-    }
-    resizeTrail();
-    window.addEventListener('resize', resizeTrail);
-
-    let mx = -100, my = -100;   // real mouse
-    let bx = -100, by = -100;   // bubble (eased, buoyant)
-    let px = -100, py = -100;   // previous mouse, for droplet spacing
-    const drops = [];
-    let visible = false;
-
-    document.addEventListener('mousemove', e => {
-      mx = e.clientX; my = e.clientY;
-      if (!visible) { bx = mx; by = my; visible = true; bubble.style.opacity = '1'; }
-      // Spawn droplets along the path, spaced by travel distance
-      const dist = Math.hypot(mx - px, my - py);
-      if (dist > 14) {
-        const jitter = 5;
-        drops.push({
-          x: mx + (Math.random() - 0.5) * jitter,
-          y: my + (Math.random() - 0.5) * jitter,
-          r: 1.6 + Math.random() * 2.2,
-          life: 1,
-          vy: 0.15 + Math.random() * 0.3   // droplets sink, like water
-        });
-        px = mx; py = my;
-      }
-      if (drops.length > 60) drops.splice(0, drops.length - 60);
+    // pop-ups: resume when body.modal-open goes (the loop stops by itself when it comes)
+    let modalOpen = false;
+    new MutationObserver(() => {
+      const open = document.body.classList.contains('modal-open');
+      if (open !== modalOpen) { modalOpen = open; if (!open) wake(); }
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    // Still: the frame recolours with the depth as the page scrolls. This
+    // listener comes after core.js's, so the new depth is already applied.
+    let stillQueued = false;
+    window.addEventListener('scroll', () => {
+      if (running || stillQueued || !isStill()) return;
+      stillQueued = true;
+      requestAnimationFrame(() => { stillQueued = false; stillFrame(); });
     }, { passive: true });
 
-    document.addEventListener('mousedown', () => document.body.classList.add('cursor-down'));
-    document.addEventListener('mouseup', () => document.body.classList.remove('cursor-down'));
-
-    document.addEventListener('mouseleave', () => {
-      visible = false;
-      bubble.style.opacity = '0';
-    });
-    document.addEventListener('mouseenter', () => { bubble.style.opacity = '1'; });
-
-    // Bubble brightens over interactive elements; hides while typing
-    const hoverSel = 'a, button, .btn, .card, .tag, .skill-item, .blog-card, .stat-item, [data-modal], .modal-close';
-    const typeSel = 'input, textarea, select';
-    document.addEventListener('mouseover', e => {
-      if (e.target.closest(typeSel)) document.body.classList.add('cursor-typing');
-      else if (e.target.closest(hoverSel)) document.body.classList.add('cursor-hover');
-    });
-    document.addEventListener('mouseout', e => {
-      const related = e.relatedTarget;
-      if (e.target.closest(typeSel) && !(related && related.closest && related.closest(typeSel))) {
-        document.body.classList.remove('cursor-typing');
-      }
-      if (e.target.closest(hoverSel) && !(related && related.closest && related.closest(hoverSel))) {
-        document.body.classList.remove('cursor-hover');
-      }
-    });
-
-    // The bubble carries the depth's caustic light, so it dims with the water
-    let lastCursor = performance.now();
-    function cursorLoop(now = performance.now()) {
-      const dt = Math.min(3, Math.max(0, (now - lastCursor) / (1000 / 60)));
-      lastCursor = now;
-      // Buoyant tracking — close behind the pointer with a hint of drag
-      const follow = 1 - Math.pow(1 - 0.38, dt);
-      bx += (mx - bx) * follow;
-      by += (my - by) * follow;
-      bubble.style.left = bx + 'px';
-      bubble.style.top = by + 'px';
-
-      // Droplet trail — fade, shrink, sink
-      tctx.clearRect(0, 0, tw, th);
-      const cr = depth.caustic;
-      for (let i = drops.length - 1; i >= 0; i--) {
-        const d = drops[i];
-        d.life -= 0.028 * dt;
-        d.y += d.vy * dt;
-        if (d.life <= 0) { drops.splice(i, 1); continue; }
-        tctx.fillStyle = 'rgba(' + cr[0] + ', ' + cr[1] + ', ' + cr[2] + ', ' + (0.45 * d.life).toFixed(3) + ')';
-        tctx.beginPath();
-        tctx.arc(d.x, d.y, d.r * d.life, 0, Math.PI * 2);
-        tctx.fill();
-      }
-      requestAnimationFrame(cursorLoop);
+    // resize() clears the canvas when the size changed. Running, the next
+    // frame fills it. Still: the still frame goes straight back. Paused
+    // behind a pop-up: the paused frame is drawn again as it was (render(0)
+    // moves nothing), so the water behind the scrim never goes blank.
+    function redraw() {
+      if (running || hidden()) return;
+      if (isStill()) { settle(scrollDepth()); ripple.s = 0; }
+      render(0);
     }
-    cursorLoop();
+    window.addEventListener('resize', redraw);
+    // Text positions: measured now and whenever the layout may have moved
+    window.addEventListener('resize', queueMeasure);
+    window.addEventListener('load', queueMeasure);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueMeasure);
+    if (window.ResizeObserver) new ResizeObserver(queueMeasure).observe(document.body);
+    document.addEventListener('animationend', queueMeasure, true);
+
+    resize();
+    measureText();
+    if (calmOn) { /* not drawn until reduced motion is turned off */ }
+    else if (isStill()) stillFrame();
+    else { render(0); wake(); }
   }
-
-  /* ============ EXPERIENCE TOAST — home-page hint that the ocean is alive ============ */
-  // Home only (the one page whose hero isn't a .page-hero), once per visit
-  const firstHomeView = (() => {
-    if (!document.querySelector('.hero:not(.page-hero)')) return false;
-    try {
-      if (sessionStorage.getItem('hp-toast')) return false;
-      sessionStorage.setItem('hp-toast', '1');
-    } catch (e) { /* storage blocked: show it */ }
-    return true;
-  })();
-  if (firstHomeView) {
-    const toast = document.createElement('aside');
-    toast.className = 'toast';
-    toast.setAttribute('role', 'status');
-    toast.innerHTML =
-      '<div class="toast-icon" aria-hidden="true">' +
-      '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<path d="M21 12c-3-4-7-5.2-10.5-3C9 10 8 12 8 12s1 2 2.5 3C14 17.2 18 16 21 12Z" fill="rgba(111,216,198,0.22)" stroke="#6fd8c6" stroke-width="1.5" stroke-linejoin="round"/>' +
-      '<path d="M8 12 3.5 8.8v6.4L8 12Z" fill="#6fd8c6" opacity="0.8"/>' +
-      '<circle cx="17.2" cy="11.2" r="0.9" fill="#eaf7f4"/>' +
-      '<circle cx="20" cy="6.2" r="1" stroke="#6fd8c6" stroke-width="1"/>' +
-      '<circle cx="22" cy="3.8" r="0.7" stroke="#6fd8c6" stroke-width="1" opacity="0.6"/>' +
-      '</svg>' +
-      '</div>' +
-      '<div>' +
-      '<div class="toast-title">Enhance your experience</div>' +
-      '<div class="toast-text">Play with the fishes — and dive deeper to explore the ocean depths, where different creatures live at every level.</div>' +
-      '</div>' +
-      '<button class="toast-close" aria-label="Dismiss">&#10005;</button>' +
-      '<div class="toast-bar" aria-hidden="true"></div>';
-    document.body.appendChild(toast);
-
-    const TOAST_LIFE = 6000;
-    toast.style.setProperty('--toast-life', TOAST_LIFE + 'ms');
-    let toastHideT;
-    function hideToast() {
-      window.clearTimeout(toastHideT);
-      toast.classList.remove('show');
-      window.setTimeout(() => toast.remove(), 600);
-    }
-    window.setTimeout(() => {
-      toast.classList.add('show');
-      toastHideT = window.setTimeout(hideToast, TOAST_LIFE);
-    }, reducedMotion ? 600 : 1800);
-    toast.querySelector('.toast-close').addEventListener('click', hideToast);
-  }
-
-  /* ============ DETAIL MODALS ============ */
-  initModals();
 });
-
-/* ==============================================================
-   MODAL SYSTEM — opens a detail pop-up for any [data-modal] card
-   ============================================================== */
-function initModals() {
-  const DATA = window.MODAL_DATA || {};
-  const has = key => Object.prototype.hasOwnProperty.call(DATA, key);
-
-  /* ---- Shareable links ----
-     Every pop-up has its own address: opening one adds its #slug to the
-     URL (as a history entry, so Back closes it), and a link such as
-     /projects#llm-packageguard opens straight into that pop-up. */
-  const slugOf = key => DATA[key].slug || key;
-  const keyBySlug = Object.create(null);
-  Object.keys(DATA).forEach(key => { keyBySlug[key] = key; keyBySlug[slugOf(key)] = key; });
-  const keyFromHash = () => keyBySlug[location.hash.slice(1)];
-  // The page each kind of pop-up lives on, so a shared link lands in context
-  const PAGE_OF = { project: 'projects', research: 'projects', exp: 'experience', cert: 'experience', blog: 'blog', athletics: 'about' };
-  function shareUrl(key) {
-    const page = PAGE_OF[key.split('-')[0]];
-    const path = page === undefined ? location.pathname : location.pathname.replace(/[^/]*$/, '') + page;
-    return location.origin + path + '#' + slugOf(key);
-  }
-  const LINK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
-  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="M20 6 9 17l-5-5"/></svg>';
-
-  // Build the modal shell once
-  const backdrop = document.createElement('div');
-  backdrop.className = 'modal-backdrop';
-  backdrop.setAttribute('aria-hidden', 'true');
-  backdrop.innerHTML =
-    '<div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">' +
-    '  <span class="modal-share-note" role="status" aria-live="polite"></span>' +
-    '  <button class="modal-share" type="button" aria-label="Copy a link to this pop-up" title="Copy link">' + LINK_ICON + '</button>' +
-    '  <button class="modal-close" aria-label="Close details">&#10005;</button>' +
-    '  <div class="modal-kicker"></div>' +
-    '  <h3 class="modal-title" id="modal-title"></h3>' +
-    '  <div class="modal-sub"></div>' +
-    '  <div class="modal-media"></div>' +
-    '  <div class="modal-body"></div>' +
-    '  <div class="modal-tags"></div>' +
-    '  <div class="modal-links"></div>' +
-    '</div>';
-  document.body.appendChild(backdrop);
-
-  const panel = backdrop.querySelector('.modal-panel');
-  const closeBtn = backdrop.querySelector('.modal-close');
-  const shareBtn = backdrop.querySelector('.modal-share');
-  const shareNote = backdrop.querySelector('.modal-share-note');
-  const elKicker = backdrop.querySelector('.modal-kicker');
-  const elTitle = backdrop.querySelector('.modal-title');
-  const elSub = backdrop.querySelector('.modal-sub');
-  const elMedia = backdrop.querySelector('.modal-media');
-  const elBody = backdrop.querySelector('.modal-body');
-  const elTags = backdrop.querySelector('.modal-tags');
-  const elLinks = backdrop.querySelector('.modal-links');
-  const baseTitle = document.title;
-  let openKey = null;
-  let lastFocused = null;
-  let noteTimer;
-
-  function esc(s) {
-    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
-
-  function render(entry) {
-    elKicker.textContent = entry.kicker || '';
-    elKicker.classList.toggle('gold', !!entry.gold);
-    elTitle.textContent = entry.title || '';
-    elSub.textContent = entry.sub || '';
-    elSub.style.display = entry.sub ? '' : 'none';
-
-    elMedia.innerHTML = entry.img
-      ? '<img src="' + entry.img + '" alt="' + esc(entry.imgAlt || entry.title || '') + '" loading="lazy">'
-      : '';
-    elMedia.style.display = entry.img ? '' : 'none';
-
-    let html = '';
-    (entry.sections || []).forEach(sec => {
-      if (sec.h) html += '<h4>' + esc(sec.h) + '</h4>';
-      (sec.p || []).forEach(p => { html += '<p>' + p + '</p>'; });
-      if (sec.li && sec.li.length) {
-        html += '<ul>' + sec.li.map(li => '<li>' + li + '</li>').join('') + '</ul>';
-      }
-      // inline figures inside the write-up, each with an optional caption
-      (sec.imgs || []).forEach(im => {
-        html += '<figure class="modal-fig"><img src="' + im.src + '" alt="' + esc(im.alt || '') + '" loading="lazy">' +
-          (im.cap ? '<figcaption>' + esc(im.cap) + '</figcaption>' : '') + '</figure>';
-      });
-    });
-    elBody.innerHTML = html;
-
-    elTags.innerHTML = (entry.tags || []).map(t => '<span class="tag">' + esc(t) + '</span>').join('');
-    elTags.style.display = (entry.tags || []).length ? '' : 'none';
-
-    elLinks.innerHTML = (entry.links || [])
-      .map(l => '<a href="' + l.href + '" target="_blank" rel="noopener">' + esc(l.label) + ' <span aria-hidden="true">&#8599;</span></a>')
-      .join('');
-    elLinks.style.display = (entry.links || []).length ? '' : 'none';
-  }
-
-  function resetShare() {
-    window.clearTimeout(noteTimer);
-    shareNote.classList.remove('show');
-    shareBtn.innerHTML = LINK_ICON;
-  }
-
-  // Show / hide only; the address is handled by open, close and followAddress
-  function show(key) {
-    if (!openKey) lastFocused = document.activeElement;
-    openKey = key;
-    render(DATA[key]);
-    resetShare();
-    document.title = DATA[key].title + ' — Hemraj Patel';
-    backdrop.classList.add('open');
-    backdrop.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('modal-open');
-    panel.scrollTop = 0;
-    panel.focus();
-  }
-
-  function hide() {
-    if (!openKey) return;
-    openKey = null;
-    document.title = baseTitle;
-    backdrop.classList.remove('open');
-    backdrop.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('modal-open');
-    if (lastFocused && lastFocused.focus) lastFocused.focus();
-  }
-
-  // From a card: show it, with its own history entry (#slug)
-  function open(key) {
-    if (!has(key)) return;
-    show(key);
-    const hash = '#' + slugOf(key);
-    if (location.hash !== hash) history.pushState({ modal: key }, '', location.pathname + location.search + hash);
-  }
-
-  // From the X, the backdrop or Escape: step off the #slug entry too
-  function close() {
-    if (!openKey) return;
-    hide();
-    if (history.state && history.state.modal) history.back();
-    else history.replaceState(history.state, '', location.pathname + location.search);
-  }
-
-  // Back / Forward, or an address edited by hand
-  function followAddress() {
-    const key = keyFromHash();
-    if (key && key !== openKey) show(key);
-    else if (!key && openKey) hide();
-  }
-  window.addEventListener('popstate', followAddress);
-  window.addEventListener('hashchange', followAddress);
-
-  // Share: phones get the native share sheet, everything else copies the link
-  shareBtn.addEventListener('click', () => {
-    if (!openKey) return;
-    const url = shareUrl(openKey);
-    if (navigator.share && window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
-      navigator.share({ title: document.title, url }).catch(() => {});
-      return;
-    }
-    const copied = navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject();
-    copied.then(() => {
-      shareNote.textContent = 'Link copied';
-      shareNote.classList.add('show');
-      shareBtn.innerHTML = CHECK_ICON;
-      window.clearTimeout(noteTimer);
-      noteTimer = window.setTimeout(resetShare, 1800);
-    }, () => window.prompt('Copy this link:', url));
-  });
-
-  // Open: any element carrying data-modal (cards, blog links, etc.)
-  document.addEventListener('click', e => {
-    const trigger = e.target.closest('[data-modal]');
-    if (!trigger) return;
-    // Let real external links inside a card behave normally
-    if (e.target.closest('a[href^="http"], a[href^="mailto"]')) return;
-    // ...and a post link opened in a new tab (Ctrl/Cmd/Shift-click)
-    if (e.target.closest('a[href]') && (e.ctrlKey || e.metaKey || e.shiftKey)) return;
-    e.preventDefault();
-    open(trigger.getAttribute('data-modal'));
-  });
-
-  // Keyboard access on cards
-  document.querySelectorAll('[data-modal]').forEach(el => {
-    if (el.tagName !== 'A' && el.tagName !== 'BUTTON') {
-      el.setAttribute('tabindex', '0');
-      el.setAttribute('role', 'button');
-      el.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          open(el.getAttribute('data-modal'));
-        }
-      });
-    }
-  });
-
-  // Close: X button, backdrop click, Escape
-  closeBtn.addEventListener('click', close);
-  backdrop.addEventListener('click', e => { if (e.target === backdrop) close(); });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && backdrop.classList.contains('open')) close();
-  });
-
-  // Arriving on a shared link: open straight into that pop-up, its card in view behind it
-  const linked = keyFromHash();
-  if (linked) {
-    const card = document.querySelector('[data-modal="' + linked + '"]');
-    if (card) card.scrollIntoView({ block: 'center', behavior: 'instant' });
-    show(linked);
-  }
-}
