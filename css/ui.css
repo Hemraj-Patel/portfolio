@@ -30,7 +30,7 @@
   opacity: 0;
   transform: translate3d(-100px, -100px, 0);
   will-change: transform;
-  transition: opacity var(--dur-fast) var(--ease-soft);
+  transition: opacity var(--dur-hover) var(--ease-soft);
 }
 /* The ring itself: hover and press change its scale, never the position */
 .cursor-bubble::before {
@@ -46,8 +46,8 @@
   box-shadow:
     inset 0 -3px 6px var(--aqua-line),
     0 0 14px var(--aqua-line);
-  transition: scale var(--dur-mid) var(--ease-out-cubic),
-    border-color var(--dur-mid) var(--ease-soft), box-shadow var(--dur-mid) var(--ease-soft);
+  transition: scale var(--dur-nudge) var(--ease-out-cubic),
+    border-color var(--dur-hover) var(--ease-soft), box-shadow var(--dur-hover) var(--ease-soft);
 }
 
 /* Hovering something clickable: the halo swells (22 → 34px) and catches
@@ -99,7 +99,7 @@ body:not(.custom-cursor-on) #cursor-trail-canvas {
   letter-spacing: var(--track-label);
   text-transform: uppercase;
   color: var(--aqua);
-  transition: transform var(--dur-fast) var(--ease-out);
+  transition: transform var(--dur-nudge) var(--ease-out);
 }
 @media (hover: hover) {
   [data-modal]:hover .card-more {
@@ -229,7 +229,7 @@ body:not(.custom-cursor-on) #cursor-trail-canvas {
   z-index: -1;
   background: linear-gradient(to bottom, var(--surface-solid) calc(100% - 1rem), transparent);
   opacity: 0;
-  transition: opacity var(--dur-fast) var(--ease-soft);
+  transition: opacity var(--dur-hover) var(--ease-soft);
 }
 .modal-panel.is-scrolled .modal-bar::before {
   opacity: 1;
@@ -268,7 +268,7 @@ body:not(.custom-cursor-on) #cursor-trail-canvas {
   font-size: var(--text-body-sm);
   line-height: 1;
   cursor: pointer;
-  transition: border-color var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-soft), scale var(--dur-press) var(--ease-out), --hov var(--dur-fast) var(--ease-soft);
+  transition: border-color var(--dur-hover) var(--ease-soft), transform var(--dur-nudge) var(--ease-soft), scale var(--dur-press) var(--ease-out), --hov var(--dur-hover) var(--ease-soft);
 }
 @supports not (color: color-mix(in srgb, red 50%, blue)) {
   .modal-close, .modal-share { color: var(--mist); }
@@ -331,11 +331,15 @@ body:not(.custom-cursor-on) #cursor-trail-canvas {
   white-space: nowrap;
   opacity: 0;
   transform: translateX(6px);
-  transition: opacity var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-soft);
+  /* leaving: the softer curve, so it doesn't vanish before it has moved */
+  transition: opacity var(--dur-nudge) var(--ease-soft), transform var(--dur-nudge) var(--ease-soft);
 }
+/* arriving: it answers the click at once (about half there within 35 ms),
+   as the pop-up panel's own fade-in does */
 .modal-share-note.show {
   opacity: 1;
   transform: translateX(0);
+  transition: opacity var(--dur-nudge) var(--ease-out), transform var(--dur-nudge) var(--ease-out);
 }
 
 /* Labels in the pop-up are the site's mono data labels */
@@ -479,11 +483,15 @@ body:not(.custom-cursor-on) #cursor-trail-canvas {
   border-color: var(--aqua-line);
 }
 
+/* The link row sits right under the sub line (js/modals.js), so the next
+   step (the code, the credential, the report or slides) is on the first
+   view: --popup-gap above it (the sub's margin) and below it, to the
+   cover or the write-up */
 .modal-links {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-12);
-  margin-top: var(--space-24);
+  margin: 0 0 var(--popup-gap);
 }
 .modal-links a {
   display: inline-flex;
@@ -496,7 +504,7 @@ body:not(.custom-cursor-on) #cursor-trail-canvas {
   border: 1px solid var(--aqua);
   color: var(--aqua);
   text-decoration: none;
-  transition: background-color var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft), scale var(--dur-press) var(--ease-out);
+  transition: background-color var(--dur-hover) var(--ease-soft), color var(--dur-hover) var(--ease-soft), scale var(--dur-press) var(--ease-out);
 }
 @media (hover: hover) {
   .modal-links a:hover {
@@ -671,7 +679,8 @@ body.modal-open {
   .modal-panel,
   .modal-close,
   .modal-share,
-  .modal-share-note {
+  .modal-share-note,
+  .modal-share-note.show {
     transition: none;
   }
 }
@@ -712,4 +721,17 @@ body.modal-open {
 /* success is aqua (gold is for athletics): the check takes the ring's
    colour (the system text colour in forced colours, see above) */
 .thanks-icon .thanks-check { stroke: currentColor; }
+/* "Message sent" lands in two beats: the box rises in with its ring, and
+   the check grows into the ring 0.12 s later (from half size, fading in),
+   settling as the box does. Keyed to .open, so it plays again each time
+   the box opens (a second send, Forward); the ring stays still. Reduced
+   motion: the check is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .modal-backdrop.open .thanks-icon .thanks-check {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: thanks-check-in var(--dur-base) var(--ease-out) 0.12s backwards;
+  }
+}
+@keyframes thanks-check-in { from { opacity: 0; scale: 0.5; } }
 .thanks-text { color: var(--mist); font-size: var(--text-body-sm); line-height: 1.65; margin-top: var(--space-8); }

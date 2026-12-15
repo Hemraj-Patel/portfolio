@@ -88,6 +88,27 @@
       // (blocked or broken), .nav-late: the phone nav shows its links as a
       // row instead, as without scripts (style.css), never no nav at all.
       setTimeout(function () { if (!d.classList.contains('nav-ready')) d.classList.add('nav-late'); }, 3000);
+      // Hover prefetch (Chromium's Speculation Rules; other browsers ignore
+      // it): a link to another page of the site, held under the pointer
+      // about 200 ms or pressed, fetches that page's HTML, so the click lands
+      // on a page already here. Prefetch only, never prerender: a prefetched
+      // page runs no script (no sessionStorage, no analytics) until it is
+      // opened. Not files (/media/: the résumé PDF), new-tab or download
+      // links, pop-up cards (they open in place) or this very page (matched
+      // by its address: the footer links it too, without aria-current; as
+      // { pathname }, since a pattern string reads an escaped ':' as the end
+      // of a protocol and the whole rule would be dropped).
+      if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+        var sr = document.createElement('script');
+        sr.type = 'speculationrules';
+        sr.textContent = JSON.stringify({ prefetch: [{ eagerness: 'moderate', where: { and: [
+          { href_matches: '/*' },
+          { not: { href_matches: '/media/*' } },
+          { not: { href_matches: { pathname: location.pathname.replace(/[\\:*?+(){}]/g, '\\$&') } } },
+          { not: { selector_matches: '[target=_blank], [download], [data-modal], [data-modal] a' } }
+        ] } }] });
+        document.head.appendChild(sr);
+      }
     })(document.documentElement);
   </script>
   <!-- /partial:head -->

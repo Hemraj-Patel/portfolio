@@ -62,6 +62,9 @@ function initModals() {
   // the page behind is inert, so the pop-up is all a screen reader can
   // reach, and its outline starts at the top, as the page's does (h1 is
   // the page's own title).
+  // The link row (GitHub, a credential, a report or slides) sits right
+  // under the title and sub line, before the cover and the write-up, so
+  // the visitor's next step is on the first view, not a few screens down.
   const backdrop = document.createElement('div');
   backdrop.className = 'modal-backdrop';
   backdrop.setAttribute('aria-hidden', 'true');
@@ -78,10 +81,10 @@ function initModals() {
     '    <div class="modal-kicker"></div>' +
     '    <h2 class="modal-title" id="modal-title"></h2>' +
     '    <div class="modal-sub"></div>' +
+    '    <div class="modal-links"></div>' +
     '    <div class="modal-media"></div>' +
     '    <div class="modal-body"></div>' +
     '    <div class="modal-tags"></div>' +
-    '    <div class="modal-links"></div>' +
     '  </div>' +
     '</div>';
   document.body.appendChild(backdrop);
@@ -152,7 +155,8 @@ function initModals() {
     });
     elSub.style.display = entry.sub ? '' : 'none';
 
-    // the cover is the first thing in the pop-up: load it now
+    // the cover comes right after the header (kicker, title, sub and the
+    // link row): load it now
     elMedia.innerHTML = entry.img
       ? '<img src="' + entry.img + '"' + size(entry.imgW, entry.imgH) + ' alt="' + esc(entry.imgAlt || entry.title || '') + '">'
       : '';

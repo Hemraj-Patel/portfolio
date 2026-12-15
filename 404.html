@@ -5,6 +5,22 @@
   <!-- GitHub Pages serves this page at any missing address (/a/b/c too):
        the base makes every relative link and file below resolve from the root -->
   <base href="/">
+  <script>
+    // An address that plainly means one page (wrong case, a trailing slash,
+    // .html or .htm, /index, or punctuation a sentence left on the end, as in
+    // /Projects, /projects/, /about.html, /contact.) goes straight to it,
+    // keeping its ?query and #pop-up, before anything paints;
+    // location.replace adds no history entry. Anything else sees this page.
+    // Only the six pages are listed, never a guess: a new page goes here too.
+    (function (l) {
+      var p = l.pathname;
+      try { p = decodeURIComponent(p); } catch (e) {}
+      p = p.toLowerCase().replace(/[\s.,;:!?)\]}'"\/]+$/, '').replace(/\.html?$/, '').replace(/(^|\/)index$/, '').replace(/^\/+|\/+$/g, '');
+      if (!/^(about|experience|projects|blog|contact)?$/.test(p)) return;
+      var to = '/' + p + l.search + l.hash;
+      if (to !== l.pathname + l.search + l.hash) l.replace(to);
+    })(location);
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Page not found — Hemraj Patel</title>
   <meta name="description" content="This page is deeper than the site goes. Head back to the surface for Hemraj Patel’s work in security and GRC.">
@@ -92,6 +108,27 @@
       // (blocked or broken), .nav-late: the phone nav shows its links as a
       // row instead, as without scripts (style.css), never no nav at all.
       setTimeout(function () { if (!d.classList.contains('nav-ready')) d.classList.add('nav-late'); }, 3000);
+      // Hover prefetch (Chromium's Speculation Rules; other browsers ignore
+      // it): a link to another page of the site, held under the pointer
+      // about 200 ms or pressed, fetches that page's HTML, so the click lands
+      // on a page already here. Prefetch only, never prerender: a prefetched
+      // page runs no script (no sessionStorage, no analytics) until it is
+      // opened. Not files (/media/: the résumé PDF), new-tab or download
+      // links, pop-up cards (they open in place) or this very page (matched
+      // by its address: the footer links it too, without aria-current; as
+      // { pathname }, since a pattern string reads an escaped ':' as the end
+      // of a protocol and the whole rule would be dropped).
+      if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+        var sr = document.createElement('script');
+        sr.type = 'speculationrules';
+        sr.textContent = JSON.stringify({ prefetch: [{ eagerness: 'moderate', where: { and: [
+          { href_matches: '/*' },
+          { not: { href_matches: '/media/*' } },
+          { not: { href_matches: { pathname: location.pathname.replace(/[\\:*?+(){}]/g, '\\$&') } } },
+          { not: { selector_matches: '[target=_blank], [download], [data-modal], [data-modal] a' } }
+        ] } }] });
+        document.head.appendChild(sr);
+      }
     })(document.documentElement);
   </script>
   <!-- /partial:head -->

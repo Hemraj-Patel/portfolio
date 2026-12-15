@@ -488,16 +488,24 @@ document.addEventListener('DOMContentLoaded', () => {
      The final values are written in the HTML (data-target + data-suffix,
      which tools/check.mjs keeps in step), so they read right without
      scripts, in reader modes and to summarisers. A counter drops to 0 only
-     as it comes into view (before it can be seen) and counts up once 40%
-     of it shows; never under reduced motion (checked as each one comes
-     into view, so a counter that hasn't counted yet counts once the
-     setting is off again). While it counts, screen readers get the final
-     value from a hidden copy and the moving digits are hidden from them;
-     afterwards it is one plain text node again. Reduced motion switched on
-     mid-visit puts every counter dropped to 0 or counting on its value at
-     once. */
+     as it comes into view (before it can be seen) and counts up over 1 s
+     once 40% of it shows; never under reduced motion (checked as each one
+     comes into view, so a counter that hasn't counted yet counts once the
+     setting is off again). Once per visit: the first count sets
+     sessionStorage 'hp-counted' (as the loader's 'hp-dived' and the tip's
+     'hp-toast'), and a later page load in the visit keeps the values the
+     HTML gives them, as under reduced motion. The key is read once, here,
+     as the page loads: on a phone the rows reach 40% at different moments,
+     and the first row's count mustn't stop the others on that first view.
+     With storage blocked they count every time. While it counts, screen
+     readers get the final value from a hidden copy and the moving digits
+     are hidden from them; afterwards it is one plain text node again.
+     Reduced motion switched on mid-visit puts every counter dropped to 0
+     or counting on its value at once. */
   const counters = document.querySelectorAll('.stat-number[data-target]');
   if (counters.length) {
+    let countedBefore = false;
+    try { countedBefore = !!sessionStorage.getItem('hp-counted'); } catch (e) { /* storage blocked: count every time */ }
     const primed = new Map();   // counter -> its parts, once dropped to 0
     // its value as plain text again, at once; no further counting
     function finish(el) {
@@ -566,7 +574,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
     function count(el, c) {
-      const dur = 1600;
+      const dur = 1000;
       const start = performance.now();
       function tick(now) {
         if (c.done) return;   // finished early (reduced motion switched on)
@@ -583,10 +591,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const cio = new IntersectionObserver(entries => {
       entries.forEach(e => {
         if (!e.isIntersecting) return;
-        // reduced motion: it keeps the value the HTML gives it
-        if (calm()) { cio.unobserve(e.target); finish(e.target); return; }
+        // reduced motion, or counted earlier in the visit: it keeps the
+        // value the HTML gives it
+        if (calm() || countedBefore) { cio.unobserve(e.target); finish(e.target); return; }
         const c = primed.get(e.target) || prime(e.target);
-        if (e.intersectionRatio >= 0.4) { cio.unobserve(e.target); count(e.target, c); }
+        if (e.intersectionRatio >= 0.4) {
+          cio.unobserve(e.target);
+          try { sessionStorage.setItem('hp-counted', '1'); } catch (err) { /* storage blocked: count every time */ }
+          count(e.target, c);
+        }
       });
     }, { threshold: [0, 0.4] });
     counters.forEach(el => cio.observe(el));

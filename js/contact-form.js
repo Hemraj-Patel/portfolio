@@ -7,15 +7,100 @@
    it. A failed send keeps the typed text and offers an email link.
    The form shows only once this script has wired it up (html.form-ready);
    until then contact.html shows an email line in its place.
+   It also adds the Email card's Copy button, which works without the form.
    ============================================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
   const { contactEndpoint: CONTACT_ENDPOINT, email: EMAIL } = window.SITE;
   const TIMEOUT_MS = 25000;   // stop waiting for the Apps Script after this
 
+  // Copy, on the Email card: one click puts the address on the clipboard.
+  // A drag that starts on the mailto link starts a link drag and selects
+  // nothing, and the link opens a mail app many webmail users haven't set
+  // up. A real <button>, beside the card's heading rather than inside it
+  // (both in .card-title-row), so heading navigation still hears "Email".
+  // Only scripts add it; the mailto link stays as it is. Both labels are in
+  // the button all along, one shown at a time (css/style.css), so it is as
+  // wide as "Copied" from the start and nothing moves when it changes.
+  // "Copied" shows for 1.8 s (as the pop-ups' "Link copied"), and a visually
+  // hidden live region says "Email address copied": emptied, then filled a
+  // beat later, so a second copy is announced again, and emptied once
+  // "Copied" goes, so no stale message is left for a screen reader to find.
+  // Without the clipboard (refused, or a page that isn't https) a prompt
+  // shows the address. Independent of the form, so it runs before the
+  // form's check below.
+  const mailLink = document.querySelector('.contact-links .card a[href^="mailto:"]');
+  const mailCard = mailLink && mailLink.closest('.card');
+  const mailTitle = mailCard && mailCard.querySelector('.card-title');
+  if (mailTitle) {
+    const row = document.createElement('div');
+    row.className = 'card-title-row';
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'copy-email';
+    copyBtn.setAttribute('aria-label', 'Copy email address');
+    copyBtn.innerHTML = '<span class="copy-email-label">Copy</span><span class="copy-email-done" aria-hidden="true">Copied</span>';
+    const copyStatus = document.createElement('span');
+    copyStatus.className = 'visually-hidden';
+    copyStatus.setAttribute('role', 'status');
+    copyStatus.setAttribute('aria-live', 'polite');
+    mailTitle.before(row);
+    row.append(mailTitle, copyBtn);
+    mailCard.append(copyStatus);
+    // The labels sit at the button's end, flush with the card's right edge.
+    // Where the row can't hold both (a large text size on a narrow phone)
+    // the button wraps under the heading: .is-wrapped then puts them at its
+    // start, in line with "Email" and the address. Checked whenever the
+    // row's size changes (width, text size, the web fonts arriving).
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => {
+        const wrapped = copyBtn.getBoundingClientRect().top >= mailTitle.getBoundingClientRect().bottom - 1;
+        row.classList.toggle('is-wrapped', wrapped);
+      }).observe(row);
+    }
+    let copiedTimer, copyStatusTimer;
+    copyBtn.addEventListener('click', () => {
+      const copied = navigator.clipboard ? navigator.clipboard.writeText(EMAIL) : Promise.reject();
+      copied.then(() => {
+        copyBtn.classList.add('is-copied');
+        window.clearTimeout(copyStatusTimer);
+        copyStatus.textContent = '';
+        copyStatusTimer = window.setTimeout(() => { copyStatus.textContent = 'Email address copied'; }, 100);
+        window.clearTimeout(copiedTimer);
+        copiedTimer = window.setTimeout(() => {
+          copyBtn.classList.remove('is-copied');
+          copyStatus.textContent = '';
+        }, 1800);
+      }, () => window.prompt('Copy this email address:', EMAIL));
+    });
+  }
+
   const form = document.getElementById('contact-form');
   if (!form) return;
   const sendBtn = form.querySelector('button[type="submit"]');
+
+  // Pasted addresses come in wrappers: "Jane Smith <jane@co.com>",
+  // mailto:jane@co.com?subject=…, quotes or brackets, a full stop or comma
+  // from a sentence, no-break or zero-width spaces (from a PDF or a web
+  // page). Keep the address; the browser's own email check still runs on
+  // what is left, so nothing it rejects gets through. Tidied when the field
+  // changes and on Send's click, which comes before that check (Enter in a
+  // field clicks Send too); the field then shows the address that is sent.
+  // Only a value that check rejects is touched, so an address it accepts is
+  // sent as typed, even one starting with a quote ('jane@co.com is valid).
+  const emailEl = form.elements.email;
+  function tidyEmail() {
+    if (!emailEl.validity.typeMismatch) return;
+    const v = emailEl.value;
+    let s = v.replace(/[\u200b-\u200d\u2060\ufeff]/g, '').replace(/[\u00a0\u2000-\u200a\u202f]/g, ' ').trim();
+    const inAngles = s.match(/<\s*([^<>\s]+@[^<>\s]+?)\s*>/);
+    if (inAngles) s = inAngles[1];
+    if (/^mailto:/i.test(s)) s = s.slice(7).split('?')[0];
+    s = s.replace(/^["'(\[<]+|["')\]>.,;:]+$/g, '');
+    if (s !== v) emailEl.value = s;
+  }
+  emailEl.addEventListener('change', tidyEmail);
+  sendBtn.addEventListener('click', tidyEmail);
 
   // The live region ships in the HTML (one added later may never be
   // announced); this only rebuilds it if the markup ever loses it.

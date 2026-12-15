@@ -164,22 +164,33 @@
 
   /* ---- Motion ----
      Every transition and animation names one of these. Only the loop
-     lengths (the "Descend" line, the marquee), the hero's entrance delays
-     and the 3 s fail-safes are written as literals. */
+     lengths (the "Descend" line, the marquee), the entrance delays (the
+     hero's, the thank-you check's) and the 3 s fail-safes are written as
+     literals. Feedback is timed by kind, not by component: one speed for
+     every press, every hover or focus colour, every nudge and every lift,
+     so all the parts of a control answer on one beat. Two kinds may share
+     a value and still keep a token each (--dur-nudge and --dur-fast,
+     --dur-lift and --dur-mid), so retiming one never moves the other. */
   --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
   --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
   --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  /* feedback: press, hover and focus, a click's answer */
   --dur-press: 0.12s;          /* press states (scale) */
-  --dur-fast: 0.25s;
-  --dur-mid: 0.3s;
-  --dur-base: 0.35s;
-  --dur-shift: 0.4s;           /* the navbar turning solid, the phone menu closing, the link underline */
-  --dur-lift: 0.45s;
+  --dur-hover: 0.2s;           /* every hover and focus colour, edge, fill and glow (--hov too) */
+  --dur-nudge: 0.25s;          /* small moves: nudges, underline wipes, the magnetic pull, the close turn, "Link copied" */
+  --dur-lift: 0.3s;            /* card lifts (and the project-card tilt) */
+  /* overlays and the navbar */
+  --dur-fast: 0.25s;           /* opening fades that answer at once (pop-up panel, phone menu), the shrink into a card */
+  --dur-mid: 0.3s;             /* the loader's fade, the pop-up scrim, the panel's fade-out */
+  --dur-base: 0.35s;           /* the pop-up panel's rise, the thank-you check */
+  --dur-shift: 0.4s;           /* the navbar turning solid, the phone menu closing, the grow out of a card */
+  /* entrances */
   --dur-reveal: 0.5s;          /* scroll fade-ins, the tip's entrance */
   --dur-intro: 0.5s;           /* the intro's water fill; partials/head.html lifts it after the same 0.5 s */
-  --dur-zoom: 0.6s;            /* the blog-cover zoom */
-  --dur-slow: 0.9s;            /* the hero's fade-ups */
-  --dur-rise: 1s;              /* the hero title rising through its line mask */
+  --dur-zoom: 0.6s;            /* the blog-cover zoom: decorative, the one hover motion past --dur-lift */
+  --dur-slow: 0.9s;            /* the hero's fade-ups, first page of a visit */
+  --dur-rise: 1s;              /* the hero title rising through its line mask, first page of a visit */
+  --dur-rise-repeat: 0.6s;     /* the hero entrance on later pages of a visit (html.dived) */
 
   /* ---- Spacing ----
      A spacing scale on a 4px base for margins, paddings, gaps and the
@@ -228,7 +239,7 @@
   --bar-y-slim: 0.8rem;       /* the navbar's top and bottom padding with scripts */
   --footer-link-y: 0.65rem;   /* between footer rows (on touch, the links' own padding) */
   --popup-pad: 2.6rem;        /* the pop-up's and the thank-you box's top and sides */
-  --popup-gap: 1.6rem;        /* in the pop-up: under the subtitle, above the tags' rule, and (phones) under the content */
+  --popup-gap: 1.6rem;        /* in the pop-up: under the subtitle and the link row, above the tags' rule, and (phones) under the content */
   --popup-flow: 0.9rem;       /* in the pop-up's write-up: under each paragraph and each list */
 
   /* ---- Layout ----
@@ -551,7 +562,7 @@ html.js .navbar:not(.scrolled) > * {
   color: color-mix(in srgb, var(--aqua) calc(var(--hov, 0) * 100%), var(--foam));   /* foam; aqua on hover */
   display: flex; align-items: baseline; gap: var(--space-8);
   margin-right: auto;   /* everything after it sits at the right */
-  transition: translate var(--dur-shift) var(--ease-soft), --hov var(--dur-mid) var(--ease-soft);
+  transition: translate var(--dur-shift) var(--ease-soft), --hov var(--dur-hover) var(--ease-soft);
 }
 
 .nav-links {
@@ -576,7 +587,7 @@ html.js .navbar:not(.scrolled) > * {
   color: color-mix(in srgb, var(--foam) calc(var(--hov, 0) * 100%), var(--mist));   /* mist; foam on hover (--hov: the note above body) */
   position: relative;
   padding: 0.3rem 0;   /* kept exact: 0.25rem made each phone-menu link 1.6px shorter */
-  transition: --hov var(--dur-mid) var(--ease-soft);
+  transition: --hov var(--dur-hover) var(--ease-soft);
 }
 /* The underline grows from the left and shrinks back to it: one origin
    both ways, so a hover that ends (or starts again) part-way reverses from
@@ -589,7 +600,7 @@ html.js .navbar:not(.scrolled) > * {
   background: var(--aqua);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform var(--dur-lift) var(--ease-out);
+  transition: transform var(--dur-nudge) var(--ease-out);
 }
 @media (hover: hover) {
   .nav-links a:hover { --hov: 1; }
@@ -605,7 +616,7 @@ html.js .navbar:not(.scrolled) > * {
   border-radius: var(--radius-pill);
   color: var(--aqua);
   /* fixed colours at rest (aqua on aqua-deep), so these never run while scrolling */
-  transition: color var(--dur-mid) var(--ease-soft), border-color var(--dur-mid) var(--ease-soft), background-color var(--dur-mid) var(--ease-soft), scale var(--dur-press) var(--ease-out);
+  transition: color var(--dur-hover) var(--ease-soft), border-color var(--dur-hover) var(--ease-soft), background-color var(--dur-hover) var(--ease-soft), scale var(--dur-press) var(--ease-out);
 }
 .nav-links a.nav-resume::after { display: none; }
 @media (hover: hover) {
@@ -619,7 +630,7 @@ html.js .navbar:not(.scrolled) > * {
   color: color-mix(in srgb, var(--aqua) calc(var(--hov, 0) * 100%), var(--foam));   /* foam; aqua on hover */
   cursor: pointer;
   z-index: 102;
-  transition: scale var(--dur-press) var(--ease-out), translate var(--dur-shift) var(--ease-soft), --hov var(--dur-mid) var(--ease-soft);
+  transition: scale var(--dur-press) var(--ease-out), translate var(--dur-shift) var(--ease-soft), --hov var(--dur-hover) var(--ease-soft);
 }
 .mobile-menu-btn:active { scale: 0.9; }
 .mobile-menu-btn svg { display: block; }
@@ -657,7 +668,7 @@ html.js .navbar:not(.scrolled) > * {
   color: color-mix(in srgb, var(--foam) calc(var(--hov, 0) * 100%), var(--mist));   /* mist; foam on hover */
   cursor: pointer;
   z-index: 102;   /* above the open phone menu, beside its ✕ */
-  transition: background-color var(--dur-mid) var(--ease-soft), scale var(--dur-press) var(--ease-out), translate var(--dur-shift) var(--ease-soft), --hov var(--dur-mid) var(--ease-soft);
+  transition: background-color var(--dur-hover) var(--ease-soft), scale var(--dur-press) var(--ease-out), translate var(--dur-shift) var(--ease-soft), --hov var(--dur-hover) var(--ease-soft);
 }
 .still-toggle svg { display: block; }
 html[data-still] .still-toggle .still-waves,
@@ -670,7 +681,7 @@ html:not([data-still]) .still-toggle .still-flat { display: none; }
   border-radius: var(--radius-round);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--dur-mid) var(--ease-soft);
+  transition: opacity var(--dur-hover) var(--ease-soft);
 }
 html[data-still] .still-toggle { color: color-mix(in srgb, var(--foam) calc(var(--hov, 0) * 100%), var(--aqua)); background-color: var(--aqua-glow); }
 html[data-still] .still-toggle::before { opacity: 1; }
@@ -736,8 +747,10 @@ html.js:not(.nav-ready) :is(.still-toggle, .mobile-menu-btn) { visibility: hidde
   .nav-links a.nav-resume { padding: 0.45rem 1.6rem; }   /* kept exact: the nearest steps made the pill 1.6px taller and 3.2px narrower */
   /* 44px-tall tap targets for the wordmark (a 32px line beside the two
      44px buttons) and the menu's links: an invisible band centred on each,
-     so nothing moves, the links' underline included. Not in the no-script
-     row of links (PHONE NAV WITHOUT JAVASCRIPT), where the rows sit closer. */
+     so nothing moves, the links' underline included (the menu's grow to
+     meet each other on a screen of normal height, below). Not in the
+     no-script row of links (PHONE NAV WITHOUT JAVASCRIPT), where the rows
+     sit closer. */
   html.nav-ready .nav-logo { position: relative; }
   html.nav-ready :is(.nav-logo, .nav-links a)::before {
     content: '';
@@ -748,21 +761,44 @@ html.js:not(.nav-ready) :is(.still-toggle, .mobile-menu-btn) { visibility: hidde
     translate: 0 -50%;
   }
 }
-/* The desktop bar on a touch screen (a tablet in landscape, a touch
-   laptop): the same invisible bands, 44×44 at least, centred on the
-   wordmark, each link and the Resume pill (28-32px tall, "Blog" 33px
-   wide), so nothing moves. The bar is 58px tall and the links at least
-   2rem apart (2.2rem from 937px), so no two bands meet. */
-@media (pointer: coarse) and (min-width: 56.3125em) {
+/* A menu of normal height: each link's band is its line plus the gap to
+   the next row, so the rows meet with no dead strip (as on a short
+   screen, below), and each stays as wide as its word, so the blank water
+   beside the list, and around Still water and the ✕ on a small phone,
+   stays inert. Without lh the declaration is dropped and the band stays
+   max(100%, 44px). */
+@media (max-width: 56.25em) and (min-height: 32.0625em) {
+  html.nav-ready .nav-links a::before { height: calc(1lh + var(--space-32)); }   /* 1.65 × 1.4rem + 2rem: 69px */
+}
+/* The desktop bar, for a mouse as for a finger: the wordmark and each
+   link (28-32px tall lines, "Blog" 32px wide, 35px apart) get an
+   invisible band (::before) as tall as the slim bar (3.6rem, 58px:
+   --bar-y-slim twice around a 2rem row) that reaches halfway into the
+   gap on each side (1rem), so nothing moves. From 901 to 936px, where
+   the links sit --space-32 apart, neighbouring bands meet exactly;
+   wider (2.2rem) 3px is left between them, and the wordmark's band stays
+   at least 2.6px clear of Home's (at 901px). At the top of a page the
+   bar's contents sit 5px lower, so the bands reach 5px below the clear
+   bar, where nothing is interactive. */
+@media (min-width: 56.3125em) {
   .nav-logo { position: relative; }
   :is(.nav-logo, .nav-links a)::before {
     content: '';
     position: absolute;
-    left: 50%; top: 50%;
-    width: max(100%, 44px);
-    height: max(100%, 44px);
-    translate: -50% -50%;
+    top: 50%;
+    left: calc(var(--space-32) / -2);
+    right: calc(var(--space-32) / -2);
+    height: calc(2 * var(--bar-y-slim) + var(--space-32));   /* the slim bar, 3.6rem */
+    translate: 0 -50%;
   }
+}
+/* Under a mouse the Resume pill's drawn border is its edge, so its hover
+   fill never lights up outside it (104×32; Contact's band stops 16-19px
+   before it, Still water's box starts 22px after it). On a touch screen
+   this wide (a tablet in landscape, a touch laptop) it keeps the band,
+   which stops 6px before Still water's box. */
+@media (min-width: 56.3125em) and (pointer: fine) {
+  .nav-links a.nav-resume::before { content: none; }
 }
 /* A short screen (a phone on its side): a tighter list, so all seven
    items fit; should they still not (a very short window, a large font),
@@ -1012,7 +1048,9 @@ html.js:not(.nav-ready) :is(.still-toggle, .mobile-menu-btn) { visibility: hidde
    plays in view instead of behind the water. The same inline <head>
    script that adds .js adds .surfaced (at once when there is no intro, or
    0.5 s in), even if the other scripts are late or broken, so the hero
-   can't stay held. */
+   can't stay held. This full entrance (1 s title, 0.9 s fade-ups) is the
+   first page's; later pages of a visit get a short one (html.dived, after
+   PAGE HERO). */
 html.js:not(.surfaced) :is(.hero-title .line > span, .hero-subtitle, .hero-cta, .hero-meta, .scroll-hint) {
   animation-play-state: paused;
 }
@@ -1033,7 +1071,7 @@ html[data-still] .scroll-hint::after { animation: none; }
   overflow: hidden;
   /* the outline button's colour and edge read depth variables: they
      fade through --hov (below; see the note above body) */
-  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-soft), scale var(--dur-press) var(--ease-out), --hov var(--dur-base) var(--ease-soft);
+  transition: transform var(--dur-nudge) var(--ease-out), box-shadow var(--dur-hover) var(--ease-soft), scale var(--dur-press) var(--ease-out), --hov var(--dur-hover) var(--ease-soft);
   will-change: transform;
   /* never wider than the line it sits on: at a very large text size a
      long label wraps inside its pill rather than widen the page (at the
@@ -1051,7 +1089,7 @@ html[data-still] .scroll-hint::after { animation: none; }
   color: color-mix(in srgb, var(--aqua) calc(var(--hov, 0) * 100%), var(--foam));
   border: 1px solid color-mix(in srgb, var(--aqua) calc(var(--hov, 0) * 100%), var(--hairline-strong));
 }
-.btn .arrow { transition: transform var(--dur-base) var(--ease-out); }
+.btn .arrow { transition: transform var(--dur-nudge) var(--ease-out); }
 /* Hover effects only where there is a real hover (a mouse or trackpad):
    on touch screens a tapped element would keep its hover look */
 @media (hover: hover) {
@@ -1238,7 +1276,7 @@ html.js:not(.surfaced) .reveal.visible { animation-play-state: paused; }
   position: relative;
   overflow: hidden;
   /* the edge (--hairline) follows the depth: a clickable card's fades through --hov (GLASS) */
-  transition: transform var(--dur-lift) var(--ease-out), scale var(--dur-press) var(--ease-out), --hov var(--dur-lift) var(--ease-soft);
+  transition: transform var(--dur-lift) var(--ease-out), scale var(--dur-press) var(--ease-out), --hov var(--dur-hover) var(--ease-soft);
 }
 .card::before {
   content: '';
@@ -1247,7 +1285,7 @@ html.js:not(.surfaced) .reveal.visible { animation-play-state: paused; }
   background: radial-gradient(500px circle at var(--mx, 50%) var(--my, 0%),
     var(--aqua-glow), transparent 45%);
   opacity: 0;
-  transition: opacity var(--dur-lift) var(--ease-soft);
+  transition: opacity var(--dur-hover) var(--ease-soft);
   pointer-events: none;
 }
 /* Hover says "this opens something": only cards that do (a pop-up, or a
@@ -1328,7 +1366,7 @@ html.js:not(.surfaced) .reveal.visible { animation-play-state: paused; }
    card's hover here and its focus in CARD LINKS) */
 .card[data-modal] .tag:not(.gold) {
   border-color: color-mix(in srgb, var(--hairline-strong) calc(var(--hov, 0) * 100%), var(--hairline));
-  transition: --hov var(--dur-mid) var(--ease-soft);
+  transition: --hov var(--dur-hover) var(--ease-soft);
 }
 @media (hover: hover) {
   .card[data-modal]:hover .tag { --hov: 1; }
@@ -1353,6 +1391,13 @@ html.js:not(.surfaced) .reveal.visible { animation-play-state: paused; }
   margin-bottom: var(--space-18);
   display: block;
 }
+/* aqua on its card's hover or focus, fading with the card's edge and tags:
+   mist follows the depth, so it fades through --hov (the note above body;
+   --hov doesn't inherit, so the label sets its own, as the tags do) */
+.project-card .project-index {
+  color: color-mix(in srgb, var(--aqua) calc(var(--hov, 0) * 100%), var(--mist));
+  transition: --hov var(--dur-hover) var(--ease-soft);
+}
 /* Two cards side by side up to about 880px wide: there a long label
    wraps to two lines while the one beside it may not, which would set
    that card's title a line lower than its neighbour's. So every project
@@ -1366,7 +1411,7 @@ html.js:not(.surfaced) .reveal.visible { animation-play-state: paused; }
   }
 }
 @media (hover: hover) {
-  .project-card[data-modal]:hover .project-index { color: var(--aqua); }
+  .project-card[data-modal]:hover .project-index { --hov: 1; }
 }
 
 /* ============ STATS ============ */
@@ -1522,7 +1567,7 @@ html.js:not(.surfaced) .reveal.visible { animation-play-state: paused; }
   background: transparent;
   border: 1px solid var(--aqua);
   transform: translateX(0.5px);
-  transition: background-color var(--dur-base) var(--ease-soft), box-shadow var(--dur-base) var(--ease-soft);
+  transition: background-color var(--dur-hover) var(--ease-soft), box-shadow var(--dur-hover) var(--ease-soft);
 }
 @media (hover: hover) {
   .timeline-item[data-modal]:hover::before {
@@ -1576,6 +1621,12 @@ html.js:not(.surfaced) .reveal.visible { animation-play-state: paused; }
 
 /* ============ SKILLS ============ */
 .skill-group { margin-bottom: 2.2rem; }   /* kept exact: 2.25rem made each row of groups 0.8px taller, 4.8px over the phone's six */
+/* The six groups sit straight in the .grid-2, in row order (experience.html),
+   so one column (a phone) reads them in the order two columns show them row
+   by row. No row gap: each group's own 2.2rem margin keeps the pitch it had
+   in the two column stacks, so from 1280px up nothing moves. Each group is
+   as tall as its chips (start, not stretched to its row). */
+.skills-grid { row-gap: 0; align-items: start; }
 .skill-group-title {
   font-family: var(--font-mono);
   font-size: var(--text-label);
@@ -1656,7 +1707,7 @@ html[data-still] .marquee-track { animation-play-state: paused; }
   border-radius: var(--radius-md);
   overflow: hidden;
   /* the edge follows the depth: it fades through --hov (GLASS) */
-  transition: transform var(--dur-lift) var(--ease-out), scale var(--dur-press) var(--ease-out), --hov var(--dur-lift) var(--ease-soft);
+  transition: transform var(--dur-lift) var(--ease-out), scale var(--dur-press) var(--ease-out), --hov var(--dur-hover) var(--ease-soft);
   display: flex; flex-direction: column;
 }
 @media (hover: hover) {
@@ -1764,7 +1815,7 @@ html[data-still] .marquee-track { animation-play-state: paused; }
   border: 1px solid color-mix(in srgb, var(--aqua) calc(var(--hov, 0) * 100%), var(--hairline));
   border-radius: var(--radius-sm);
   padding: var(--space-14) var(--space-18);
-  transition: --hov var(--dur-mid) var(--ease-soft);
+  transition: --hov var(--dur-hover) var(--ease-soft);
 }
 .form-input::placeholder { color: var(--mist); }
 /* A real outline (not a glow), so forced colours keep it as a system colour.
@@ -1782,7 +1833,7 @@ textarea.form-input { min-height: 140px; resize: vertical; }
   background-size: 0% 1px;
   background-position: 0 100%;
   background-repeat: no-repeat;
-  transition: background-size var(--dur-shift) var(--ease-out);
+  transition: background-size var(--dur-nudge) var(--ease-out);
 }
 @media (hover: hover) {
   .link-underline:hover { background-size: 100% 1px; }
@@ -1841,8 +1892,9 @@ html.form-ready .form-fallback { display: none; }
 @media (max-width: 42.5em) { .contact-grid .card-text { overflow-wrap: anywhere; } }
 .contact-links .card:not(:last-child) { margin-bottom: var(--space-22); }
 /* LinkedIn and Resume: the whole card is the link (stretched over it), so
-   it is easy to tap. The Email card is left alone: its address stays
-   selectable for copying. */
+   it is easy to tap. The Email card is left alone: its address is a plain
+   mailto link, and its Copy button (below) copies it, since a drag that
+   starts on a link starts a link drag and selects nothing. */
 .card-cover a::after {
   content: '';
   position: absolute;
@@ -1855,6 +1907,83 @@ html.form-ready .form-fallback { display: none; }
     outline: var(--focus-ring); outline-offset: var(--focus-offset);
     /* the same lift and edge as hover (CARDS) */
     transform: translateY(-5px); --hov: 1;
+  }
+}
+/* The Email card's Copy button (js/contact-form.js adds it, so there is
+   none without scripts): at the right end of the card's title row, beside
+   the <h3> (never inside it), on the heading's baseline. The row takes the
+   heading's bottom margin, so the address stays where it was; where the row
+   can't hold both (a large text size on a narrow phone) the button wraps
+   under the heading, and the margin still comes after it. */
+.card-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: var(--space-16);
+  margin-bottom: 0.7rem;   /* the .card-title's, kept exact (CARDS) */
+}
+.card-title-row .card-title { margin-bottom: 0; }
+/* A mono label in aqua, as every small clickable label is; foam on hover
+   and on keyboard focus, through --hov (the note above body). Both labels
+   share one grid cell, so the button is as wide as "Copied" from the start
+   and nothing moves while it reads "Copied" (1.8 s). They sit at the cell's
+   end, so "Copy" is flush with the card's right edge; where the button
+   wraps under the heading (js/contact-form.js then marks the row
+   .is-wrapped) at its start, in line with "Email" and the address. */
+.copy-email {
+  position: relative;
+  display: inline-grid;
+  justify-items: end;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1.4;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--foam) calc(var(--hov, 0) * 100%), var(--aqua));   /* aqua; foam on hover */
+  cursor: pointer;
+  transition: --hov var(--dur-hover) var(--ease-soft), scale var(--dur-press) var(--ease-out);
+}
+.copy-email > span { grid-area: 1 / 1; }
+.card-title-row.is-wrapped .copy-email { justify-items: start; }
+.copy-email-done,
+.copy-email.is-copied .copy-email-label { visibility: hidden; }
+.copy-email.is-copied .copy-email-done { visibility: visible; }
+/* At least 44 × 44, for a mouse or a finger: an invisible band, centred
+   across, that grows up from the label's foot into the card's empty top
+   padding rather than down, so it stays clear of the address and of the
+   address's own touch band (below), which reaches up to about 2px under
+   the title row on a 320px phone. */
+.copy-email::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  translate: -50% 0;
+}
+@media (hover: hover) {
+  .copy-email:hover { --hov: 1; }
+}
+.copy-email:focus-visible { --hov: 1; }
+.copy-email:active { scale: 0.97; }
+/* On a touch screen the address is the Email card's one link: a 44px band
+   (invisible, centred on its line) makes it about as easy to tap as the
+   whole-card links beside it. It adds only empty space above and below the
+   address, so its text stays selectable. */
+@media (pointer: coarse) {
+  .contact-links .card:not(.card-cover) .link-underline { position: relative; }
+  .contact-links .card:not(.card-cover) .link-underline::before {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    top: 50%;
+    height: max(100%, 44px);
+    translate: 0 -50%;
   }
 }
 .form-card { padding: var(--space-40); }
@@ -1912,10 +2041,27 @@ html.form-ready .form-fallback { display: none; }
 .footer-links a {
   display: inline-block;
   color: color-mix(in srgb, var(--aqua) calc(var(--hov, 0) * 100%), var(--mist));
-  transition: translate var(--dur-mid) var(--ease-out), --hov var(--dur-mid) var(--ease-soft);
+  transition: translate var(--dur-nudge) var(--ease-out), --hov var(--dur-hover) var(--ease-soft);
 }
 @media (hover: hover) {
   .footer-links a:hover { translate: 4px 0; --hov: 1; }
+}
+/* A mouse: each link's hit area takes in half the row gap above and
+   below it (an invisible ::before), so the rows meet with no dead strip
+   between them and nothing moves. Hovered, the band reaches 4px further
+   left, to where the link's left edge sat before its nudge: without it a
+   pointer resting just inside that edge lost the link as it moved away,
+   and the colour flickered (a lifted card's hover bridge, sideways). */
+@media (pointer: fine) {
+  .footer-links a { position: relative; }
+  .footer-links a::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--footer-link-y) / -2) 0;   /* half the row gap above and below */
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .footer-links a:hover::before { left: -4px; }   /* bridge: the 4px nudge */
 }
 /* Touch: each row becomes a ~47px tap target (rows sit a little further
    apart). The gap between rows moves into the links' own padding; the
@@ -1946,11 +2092,28 @@ html.form-ready .form-fallback { display: none; }
 .footer-social { display: flex; gap: var(--action-gap); }   /* off the scale: it decides where the bottom row wraps */
 .footer-social a {
   color: color-mix(in srgb, var(--aqua) calc(var(--hov, 0) * 100%), var(--mist));   /* mist; aqua on hover */
-  transition: transform var(--dur-mid) var(--ease-out), --hov var(--dur-mid) var(--ease-soft);
+  transition: transform var(--dur-nudge) var(--ease-out), --hov var(--dur-hover) var(--ease-soft);
   display: flex;
 }
 @media (hover: hover) {
   .footer-social a:hover { transform: translateY(-3px); --hov: 1; }
+}
+/* A mouse: each 20px icon's hit area is an invisible ::before band 44px
+   tall that reaches halfway across the gap between the two, so they meet
+   there and nothing moves. Hovered, the band reaches 3px further down, to
+   where the icon's bottom edge sat before its lift: without it a pointer
+   resting just inside that edge lost the icon as it rose, and it bobbed
+   (as a lifted card's hover bridge). */
+@media (pointer: fine) {
+  .footer-social a { position: relative; }
+  .footer-social a::before {
+    content: '';
+    position: absolute;
+    inset: -12px calc(var(--action-gap) / -2);   /* 44px tall; halfway across the gap */
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .footer-social a:hover::before { bottom: -15px; }   /* bridge: the 3px lift */
 }
 /* Touch: 44×44 icon targets; the negative margins keep the row's height and
    its outer edges (left on phones, where the row wraps; right when wide), so
@@ -1980,6 +2143,23 @@ html.form-ready .form-fallback { display: none; }
    still about 0.1 s ahead of it). Hero delays are literals (HERO). */
 .page-hero .hero-subtitle { animation-delay: 0s; }
 .page-hero .hero-cta { animation-delay: 0.15s; }
+/* Later pages of a visit (html.dived, set by the <head> script before
+   first paint; also a first page opened straight into a shared #link's
+   pop-up): the entrance plays from first paint every time a page opens,
+   so it is short. The whole hero takes 0.6 s (--dur-rise-repeat) and the
+   steps close up: the second title line 0.06 s after the first, then on
+   the home page the sub-line at 0.1 s, the buttons at 0.15 s (90% shown
+   by about 0.34 s), the meta line at 0.25 s and "Descend" at 0.3 s; on
+   an inner page the sub-line still starts with the title and the 404's
+   buttons follow at 0.1 s. The first page keeps the full entrance above,
+   played as the loader lifts. */
+html.dived :is(.hero-title .line > span, .hero-subtitle, .hero-cta, .hero-meta, .scroll-hint) { animation-duration: var(--dur-rise-repeat); }
+html.dived .hero-title .line:nth-child(2) > span { animation-delay: 0.06s; }
+html.dived .hero:not(.page-hero) .hero-subtitle { animation-delay: 0.1s; }
+html.dived .hero:not(.page-hero) .hero-cta { animation-delay: 0.15s; }
+html.dived .hero-meta { animation-delay: 0.25s; }
+html.dived .scroll-hint { animation-delay: 0.3s; }
+html.dived .page-hero .hero-cta { animation-delay: 0.1s; }
 /* Wider than phones: the hero is only as tall as its text, so the first
    section starts on the first screen (at 1440×900: a role on
    /experience, the first project cards, the Email card on /contact).
@@ -2051,7 +2231,7 @@ html.form-ready .form-fallback { display: none; }
   }
   .card[data-modal]:has(.card-link:focus-visible)::before { opacity: 1; }
   .card[data-modal]:has(.card-link:focus-visible) .tag { --hov: 1; }
-  .project-card:has(.card-link:focus-visible) .project-index { color: var(--aqua); }
+  .project-card:has(.card-link:focus-visible) .project-index { --hov: 1; }
   .timeline-item:has(.card-link:focus-visible)::before {
     background: var(--aqua);
     box-shadow: 0 0 14px var(--aqua-glow), 0 0 4px var(--aqua);
@@ -2179,7 +2359,7 @@ html.menu-open .toast { visibility: hidden; }
   font-size: var(--text-button); line-height: 1;
   cursor: pointer;
   padding: 0;
-  transition: scale var(--dur-press) var(--ease-out), --hov var(--dur-fast) var(--ease-soft);
+  transition: scale var(--dur-press) var(--ease-out), --hov var(--dur-hover) var(--ease-soft);
 }
 @media (hover: hover) {
   .toast-close:hover { --hov: 1; }
@@ -2245,6 +2425,8 @@ html.menu-open .toast { visibility: hidden; }
   .btn-outline { border-color: var(--hairline-strong); }
   .still-toggle, .footer-links a, .footer-social a, .toast-close { color: var(--mist); }
   html[data-still] .still-toggle { color: var(--aqua); }
+  .copy-email { color: var(--aqua); }
+  .copy-email:focus-visible { color: var(--foam); }
   .card[data-modal], .card-cover, .blog-card[data-modal], .card[data-modal] .tag:not(.gold) { border-color: var(--hairline); }
   .form-input { background: var(--panel-2); border-color: var(--hairline); }
   .form-input:focus { background: var(--aqua-glow); border-color: var(--aqua); }
@@ -2252,8 +2434,11 @@ html.menu-open .toast { visibility: hidden; }
   .blog-card:has(.card-link:focus-visible),
   .card[data-modal]:has(.card-link:focus-visible) .tag,
   .card-cover:has(a:focus-visible) { border-color: var(--hairline-strong); }
+  .project-card .project-index { color: var(--mist); }
+  .project-card:has(.card-link:focus-visible) .project-index { color: var(--aqua); }
   @media (hover: hover) {
-    .nav-links a:hover, .still-toggle:hover, html[data-still] .still-toggle:hover { color: var(--foam); }
+    .project-card[data-modal]:hover .project-index { color: var(--aqua); }
+    .nav-links a:hover, .still-toggle:hover, html[data-still] .still-toggle:hover, .copy-email:hover { color: var(--foam); }
     .nav-logo:hover, .mobile-menu-btn:hover, .footer-links a:hover, .footer-social a:hover, .toast-close:hover { color: var(--aqua); }
     .btn-outline:hover { color: var(--aqua); border-color: var(--aqua); }
     .card[data-modal]:hover, .card-cover:hover, .blog-card[data-modal]:hover, .card[data-modal]:hover .tag { border-color: var(--hairline-strong); }

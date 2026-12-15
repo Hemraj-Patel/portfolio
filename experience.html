@@ -88,6 +88,27 @@
       // (blocked or broken), .nav-late: the phone nav shows its links as a
       // row instead, as without scripts (style.css), never no nav at all.
       setTimeout(function () { if (!d.classList.contains('nav-ready')) d.classList.add('nav-late'); }, 3000);
+      // Hover prefetch (Chromium's Speculation Rules; other browsers ignore
+      // it): a link to another page of the site, held under the pointer
+      // about 200 ms or pressed, fetches that page's HTML, so the click lands
+      // on a page already here. Prefetch only, never prerender: a prefetched
+      // page runs no script (no sessionStorage, no analytics) until it is
+      // opened. Not files (/media/: the résumé PDF), new-tab or download
+      // links, pop-up cards (they open in place) or this very page (matched
+      // by its address: the footer links it too, without aria-current; as
+      // { pathname }, since a pattern string reads an escaped ':' as the end
+      // of a protocol and the whole rule would be dropped).
+      if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+        var sr = document.createElement('script');
+        sr.type = 'speculationrules';
+        sr.textContent = JSON.stringify({ prefetch: [{ eagerness: 'moderate', where: { and: [
+          { href_matches: '/*' },
+          { not: { href_matches: '/media/*' } },
+          { not: { href_matches: { pathname: location.pathname.replace(/[\\:*?+(){}]/g, '\\$&') } } },
+          { not: { selector_matches: '[target=_blank], [download], [data-modal], [data-modal] a' } }
+        ] } }] });
+        document.head.appendChild(sr);
+      }
     })(document.documentElement);
   </script>
   <!-- /partial:head -->
@@ -255,107 +276,106 @@
     <div class="section-header reveal">
       <h2 class="section-title">Technical <em>arsenal</em></h2>
     </div>
-    <div class="grid-2 stagger-children">
-      <div class="reveal">
-        <div class="skill-group">
-          <h3 class="skill-group-title">Blue-team operations</h3>
-          <div class="skill-list">
-            <span class="skill-item">Splunk</span>
-            <span class="skill-item">Elastic (ELK)</span>
-            <span class="skill-item">Splunk Phantom (SOAR)</span>
-            <span class="skill-item">Snort (IDS/IPS)</span>
-            <span class="skill-item">EDR</span>
-            <span class="skill-item">Threat Hunting</span>
-            <span class="skill-item">Threat Intelligence</span>
-            <span class="skill-item">Digital Forensics</span>
-            <span class="skill-item">EnCase</span>
-            <span class="skill-item">FTK</span>
-            <span class="skill-item">Autopsy</span>
-            <span class="skill-item">Wireshark</span>
-            <span class="skill-item">Zeek</span>
-            <span class="skill-item">Tcpdump</span>
-          </div>
-        </div>
-        <div class="skill-group">
-          <h3 class="skill-group-title">Testing &amp; AppSec</h3>
-          <div class="skill-list">
-            <span class="skill-item">Nessus</span>
-            <span class="skill-item">OpenVAS</span>
-            <span class="skill-item">Tenable</span>
-            <span class="skill-item">Nmap</span>
-            <span class="skill-item">Burp Suite</span>
-            <span class="skill-item">OWASP ZAP</span>
-            <span class="skill-item">Metasploit</span>
-            <span class="skill-item">SAST</span>
-            <span class="skill-item">DAST</span>
-            <span class="skill-item">OWASP Top 10</span>
-            <span class="skill-item">Microsoft TMT</span>
-            <span class="skill-item">promptfoo</span>
-            <span class="skill-item">LLM Prompt-Injection Testing</span>
-          </div>
-        </div>
-        <div class="skill-group">
-          <h3 class="skill-group-title">Programming &amp; automation</h3>
-          <div class="skill-list">
-            <span class="skill-item">Python</span>
-            <span class="skill-item">Bash</span>
-            <span class="skill-item">SQL</span>
-            <span class="skill-item">JavaScript</span>
-            <span class="skill-item">C++</span>
-            <span class="skill-item">REST APIs</span>
-            <span class="skill-item">Git</span>
-            <span class="skill-item">CI/CD</span>
-            <span class="skill-item">Docker</span>
-          </div>
+    <!-- The six groups sit straight in the grid in row order (two to a row
+         from 681 px up), so a phone, heading navigation and a screen reader
+         meet them in the order a wide screen shows them row by row -->
+    <div class="grid-2 skills-grid stagger-children">
+      <div class="skill-group reveal">
+        <h3 class="skill-group-title">Blue-team operations</h3>
+        <div class="skill-list">
+          <span class="skill-item">Splunk</span>
+          <span class="skill-item">Elastic (ELK)</span>
+          <span class="skill-item">Splunk Phantom (SOAR)</span>
+          <span class="skill-item">Snort (IDS/IPS)</span>
+          <span class="skill-item">EDR</span>
+          <span class="skill-item">Threat Hunting</span>
+          <span class="skill-item">Threat Intelligence</span>
+          <span class="skill-item">Digital Forensics</span>
+          <span class="skill-item">EnCase</span>
+          <span class="skill-item">FTK</span>
+          <span class="skill-item">Autopsy</span>
+          <span class="skill-item">Wireshark</span>
+          <span class="skill-item">Zeek</span>
+          <span class="skill-item">Tcpdump</span>
         </div>
       </div>
-      <div class="reveal" style="--d: 0.12s;">
-        <div class="skill-group">
-          <h3 class="skill-group-title">Standards &amp; frameworks</h3>
-          <div class="skill-list">
-            <span class="skill-item">NIST&nbsp;CSF&nbsp;2.0</span>
-            <span class="skill-item">NIST&nbsp;AI&nbsp;RMF</span>
-            <span class="skill-item">ISO&nbsp;27001</span>
-            <span class="skill-item">ISO&nbsp;42001</span>
-            <span class="skill-item">CIS Controls</span>
-            <span class="skill-item">MITRE ATT&amp;CK</span>
-            <span class="skill-item">MITRE ATLAS</span>
-            <span class="skill-item">PCI DSS</span>
-            <span class="skill-item">SOC&nbsp;2</span>
-            <span class="skill-item">GDPR</span>
-            <span class="skill-item">CCPA</span>
-            <span class="skill-item">HIPAA</span>
-          </div>
+      <div class="skill-group reveal">
+        <h3 class="skill-group-title">Standards &amp; frameworks</h3>
+        <div class="skill-list">
+          <span class="skill-item">NIST&nbsp;CSF&nbsp;2.0</span>
+          <span class="skill-item">NIST&nbsp;AI&nbsp;RMF</span>
+          <span class="skill-item">ISO&nbsp;27001</span>
+          <span class="skill-item">ISO&nbsp;42001</span>
+          <span class="skill-item">CIS Controls</span>
+          <span class="skill-item">MITRE ATT&amp;CK</span>
+          <span class="skill-item">MITRE ATLAS</span>
+          <span class="skill-item">PCI DSS</span>
+          <span class="skill-item">SOC&nbsp;2</span>
+          <span class="skill-item">GDPR</span>
+          <span class="skill-item">CCPA</span>
+          <span class="skill-item">HIPAA</span>
         </div>
-        <div class="skill-group">
-          <h3 class="skill-group-title">IT &amp; identity</h3>
-          <div class="skill-list">
-            <span class="skill-item">Active Directory</span>
-            <span class="skill-item">Microsoft Entra ID</span>
-            <span class="skill-item">Access Reviews</span>
-            <span class="skill-item">Account Provisioning</span>
-            <span class="skill-item">Windows &amp; Linux Administration</span>
-            <span class="skill-item">Microsoft 365</span>
-            <span class="skill-item">Jira</span>
-            <span class="skill-item">TCP/IP</span>
-            <span class="skill-item">DNS</span>
-            <span class="skill-item">DHCP</span>
-            <span class="skill-item">VPN</span>
-            <span class="skill-item">Root-Cause Analysis</span>
-          </div>
+      </div>
+      <div class="skill-group reveal">
+        <h3 class="skill-group-title">Testing &amp; AppSec</h3>
+        <div class="skill-list">
+          <span class="skill-item">Nessus</span>
+          <span class="skill-item">OpenVAS</span>
+          <span class="skill-item">Tenable</span>
+          <span class="skill-item">Nmap</span>
+          <span class="skill-item">Burp Suite</span>
+          <span class="skill-item">OWASP ZAP</span>
+          <span class="skill-item">Metasploit</span>
+          <span class="skill-item">SAST</span>
+          <span class="skill-item">DAST</span>
+          <span class="skill-item">OWASP Top 10</span>
+          <span class="skill-item">Microsoft TMT</span>
+          <span class="skill-item">promptfoo</span>
+          <span class="skill-item">LLM Prompt-Injection Testing</span>
         </div>
-        <div class="skill-group">
-          <h3 class="skill-group-title">Cloud &amp; network</h3>
-          <div class="skill-list">
-            <span class="skill-item">AWS (EC2, S3)</span>
-            <span class="skill-item">IAM</span>
-            <span class="skill-item">Firewalls</span>
-            <span class="skill-item">TLS/SSL</span>
-            <span class="skill-item">OpenSSL</span>
-            <span class="skill-item">Cloudfox</span>
-            <span class="skill-item">Shodan</span>
-            <span class="skill-item">Censys</span>
-          </div>
+      </div>
+      <div class="skill-group reveal">
+        <h3 class="skill-group-title">IT &amp; identity</h3>
+        <div class="skill-list">
+          <span class="skill-item">Active Directory</span>
+          <span class="skill-item">Microsoft Entra ID</span>
+          <span class="skill-item">Access Reviews</span>
+          <span class="skill-item">Account Provisioning</span>
+          <span class="skill-item">Windows &amp; Linux Administration</span>
+          <span class="skill-item">Microsoft 365</span>
+          <span class="skill-item">Jira</span>
+          <span class="skill-item">TCP/IP</span>
+          <span class="skill-item">DNS</span>
+          <span class="skill-item">DHCP</span>
+          <span class="skill-item">VPN</span>
+          <span class="skill-item">Root-Cause Analysis</span>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <h3 class="skill-group-title">Programming &amp; automation</h3>
+        <div class="skill-list">
+          <span class="skill-item">Python</span>
+          <span class="skill-item">Bash</span>
+          <span class="skill-item">SQL</span>
+          <span class="skill-item">JavaScript</span>
+          <span class="skill-item">C++</span>
+          <span class="skill-item">REST APIs</span>
+          <span class="skill-item">Git</span>
+          <span class="skill-item">CI/CD</span>
+          <span class="skill-item">Docker</span>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <h3 class="skill-group-title">Cloud &amp; network</h3>
+        <div class="skill-list">
+          <span class="skill-item">AWS (EC2, S3)</span>
+          <span class="skill-item">IAM</span>
+          <span class="skill-item">Firewalls</span>
+          <span class="skill-item">TLS/SSL</span>
+          <span class="skill-item">OpenSSL</span>
+          <span class="skill-item">Cloudfox</span>
+          <span class="skill-item">Shodan</span>
+          <span class="skill-item">Censys</span>
         </div>
       </div>
     </div>
