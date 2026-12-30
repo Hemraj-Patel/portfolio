@@ -1,0 +1,307 @@
+/* ============================================================
+   TRUNK — the timeline's living line (home and /experience).
+
+   The cards, their dots, the index and all of the layout are in the
+   page and in style.css (TIMELINE). This file draws what joins them,
+   on a canvas in the strip to the left of the cards:
+
+   - a rope of three strands of light. Its centre line is a string
+     under tension: the current sways it, scrolling sends a wave along
+     it, and the pointer plucks it. The strands twist round that line.
+   - at each card the strands meet in a knot that rides the rope, and a
+     thinner braid of the same three strands leaves the knot the way
+     the rope is heading and lands on the centre of the card's dot.
+     Each strand passes exactly through the knot and exactly into the
+     dot at every moment, so the joins hold however the rope moves.
+   - packets of light ride the strands, through the knot and along the
+     braid, into the card being read.
+
+   It also marks the role being read: the card whose top has passed
+   the reading line (42% of the window) gets .is-active, and its index
+   entry aria-current. An index entry brings its card to that line.
+
+   Decoration only (the canvas is aria-hidden). Under reduced motion
+   and Still water the rope hangs straight and nothing moves: it is
+   drawn once per scroll or resize. Nothing runs while the timeline is
+   off screen, or a pop-up or the phone menu is open over it. Drawing is held to about 60 frames a
+   second whatever the screen's rate; the rope's own motion is timed in
+   seconds, so it looks the same on every screen.
+   ============================================================ */
+(function () {
+  if (!window.HP) return;
+  const root = document.documentElement, TAU = Math.PI * 2, OFF = 100, FOAM = '232,244,247';
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const ease = t => t * t * (3 - 2 * t);
+  const near = (y, c, w) => Math.exp(-((y - c) * (y - c)) / (2 * w * w));
+  const col = (c, a) => 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + clamp(a).toFixed(3) + ')';
+
+  document.querySelectorAll('.trunk').forEach(wrap => {
+    const tl = wrap.querySelector('.timeline');
+    const items = tl ? [...tl.querySelectorAll('.timeline-item')] : [];
+    const N = items.length;
+    if (!N) return;
+    const index = wrap.querySelector('.trunk-index');
+    const links = index ? [...index.querySelectorAll('a')] : [];
+    const cv = document.createElement('canvas');
+    const g = cv.getContext && cv.getContext('2d');
+    if (!g) return;
+    cv.className = 'trunk-canvas';
+    cv.setAttribute('aria-hidden', 'true');
+    wrap.prepend(cv);
+
+    /* ---- geometry, measured from the page (section coordinates: the wrapper's top left) ---- */
+    let H = 0, VH = 0, dpr = 1, topDoc = 0, cvLeft = 0, cvW = 0, tx = 0, px = 0, big = false, drop = 30, amp = 4.5, bamp = 1.2;
+    let cards = [], rgb = [];
+    // the rope: nodes 6px apart, from just above the first knot to the foot of the last card
+    let n = 0, Y0 = 0, u = new Float32Array(2), v = new Float32Array(2), F = new Float32Array(2), Hd = new Float32Array(2);
+    let E = new Float32Array(64), C = new Float32Array(64);
+    function measure() {
+      const wr = wrap.getBoundingClientRect();
+      const shown = index && getComputedStyle(index).display !== 'none';
+      const g0 = shown ? index.offsetLeft + index.offsetWidth : 0, cardsLeft = tl.offsetLeft, gut = cardsLeft - g0;
+      H = wrap.offsetHeight; topDoc = wr.top + scrollY;
+      big = gut > 60; drop = big ? 50 : 30; amp = big ? 8.5 : 4.5; bamp = big ? 3.1 : 1.2;
+      tx = g0 + gut * (big ? 0.35 : 0.38);
+      // each card's top (whole pixels drift down a list: the heights are summed as they are) and its dot's centre
+      const gap = parseFloat(getComputedStyle(tl).rowGap) || 0;
+      let y = tl.offsetTop;
+      cards = items.map(el => {
+        const h = el.getBoundingClientRect().height, dot = getComputedStyle(el, '::before');
+        const c = { y, h, py: y + el.clientTop + (parseFloat(dot.top) || 0) + (parseFloat(dot.height) || 0) / 2 };
+        px = cardsLeft + el.clientLeft + (parseFloat(dot.left) || 0) + (parseFloat(dot.width) || 0) / 2;
+        y += h + gap;
+        return c;
+      });
+      // each role's colour, as the browser resolves --h
+      rgb = items.map(el => { g.fillStyle = '#6fd8c6'; g.fillStyle = getComputedStyle(el).getPropertyValue('--h').trim() || '#6fd8c6'; const s = g.fillStyle; return [1, 3, 5].map(k => parseInt(s.slice(k, k + 2), 16) || 0); });
+      const last = cards[N - 1], nodes = Math.max(4, Math.ceil((last.y + last.h - (cards[0].py - drop - 20)) / 6) + 2);
+      Y0 = cards[0].py - drop - 20;
+      if (nodes !== n) { n = nodes; u = new Float32Array(n); v = new Float32Array(n); F = new Float32Array(n); Hd = new Float32Array(n); }
+      // the canvas covers the strip only, and a window's height of it; assigning a size clears it, so only when it changes
+      const left = g0 - 14, w = Math.ceil(gut + 30), d = Math.min(2, devicePixelRatio || 1), vh = Math.min(innerHeight + 160, H + OFF + 80);
+      if (left !== cvLeft || w !== cvW || d !== dpr || vh !== VH) {
+        cvLeft = left; cvW = w; dpr = d; VH = vh;
+        cv.width = Math.round(w * d); cv.height = Math.round(vh * d);
+        cv.style.left = left + 'px'; cv.style.width = w + 'px'; cv.style.height = vh + 'px';
+        return true;   // cleared: the caller draws again at once
+      }
+      return false;
+    }
+    const uAt = y => { const f = (y - Y0) / 6, j = clamp(Math.floor(f), 0, n - 2); return u[j] + (u[j + 1] - u[j]) * clamp(f - j); };
+
+    /* ---- state ---- */
+    let active = -1, hot = -1, read = 0, vel = 0, lastS = scrollY, T = 0, rot = 0, lastDraw = 0, raf = 0;
+    let seen = false, ready = false;
+    // covered: a pop-up or the phone's full-screen menu is open over the page
+    const menu = document.querySelector('.nav-links');
+    const covered = () => document.body.classList.contains('modal-open') || !!(menu && menu.classList.contains('open'));
+    let modal = covered();
+    let act = items.map(() => 0), hotv = items.map(() => 0), shown = items.map(() => 0);
+    const pk = [0, 1 / 3, 2 / 3];   // the three packets, as a share of their run
+    // core.js shares the reduced-motion setting once the page has loaded; until then the query itself is read
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const reduced = () => (typeof window.HP.reducedMotion === 'boolean' ? window.HP.reducedMotion : mq.matches);
+    const calm = () => reduced() || root.hasAttribute('data-still');
+    const aimNow = () => scrollY + innerHeight * 0.42 - topDoc;
+    function setActive(i, quiet) {
+      active = i;
+      items.forEach((el, k) => el.classList.toggle('is-active', k === i));
+      links.forEach((a, k) => { if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      // the dot answers once as its role takes over (not on every packet: that throbbed)
+      if (!quiet && !calm() && items[i].animate) { try { items[i].animate([{ scale: '1' }, { scale: '1.35' }, { scale: '1' }], { duration: 380, easing: 'ease-out', pseudoElement: '::before' }); } catch (e) { /* no pseudo-element animations: the dot just fills */ } }
+    }
+    function track(quiet) { const aim = aimNow(); let on = 0; cards.forEach((c, i) => { if (aim >= c.y - 40) on = i; }); if (on !== active) setActive(on, quiet); }
+
+    /* ---- one frame ---- */
+    function draw(dt, still) {
+      const wr = wrap.getBoundingClientRect();
+      const a = clamp(-wr.top - 80, -OFF, Math.max(-OFF, H - VH + 80)), z = a + VH;
+      const J = cards.map(c => c.py - drop), y0 = Y0, y1 = J[N - 1], cx = tx + (px - tx) * 0.42;
+      if (still) { u.fill(0); v.fill(0); }
+      else {
+        T += dt; rot += dt * 0.42 + vel * dt * 0.0042;
+        // the rope: tension, a little drag, soft holds at the knots, the current, and the push of the scroll;
+        // it stiffens as it stretches, so it never reaches a hard stop
+        const lim = big ? 15 : 3.5, sc = big ? 1 : 0.28, rj = (read - y0) / 6, push = clamp(vel, -1800, 1800) * 1.3 * sc;
+        Hd.fill(0);
+        for (const k of J) { const c = (k - y0) / 6; for (let q = Math.max(1, Math.floor(c) - 3); q <= Math.min(n - 2, Math.ceil(c) + 3); q++) Hd[q] += Math.max(0, 1 - Math.abs(q - c) * 0.3); }
+        for (let j = 1; j < n - 1; j++) F[j] = (Math.sin(j * 0.115 + T * 0.9) * 150 + Math.sin(j * 0.062 - T * 0.55) * 95) * sc + (push ? push * near(j, rj, 13) * Math.sin(j * 0.17) : 0);
+        const steps = Math.max(1, Math.ceil(dt / 0.0045)), h = dt / steps, c2 = 430 * 430 / 36;
+        for (let st = 0; st < steps; st++) {
+          for (let j = 1; j < n - 1; j++) v[j] += ((u[j - 1] + u[j + 1] - 2 * u[j]) * c2 - 2.1 * v[j] - 4 * u[j] - Hd[j] * 70 * u[j] - 1700 * (u[j] / lim) ** 3 + F[j]) * h;
+          for (let j = 1; j < n - 1; j++) { u[j] += v[j] * h; if (u[j] > lim || u[j] < -lim) { u[j] = clamp(u[j], -lim, lim); v[j] = 0; } }
+        }
+      }
+      const env = y => { let m = 1; for (const k of J) m = Math.min(m, 1 - near(y, k, 19)); return amp * m; };   // the twist's width: 0 at every knot
+      const hue = y => { let i = 0; while (i < N - 2 && y >= J[i + 1]) i++; const k = Math.min(N - 1, i + 1), t = ease(clamp((y - (J[k] - 80)) / 80)); return [0, 1, 2].map(q => mix(rgb[i][q], rgb[k][q], t)); };
+      const th = (y, sn) => y * 0.02 + rot + sn * TAU / 3;
+      const at = (y, sn) => { const t = th(y, sn); return [tx + uAt(y) + Math.sin(t) * env(y), y, Math.cos(t)]; };
+      // each knot: where the rope is at that height, and which way it is heading there
+      const KX = J.map(k => tx + uAt(k)), KS = J.map(k => clamp((uAt(k + 6) - uAt(k - 6)) / 12, -0.6, 0.6));
+      const rip = still ? 0 : (big ? 1.5 : 0.5) + Math.min(3, Math.abs(vel) / 500) * (big ? 1 : 0.35);
+      // the braid into card i: it leaves the knot heading the way the rope is heading, and lands level on the dot
+      const cen = (i, t) => { const y3 = cards[i].py, m = 1 - t, x1 = KX[i] + KS[i] * (drop - 5), b0 = m * m * m, b1 = 3 * m * m * t, b2 = 3 * m * t * t, b3 = t * t * t;
+        return [b0 * KX[i] + b1 * x1 + b2 * cx + b3 * px, b0 * J[i] + b1 * (y3 - 5) + b2 * y3 + b3 * y3, 3 * m * m * (x1 - KX[i]) + 6 * m * t * (cx - x1) + 3 * t * t * (px - cx), 3 * m * m * (y3 - 5 - J[i]) + 30 * m * t]; };
+      const br = (i, t, sn) => { const c = cen(i, t), L = Math.hypot(c[2], c[3]) || 1, ph = th(J[i], sn) + t * 2.6, bell = Math.sin(Math.PI * t), o = Math.sin(ph) * bamp * bell + rip * bell * Math.sin(T * 1.25 - t * 4.2 + i * 1.7); return [c[0] + c[3] / L * o, c[1] - c[2] / L * o, Math.cos(ph)]; };
+      const lit = y => active >= 0 && y <= J[active] ? act[active] * clamp(1 - (J[active] - y) / 190) : 0;   // the rope brightens on its way into the card being read
+
+      cv.style.transform = 'translateY(' + a + 'px)';
+      g.setTransform(dpr, 0, 0, dpr, -cvLeft * dpr, -a * dpr);
+      g.clearRect(cvLeft, a, cvW, VH);
+
+      // the strands: the rope's line and the twist's width are sampled once every 3px for all three, and drawn in 15px pieces
+      const ya = y0 + 15 * Math.floor((Math.max(a - 8, y0) - y0) / 15), yb = Math.min(y1, z), ns = yb > ya ? Math.ceil((yb - ya) / 3) + 1 : 0;
+      if (E.length < ns) { E = new Float32Array(ns + 64); C = new Float32Array(ns + 64); }
+      const yk = k => Math.min(yb, ya + 3 * k);
+      for (let k = 0; k < ns; k++) { const y = yk(k); E[k] = env(y); C[k] = tx + uAt(y); }
+      const strands = back => {
+        g.lineCap = 'butt'; g.lineJoin = 'round';
+        for (let k = 0; k < ns - 1; k += 5) {
+          const ke = Math.min(ns - 1, k + 5), ym = (yk(k) + yk(ke)) / 2, c = hue(ym), b = lit(ym), kk = (0.5 + 0.5 * near(ym, read, 240)) * clamp((ym - y0) / 20 + 0.1);
+          for (let sn = 0; sn < 3; sn++) {
+            const dm = Math.cos(th(ym, sn)); if ((dm < 0) !== back) continue;
+            const e = (dm + 1) / 2;
+            g.strokeStyle = col(c, Math.min(1, (0.26 + 0.62 * e) * kk * (1 + 0.9 * b))); g.lineWidth = 0.9 + e * 1.3 + 0.4 * b;
+            g.beginPath();
+            for (let q = k; q <= ke; q++) { const y = yk(q), x = C[q] + Math.sin(th(y, sn)) * E[q]; if (q === k) g.moveTo(x, y); else g.lineTo(x, y); }
+            g.stroke();
+          }
+        }
+      };
+      const braid = back => cards.forEach((c, i) => {
+        if (c.py < a - 20 || J[i] > z || shown[i] < 0.01) return;
+        const k = Math.max(act[i], hotv[i]), sh = shown[i];
+        g.lineJoin = 'round';
+        if (back && k > 0.02) { g.beginPath(); for (let t = 0; t <= 1.001; t += 0.05) { const p = cen(i, t); if (t) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); } g.lineWidth = 9; g.lineCap = 'round'; g.strokeStyle = col(rgb[i], 0.12 * k * sh); g.stroke(); }
+        g.lineCap = 'butt';
+        for (let sn = 0; sn < 3; sn++) for (let m = 0; m < 12; m++) {
+          const t0 = m / 12, t1 = (m + 1) / 12, h = br(i, (t0 + t1) / 2, sn); if ((h[2] < 0) !== back) continue;
+          const e = (h[2] + 1) / 2, p = br(i, t0, sn), q = br(i, t1, sn);
+          g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(h[0], h[1]); g.lineTo(q[0], q[1]);
+          g.lineWidth = (0.9 + e * 1.1) * mix(0.85, 1.25, k); g.strokeStyle = col(rgb[i], Math.min(1, (0.3 + 0.6 * e) * mix(0.62, 1.25, k)) * sh); g.stroke();
+        }
+      });
+      strands(true); braid(true); braid(false); strands(false);
+      cards.forEach((c, i) => { if (J[i] < a - 10 || J[i] > z + 10) return; const k = Math.max(act[i], hotv[i]); g.beginPath(); g.arc(KX[i], J[i], 2 + 0.9 * k, 0, TAU); g.fillStyle = col(rgb[i], mix(0.75, 1, k)); g.fill(); });   // the knots
+
+      // packets of light: one on each strand, through the knot and along the braid into the dot of the card being read
+      if (!still && active >= 0) {
+        const i = active, run = Math.min(300, J[i] - y0);
+        let blen = 0, lp = cen(i, 0);
+        for (let t = 0.1; t <= 1.001; t += 0.1) { const p = cen(i, t); blen += Math.hypot(p[0] - lp[0], p[1] - lp[1]); lp = p; }
+        const total = run + blen, pt = (d, sn) => d < run ? at(J[i] - run + d, sn) : br(i, clamp((d - run) / blen), sn);
+        for (let m = 0; m < 3; m++) {
+          pk[m] += dt * 185 / total; if (pk[m] >= 1) pk[m] -= 1;
+          // a comet: four unbroken pieces that thin and fade behind a round head
+          const P = []; for (let j = 0; j <= 22; j++) { const d = pk[m] * total - j * 3.4; if (d < 0) break; P.push(pt(d, m)); }
+          if (P.length < 2) continue;
+          const dim = act[i] * mix(0.3, 1, (P[0][2] + 1) / 2) * clamp(pk[m] * total / 30), head = 'rgba(' + FOAM + ',' + (0.92 * dim).toFixed(3) + ')';
+          g.lineCap = 'butt'; g.lineJoin = 'round';
+          for (const [j0, j1] of [[14, 22], [8, 14], [4, 8], [0, 4]]) {
+            if (P.length <= j0) continue;
+            const je = Math.min(j1, P.length - 1), f = 1 - (j0 + j1) / 2 / 23;
+            g.beginPath(); g.moveTo(P[je][0], P[je][1]); for (let j = je - 1; j >= j0; j--) g.lineTo(P[j][0], P[j][1]);
+            g.lineWidth = 1.2 + 2.4 * f; g.strokeStyle = j0 ? col(rgb[i], f * f * dim * 0.9) : head; g.stroke();
+          }
+          g.beginPath(); g.arc(P[0][0], P[0][1], 1.7, 0, TAU); g.fillStyle = head; g.fill();
+        }
+      }
+      // for tests: where each join is in this frame
+      geo = cards.map((c, i) => ({ knot: [KX[i], J[i]], strandsAtKnot: [0, 1, 2].map(sn => at(J[i], sn)[0]), braidStart: [0, 1, 2].map(sn => br(i, 0, sn).slice(0, 2)), braidEnd: [0, 1, 2].map(sn => br(i, 1, sn).slice(0, 2)), dot: [px, c.py] }));
+    }
+    let geo = null;
+
+    /* ---- the loop: about 60 drawings a second, only while there is something to see ---- */
+    function settle() { lastS = scrollY; vel = 0; read = aimNow(); }
+    function once() {   // a still picture, exactly in place (calm, or the first one)
+      if (!ready) return;
+      track(true); read = aimNow();
+      act = act.map((_, i) => +(i === active)); hotv = hotv.map((_, i) => (i === hot ? 0.75 : 0));
+      // a braid waits for its card here too: Still water leaves the cards' fade-in on (reduced motion shows them at once)
+      const top = -wrap.getBoundingClientRect().top, bottom = top + innerHeight;
+      shown = shown.map((_, i) => { const el = items[i], c = cards[i]; return +(reduced() || c.y + c.h < top || c.y > bottom || el.classList.contains('visible') || !el.classList.contains('reveal')); });
+      draw(0, true);
+    }
+    function frame(now) {
+      raf = 0;
+      if (!seen || modal || calm()) return;
+      raf = requestAnimationFrame(frame);
+      if (now - lastDraw < 15) return;
+      const dt = clamp((now - lastDraw) / 1000, 0, 0.05); lastDraw = now;
+      const s = scrollY; vel += ((s - lastS) / (dt || 0.016) - vel) * (1 - Math.exp(-dt / 0.09)); lastS = s;
+      const aim = aimNow(); read += (aim - read) * (1 - Math.exp(-dt / 0.1));
+      track(false);
+      const f = 1 - Math.exp(-dt / 0.17), wr = wrap.getBoundingClientRect(), top = -wr.top, bottom = top + innerHeight;
+      act = act.map((x, i) => x + ((i === active ? 1 : 0) - x) * f);
+      hotv = hotv.map((x, i) => x + ((i === hot ? 0.75 : 0) - x) * f);
+      // a card's braid arrives with the card (it fades in on scroll); a card off screen counts as shown
+      shown = shown.map((x, i) => { const el = items[i], c = cards[i], off = c.y + c.h < top || c.y > bottom; return clamp(x + (off || el.classList.contains('visible') || !el.classList.contains('reveal') ? dt / 0.45 : -dt / 0.2)); });
+      draw(dt, false);
+    }
+    function wake() {
+      if (!ready || !seen || modal) return;
+      if (calm()) { if (raf) { cancelAnimationFrame(raf); raf = 0; } once(); return; }
+      if (!raf) { settle(); lastDraw = performance.now() - 16; raf = requestAnimationFrame(frame); }
+    }
+    // After a resize. A cleared canvas is drawn again at once (a zero time
+    // step moves nothing), so no frame shows it blank on a fast screen, where
+    // the next drawing could be two frames away. Under reduced motion the
+    // page's own layout lands a frame late (every transition there lasts
+    // 0.01 ms, not 0), so the still picture is measured and drawn once more
+    // two frames on.
+    let again = 0;
+    function remeasure() {
+      const cleared = measure();
+      if (calm() || !raf) once(); else if (cleared && seen && !modal) draw(0, false);
+      wake();
+      if (calm()) { cancelAnimationFrame(again); again = requestAnimationFrame(() => { again = requestAnimationFrame(() => { again = 0; measure(); once(); }); }); }
+    }
+
+    measure(); ready = true; track(true); wrap.classList.add('trunk-live');
+    const ro = new ResizeObserver(remeasure);
+    ro.observe(wrap); items.forEach(el => ro.observe(el));
+    window.addEventListener('resize', remeasure);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+    new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; wake(); }, { rootMargin: '200px 0px' }).observe(wrap);
+    // calm: a card that has just faded in gets its braid
+    const shownNow = new MutationObserver(() => { if (ready && seen && !modal && calm()) once(); });
+    items.forEach(el => shownNow.observe(el, { attributes: true, attributeFilter: ['class'] }));
+    const cover = new MutationObserver(() => { const open = covered(); if (open !== modal) { modal = open; wake(); } });
+    cover.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    if (menu) cover.observe(menu, { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('hp:still', wake);
+    if (mq.addEventListener) mq.addEventListener('change', () => setTimeout(wake));   // after core.js has taken the new setting
+    // calm: no loop, so the picture and the role being read follow the scroll here
+    let tick = false;
+    window.addEventListener('scroll', () => { if (tick || !seen || modal || !calm()) return; tick = true; requestAnimationFrame(() => { tick = false; once(); }); }, { passive: true });
+
+    /* ---- the index: an entry brings its card to the reading line ---- */
+    if (index) index.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('a'), i = links.indexOf(a);
+      if (i < 0 || i >= N || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+      e.preventDefault(); measure();
+      window.scrollTo(0, Math.max(0, topDoc + cards[i].y + 24 - innerHeight * 0.42));
+      // as a plain #link would: the keyboard carries on from the card, not from the index
+      const to = items[i].querySelector('.card-link');
+      if (to) to.focus({ preventScroll: true });
+    });
+    /* ---- hover and focus brighten a role's braid; the pointer plucks the rope as it crosses it ---- */
+    const warm = i => { hot = i; if (calm()) once(); };
+    items.forEach((el, i) => { el.addEventListener('pointerenter', () => warm(i)); el.addEventListener('pointerleave', () => { if (hot === i) warm(-1); }); });
+    links.forEach((a, i) => { a.addEventListener('pointerenter', () => warm(i)); a.addEventListener('pointerleave', () => { if (hot === i) warm(-1); }); a.addEventListener('focus', () => warm(i)); a.addEventListener('blur', () => { if (hot === i) warm(-1); }); });
+    let pmx = null;
+    window.addEventListener('pointermove', e => {
+      if (!raf || e.pointerType === 'touch') { pmx = null; return; }
+      const r = wrap.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, rx = tx + uAt(y);
+      if (pmx !== null && x !== pmx && (pmx - rx) * (x - rx) <= 0 && Math.abs(x - rx) < 70 && y > Y0 && y < cards[N - 1].py) {
+        const c = (y - Y0) / 6, kick = clamp(x - pmx, -14, 14) * 12 * (big ? 1 : 0.28);
+        for (let j = Math.max(1, Math.floor(c) - 14); j < Math.min(n - 1, c + 14); j++) v[j] += kick * near(j, c, 4.5);
+      }
+      pmx = x;
+    }, { passive: true });
+
+    // for tests: the joins and the rope as last drawn (section coordinates)
+    wrap.trunkGeo = () => ({ joins: geo, rope: Array.from(u), top: topDoc, active });
+  });
+}());

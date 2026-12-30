@@ -944,7 +944,7 @@ document.addEventListener('DOMContentLoaded', () => {
        always over the water, so its readouts count at every scroll
        position, also in viewport coordinates (gaugeRects). */
     const TEXT_SEL = '.hero-label, .hero-title .line > span, .hero-subtitle, .hero-meta > span, ' +
-      '.scroll-hint, .section-header > *, .split-content > :not(.btn), .skill-group-title, .cert-pending';
+      '.scroll-hint, .section-header > *, .split-content > :not(.btn), .skill-group-title, .cert-pending, .trunk-index a, .hero-aside-label, .hero-aside-role > *';
     const BOX_SEL = '.btn, .card, .timeline-item, .blog-card, .stat-item, .split-visual, .athletics-visual, ' +
       '.skill-list, .marquee, .footer-content > *, .footer-bottom';
     const navbar = document.querySelector('.navbar');

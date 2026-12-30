@@ -6,7 +6,7 @@
 
 How it was folded: every value that is not kept exact (the lists in `DESIGN.md`, Layout › Spacing scale) went to its nearest step, a move of 0.8 px at most. A first pass also folded the kept-exact values. It moved single values by up to 1.6 px and, down long runs, added up to 7–21 px (the phone's stat tiles, footer and pop-up lists), so they went back to their exact values.
 
-How it was checked: against the copy from before the scale, element by element inside every component on every page at 1440 × 900 and 390 × 844, with pop-ups and the phone menu open. Nothing moved or resized by more than 1.4 px, and almost everything by less than 1 px. The largest moves left were deep in long pop-ups, where 0.4–0.8 px moves meet: the CompTIA pop-up's content ended 1.4 px lower (its kicker gap and bottom padding grew 0.8 px each) and LLM PackageGuard's links sat 1.35 px higher (each figure's gaps lost 0.4 px). Elsewhere, a feature panel's highlight line sat 1.2 px lower, and on phones the footer's last column sat 1.2 px higher. Across a whole section, a role with one row of tags became 0.65 px taller (the shared tag padding), so the timeline on /experience ended 2.6 px lower at 1440 (1.3 px on a phone).
+How it was checked: against the copy from before the scale, element by element inside every component on every page at 1440 × 900 and 390 × 844, with pop-ups and the phone menu open. Nothing moved or resized by more than 1.4 px, and almost everything by less than 1 px. The largest moves left were deep in long pop-ups, where 0.4–0.8 px moves meet: the CompTIA pop-up's content ended 1.4 px lower (its kicker gap and bottom padding grew 0.8 px each) and LLM PackageGuard's links sat 1.35 px higher (each figure's gaps lost 0.4 px). Elsewhere, a feature panel's highlight line sat 1.2 px lower, and on phones the footer's last column sat 1.2 px higher. Across a whole section, a role with one row of tags became 0.65 px taller (the shared tag padding), so the timeline on /experience ended 2.6 px lower at 1440 (1.3 px on a phone). (That was the timeline as it stood before the December 2026 redesign: roles set straight on the water beside a rail, 3.2rem apart.)
 
 Values kept exact because they decide where something wraps were found by checking every 1–2 px from 320 to 1440 px wide: at some width, the nearest step re-wrapped text or moved a tag, chip or button to another row.
 
@@ -38,7 +38,7 @@ The sub-line on inner pages used to start 0.5 s after the title, as on the home 
 
 ## Type sizes (October 2026)
 
-Rendered at 1440 px the pages use 13 sizes (the intro loader aside; the hero h1's two lines are 1.06em and 0.58em of `--text-hero`): 10, 13, 14, 16, 17, 19.2, 20.8, 32, 49.6, 57.6, 69.6, 86.4 and 127.2 px.
+Rendered at 1440 px the pages used 13 sizes (the intro loader aside; the hero h1's two lines are 1.06em and 0.58em of `--text-hero`): 10, 13, 14, 16, 17, 19.2, 20.8, 32, 49.6, 57.6, 69.6, 86.4 and 127.2 px. The December 2026 timeline redesign added one on /experience: the entries of its index of roles, 0.95rem (15.2 px). The contact page's hero list (30 December 2026) added one more: its two role headings, 1.15rem (18.4 px).
 
 The split-layout h3 (`--text-sub`): at its 1.3rem floor it is 20.8 px under the section h2's 26 px on phones; at a 1.5rem floor it was 24 under 26, nearly one rank. It sits at the floor up to about 743 px wide, and at 1440 it is 32 px under 49.6 px.
 
@@ -48,7 +48,7 @@ The split-layout h3 (`--text-sub`): at its 1.3rem floor it is 20.8 px under the 
 - Buttons, top and bottom: 1rem made every button 1.6 px taller.
 - Skill chips, top and bottom: 0.5rem made every chip 1.6 px taller.
 - Stat tiles, top and bottom: 2.5rem made each tile 3.2 px shorter.
-- The gap between roles: 3.25rem moved each role 0.8 px down.
+- The gap between roles (3.2rem, until the December 2026 timeline redesign: the role cards now sit `--grid-gap` apart): 3.25rem moved each role 0.8 px down.
 - The desktop nav's gaps: 2.25rem's six wider gaps moved Home 4.8 px left.
 - The feature panels' illustration gaps (2.625rem and 1.875rem): the nearest steps moved the text about 2 px.
 
@@ -58,7 +58,7 @@ Before the short-window rules, a short laptop window cut the hero's button row a
 
 ## Inner-page hero on short laptop windows
 
-At 1366×657 and 1280×631 the padding sits at its floors, and the hero ends at 489 px on /contact, /blog and /projects. The first screen then shows the first section's title on every page, the top of the form on /contact, of the story on /about, of the first project cards, and of the first role on /experience (at 1366×657). The Email card and the /blog covers start just below the fold.
+At 1366×657 and 1280×631 the padding sits at its floors, and the hero ends at 489 px on /contact, /blog and /projects (on /contact still, measured again on 30 December 2026 with the list beside its title). The first screen then shows the first section's title on every page (on /contact at 1280×631, all but the last 9 px of its line), the top of the story on /about, of the first project cards, and of the first role on /experience (at 1366×657; measured before the December 2026 timeline redesign, when a role was not yet a card). The /blog covers start just below the fold. On /contact the top of the form used to show; since 30 December 2026 the section's header sits above the row of cards and form, which starts at 754 px, about 100 px below the fold.
 
 ## Depth gauge
 
@@ -103,3 +103,12 @@ Measured in headless Edge at 1440×900 and 390×844, every frame, against an unc
 - Counters: the true figures read at 1021–1299 ms at 1.6 s and 640–813 ms at 1 s (desktop; 778–878 ms on a phone scrolled through the grid, every row counting). A second home load in the same tab counted again before; now it shows the HTML values and never drops to 0.
 - "Link copied", from the click: before, 10 % at 48 ms, half at 92 ms, 90 % at 164 ms, whole at 242 ms; entering on `--ease-out`, 10 % at 8 ms, half at 30 ms, 90 % at 80 ms, whole at about 200 ms. The exit is the same frame for frame.
 - Thank-you check: before, whole from the first frame while the box was still at opacity 0 and 22 px down. Now it starts at 0.12 s (the box 96 % in), is 90 % opaque at about 230 ms and settles at about 410 ms, the same on a second send.
+
+## Timeline fixes and the contact page (30 December 2026)
+
+- Role colours on the card being read: the title, the number and "View details →" against the tinted ground of their own card, on /experience at 1440×900: 5.86, 5.82, 5.42, 6.48, 8.31 and 7.24:1 for roles 1 to 6.
+- Timeline dot: before, `--hov` was set on the card only and doesn't inherit, so the dot (the card's `::before`) filled only while its role was being read. Set on the `::before` too, the dot fills with the role's colour on hover and on keyboard focus.
+- Timeline dates on narrow phones: before, beside its number and rule, a date range with two months was a few pixels wider than the card's line at 320 px, and its last year dropped to a second line ("Jul 2026 – Sep" over "2026"). With the rule closed up to 0.4rem a side up to 22.5em wide and the row balanced, every date range is one line at 320, 330, 360 and 390 px.
+- Contact row: at 1440×900 and 1024×768 the tops and feet of the four cards and of the form match to the pixel, each card 141 px tall (a 630 px row: four cards and three `--space-22` gaps).
+- Contact first screen, at the default text size. The hero ends at 519 px at 1440×900 and 551 px at 1920×1080, and the row of cards and form starts at 814 px and 871 px: the first 86 px of the Email card and the form show at 1440×900, the whole Email card at 1920×1080. At 1366×768 the row starts at 769 px, 1 px below the fold; at 1280×720 at 759 px. Beside the title the list is 274 px tall and the title's column 321 px (1440×900), so the list adds no height to the hero. On a phone the list is under the sub-line: at 390×844 the hero ends at 760 px, the section's eyebrow shows under it and the Email card starts at 985 px; at 320×568 the hero is 803 px tall, so the first screen ends inside the list.
+- Contact hero list just above 900 px: at 903 and 912 px wide the list has wrapped under the title's column but is still 400 px wide with its rule down the left side; at 930 px the two sit side by side, and at 900 px it is the full-width list with the rule above it.

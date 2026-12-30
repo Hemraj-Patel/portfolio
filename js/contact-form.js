@@ -186,7 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (releasePage) { releasePage(); releasePage = null; }
     if (sendBtn) sendBtn.focus();
     // ...and leave a trace on the page that the message went
-    setNote('success', 'Message sent\u00a0— thank you.');
+    setNote('success', 'Message Sent\u00a0— Thank You.');
     if (!fromHistory && onThanksEntry()) history.back();
   }
   function showThanks() {

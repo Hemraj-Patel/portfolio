@@ -166,11 +166,27 @@
       <h2 class="section-title">From India to <em>New&nbsp;York</em></h2>
       <p class="section-desc">Hands-on experience across AI security testing and research, IT audit and identity management, vulnerability management, and security operations.</p>
     </div>
+    <!-- The trunk: an index of the roles (shown beside the cards on wide
+         screens), then the cards. js/trunk.js draws the line that joins
+         them. Keep one index entry per card, in the same order, with the
+         card's title; tools/check.mjs checks that. -->
+    <div class="trunk trunk-indexed">
+      <nav class="trunk-index" aria-label="Roles">
+        <p class="trunk-index-label" aria-hidden="true">Roles</p>
+        <ol>
+          <li><a href="#role-cloud-ladder">Junior Security Architect <span class="trunk-index-org">Cloud Ladder Consulting</span></a></li>
+          <li><a href="#role-luvansh">IT Analyst <span class="trunk-index-org">Luvansh</span></a></li>
+          <li><a href="#role-nyu-research">Security Research Assistant <span class="trunk-index-org">New York University</span></a></li>
+          <li><a href="#role-nyu-admin">Graduate Administrative Assistant <span class="trunk-index-org">New York University</span></a></li>
+          <li><a href="#role-span">Security Engineer <span class="trunk-index-org">SPAN Inspection Systems Pvt. Ltd.</span></a></li>
+          <li><a href="#role-techdefence">Security Analyst <span class="trunk-index-org">TechDefence Labs Solutions Pvt. Ltd.</span></a></li>
+        </ol>
+      </nav>
     <div class="timeline">
       <!-- In each card, first: its link's #slug as an anchor that exists only
            without JavaScript, so the link then lands on the card (with scripts
            it opens the pop-up instead; DESIGN.md, Cards and panels) -->
-      <div class="timeline-item reveal" data-modal="exp-cloudladder">
+      <div class="timeline-item reveal" id="role-cloud-ladder" data-modal="exp-cloudladder">
         <noscript><span id="cloud-ladder-junior-security-architect"></span></noscript>
         <div class="timeline-date">Oct 2026 – Present</div>
         <h3 class="timeline-title"><a class="card-link" href="experience#cloud-ladder-junior-security-architect">Junior Security Architect</a></h3>
@@ -189,7 +205,7 @@
           <span class="card-more" aria-hidden="true">View details <span>&#8594;</span></span>
         </div>
       </div>
-      <div class="timeline-item reveal" data-modal="exp-luvansh">
+      <div class="timeline-item reveal" id="role-luvansh" data-modal="exp-luvansh">
         <noscript><span id="luvansh-it-analyst"></span></noscript>
         <div class="timeline-date">Jul 2026 – Sep 2026</div>
         <h3 class="timeline-title"><a class="card-link" href="experience#luvansh-it-analyst">IT Analyst</a></h3>
@@ -209,7 +225,7 @@
           <span class="card-more" aria-hidden="true">View details <span>&#8594;</span></span>
         </div>
       </div>
-      <div class="timeline-item reveal" data-modal="exp-nyu-research">
+      <div class="timeline-item reveal" id="role-nyu-research" data-modal="exp-nyu-research">
         <noscript><span id="nyu-research-assistant"></span></noscript>
         <div class="timeline-date">Sep 2024 – May 2026</div>
         <h3 class="timeline-title"><a class="card-link" href="experience#nyu-research-assistant">Security Research Assistant</a></h3>
@@ -227,7 +243,7 @@
           <span class="card-more" aria-hidden="true">View details <span>&#8594;</span></span>
         </div>
       </div>
-      <div class="timeline-item reveal" data-modal="exp-nyu-admin">
+      <div class="timeline-item reveal" id="role-nyu-admin" data-modal="exp-nyu-admin">
         <noscript><span id="nyu-administrative-assistant"></span></noscript>
         <div class="timeline-date">Feb 2025 – Apr 2026</div>
         <h3 class="timeline-title"><a class="card-link" href="experience#nyu-administrative-assistant">Graduate Administrative Assistant</a></h3>
@@ -245,7 +261,7 @@
           <span class="card-more" aria-hidden="true">View details <span>&#8594;</span></span>
         </div>
       </div>
-      <div class="timeline-item reveal" data-modal="exp-span">
+      <div class="timeline-item reveal" id="role-span" data-modal="exp-span">
         <noscript><span id="span-security-engineer"></span></noscript>
         <div class="timeline-date">May 2023 – Jul 2024</div>
         <h3 class="timeline-title"><a class="card-link" href="experience#span-security-engineer">Security Engineer</a></h3>
@@ -265,7 +281,7 @@
           <span class="card-more" aria-hidden="true">View details <span>&#8594;</span></span>
         </div>
       </div>
-      <div class="timeline-item reveal" data-modal="exp-techdefence">
+      <div class="timeline-item reveal" id="role-techdefence" data-modal="exp-techdefence">
         <noscript><span id="techdefence-security-analyst"></span></noscript>
         <div class="timeline-date">May 2022 – May 2023</div>
         <h3 class="timeline-title"><a class="card-link" href="experience#techdefence-security-analyst">Security Analyst</a></h3>
@@ -284,6 +300,7 @@
           <span class="card-more" aria-hidden="true">View details <span>&#8594;</span></span>
         </div>
       </div>
+    </div>
     </div>
   </section>
 
@@ -505,5 +522,6 @@
   <script data-goatcounter="https://hemrajpatel.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
   <!-- /partial:scripts -->
+  <script src="js/trunk.js"></script>
 </body>
 </html>

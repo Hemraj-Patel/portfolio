@@ -93,6 +93,16 @@
   --aqua-line-strong: rgba(111, 216, 198, 0.35);
   --on-aqua: #041018;            /* text on an aqua fill */
   --gold: #d8b26c;
+  /* The timeline gives each role its own colour, by position: its dot, its
+     strand of the trunk, its entry in the index and, while it is being
+     read, its card. The first is aqua. Gold is not among them: it stays
+     with athletics. */
+  --role-1: #6fd8c6;
+  --role-2: #7cc7f5;
+  --role-3: #b3a4f7;
+  --role-4: #f0a3d0;
+  --role-5: #8fe3a2;
+  --role-6: #f5a98b;
   --gold-soft: rgba(216, 178, 108, 0.16);
 
   /* ---- The bubble cursor (css/ui.css) ----
@@ -234,7 +244,7 @@
      kept off the scale and why) */
   --grid-gap: 1.4rem;         /* between cards (.grid-2, .grid-3): it sets their width */
   --action-gap: 1.1rem;       /* between the buttons of a row (.hero-cta, .btn-row) and the footer's icons */
-  --rail: 2.4rem;             /* the timeline rail's room; its dots sit at minus this */
+  --trunk-gut: 2.125rem;      /* the timeline: the strip left of the cards that holds the trunk line (5.375rem from 61.3125em) */
   --tag-pad-y: 0.3rem;        /* page tags and pop-up tags, top and bottom */
   --bar-y-slim: 0.8rem;       /* the navbar's top and bottom padding with scripts */
   --footer-link-y: 0.65rem;   /* between footer rows (on touch, the links' own padding) */
@@ -324,6 +334,11 @@ html.tip-open { scroll-padding-bottom: calc(var(--tip-room) + var(--space-16)); 
    once, both ways. Without color-mix(), HOVER COLOURS WITHOUT COLOR-MIX
    at the end of this file.) */
 @property --hov { syntax: '<number>'; inherits: false; initial-value: 0; }
+/* --on: the same idea for a timeline role while it is the one being read
+   (js/trunk.js sets .is-active). It inherits, so the card's title, tags
+   and dot fade with the card. Always read as var(--on, 0): unregistered
+   (a browser without @property) it has no value at rest. */
+@property --on { syntax: '<number>'; inherits: true; initial-value: 0; }
 body {
   font-family: var(--font-body);
   background: var(--bg-bottom);
@@ -1143,8 +1158,7 @@ html[data-still] .scroll-hint::after { animation: none; }
    800px card (.card.max-800: /projects' research card, its text at the
    left) that holds only while the card is narrower than the column: at
    56.25em (900px) and below it fills the column, so its header goes left
-   too, as over any full-width card (an eyebrow would get its rule back).
-   /contact's .max-800 grid of centred cards keeps its centred header. */
+   too, as over any full-width card (an eyebrow would get its rule back). */
 @media (max-width: 56.25em) {
   .section-header.center:has(+ .card.max-800) { margin-left: 0; text-align: left; }
   .section-header.center:has(+ .card.max-800) .section-desc { margin-left: 0; }
@@ -1267,6 +1281,8 @@ html.js:not(.surfaced) .reveal.visible { animation-play-state: paused; }
   .card, .blog-card, .split-visual, .athletics-visual {
     background: color-mix(in srgb, var(--bg-top) 94%, transparent);
   }
+  /* a timeline role keeps its tint while it is being read (TIMELINE) */
+  .timeline-item { background-color: color-mix(in srgb, var(--h) calc(var(--on, 0) * 8%), color-mix(in srgb, var(--bg-top) 94%, transparent)); }
 }
 
 /* ============ CARDS ============ */
@@ -1537,44 +1553,97 @@ html.js:not(.surfaced) .reveal.visible { animation-play-state: paused; }
   margin-top: var(--space-28);
 }
 
-/* ============ TIMELINE ============ */
+/* ============ TIMELINE ============
+   Every role is its own glass card with its own colour (--role-1 to 6, by
+   position), wired to the trunk: a rope of light that js/trunk.js draws
+   in the strip to the left of the cards (--trunk-gut). On /experience an
+   index of the roles stays beside it on wide screens (.trunk-indexed).
+   All of the layout is here, in the page's own markup, so nothing moves
+   when the script starts; with no script the cards keep a plain rail
+   through their dots. */
+.trunk {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--trunk-gut) minmax(0, 1fr);
+  align-items: start;
+  max-width: calc(860px + var(--trunk-gut));
+}
+.trunk > .timeline { grid-column: 2; }
+/* the script's canvas: it sits over the strip only, and takes no pointer */
+.trunk-canvas { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity var(--dur-base) var(--ease-soft); }
+.trunk-live > .trunk-canvas { opacity: 1; }
 .timeline {
   position: relative;
-  max-width: 860px;
-  padding-left: var(--rail);   /* the rail's room; off the scale, as it sets the text column's width */
+  display: grid;
+  gap: var(--grid-gap);
+  counter-reset: role;
 }
-.timeline::before {
+/* without scripts: a plain rail down the cards' edge, through their dots */
+html:not(.js) .timeline::before {
   content: '';
   position: absolute;
-  left: 5px; top: 6px; bottom: 6px;
+  left: 0; top: var(--space-32); bottom: var(--space-32);
   width: 1px;
   background: linear-gradient(to bottom, var(--aqua-deep), var(--hairline-strong));
 }
-/* the gap between roles is a margin, so a role's click area and focus
-   ring hug its own content */
+/* A role. Its colour is --h. Being read (--on, the note above body) tints
+   the card, its edge, its title and its tags with it; hover and keyboard
+   focus (--hov) strengthen the edge and fill the dot. A press shrinks the
+   card towards its dot (transform-origin), so the dot stays on its line. */
 .timeline-item {
+  --h: var(--role-1);
   position: relative;
-  margin-bottom: 3.2rem;   /* kept exact: 3.25rem moved each role 0.8px down, 3.2px by the fifth */
-  transition: scale var(--dur-press) var(--ease-out);   /* press, see CARDS */
+  counter-increment: role;
+  padding: var(--space-24) var(--space-28);
+  background-color: color-mix(in srgb, var(--h) calc(var(--on, 0) * 8%), var(--panel));
+  border: 1px solid color-mix(in srgb, var(--h) calc(max(var(--on, 0), var(--hov, 0) * 0.8) * 58%), var(--hairline));
+  border-radius: var(--radius-md);
+  transform-origin: 0 2.15rem;
+  transition: scale var(--dur-press) var(--ease-out), --on var(--dur-nudge) var(--ease-soft), --hov var(--dur-hover) var(--ease-soft);
 }
-.timeline-item:last-child { margin-bottom: 0; }
+.timeline-item:nth-child(6n + 2) { --h: var(--role-2); }
+.timeline-item:nth-child(6n + 3) { --h: var(--role-3); }
+.timeline-item:nth-child(6n + 4) { --h: var(--role-4); }
+.timeline-item:nth-child(6n + 5) { --h: var(--role-5); }
+.timeline-item:nth-child(6n + 6) { --h: var(--role-6); }
+.timeline-item.is-active { --on: 1; }
+@media (max-width: 43.75em) { .timeline-item { padding: var(--space-20); } }
+/* the dot: centred on the card's left edge, level with the date. The
+   trunk's braid ends on its centre (js/trunk.js reads its place from
+   here), so its fill is solid: the water's own colour at rest. */
 .timeline-item::before {
   content: '';
+  box-sizing: border-box;
   position: absolute;
-  left: calc(-1 * var(--rail)); top: 7px;
-  width: 11px; height: 11px;
+  left: -7.5px; top: calc(var(--space-24) + 0.26rem);
+  width: 13px; height: 13px;
   border-radius: var(--radius-round);
-  background: transparent;
-  border: 1px solid var(--aqua);
-  transform: translateX(0.5px);
-  transition: background-color var(--dur-hover) var(--ease-soft), box-shadow var(--dur-hover) var(--ease-soft);
+  background: color-mix(in srgb, var(--h) calc(max(var(--on, 0), var(--hov, 0)) * 100%), var(--bg-top));
+  border: 1.5px solid var(--h);
+  box-shadow: 0 0 0 calc(var(--on, 0) * 4px) color-mix(in srgb, var(--h) 20%, transparent), 0 0 calc(var(--on, 0) * 14px) color-mix(in srgb, var(--h) 70%, transparent);
 }
-@media (hover: hover) {
-  .timeline-item[data-modal]:hover::before {
-    background: var(--aqua);
-    box-shadow: 0 0 14px var(--aqua-glow), 0 0 4px var(--aqua);
-  }
+@media (max-width: 43.75em) { .timeline-item::before { top: calc(var(--space-20) + 0.26rem); } }
+/* --hov does not inherit, so the dot is given it as well as the card */
+.timeline-item::before { transition: --hov var(--dur-hover) var(--ease-soft); }
+@media (hover: hover) { .timeline-item[data-modal]:hover, .timeline-item[data-modal]:hover::before { --hov: 1; } }
+/* the role's number (01, 02…), in its colour, then a short rule, then the
+   date: the rule keeps "01" from reading as a day of the month. It is
+   decoration (the list order and the index carry it), so it is given no
+   spoken text where the browser lets a counter have one. Only a role's
+   date gets it: credential and education cards use .timeline-date too. */
+.timeline-item > .timeline-date { display: flex; align-items: center; text-wrap: balance; }
+.timeline-item > .timeline-date::before {
+  content: counter(role, decimal-leading-zero);
+  content: counter(role, decimal-leading-zero) / '';
+  align-self: center;
+  margin-right: 0.7rem; padding-right: 0.7rem;
+  border-right: 1px solid var(--hairline-strong);
+  line-height: 1;
+  color: var(--h);
 }
+/* a narrow phone: the rule closes up, so a date range with two months
+   ("Sep 2024 – May 2026") still fits one line at 320px */
+@media (max-width: 22.5em) { .timeline-item > .timeline-date::before { margin-right: 0.4rem; padding-right: 0.4rem; } }
 /* dates are data, not athletics: mist (also on credential and education cards) */
 .timeline-date {
   font-family: var(--font-mono);
@@ -1596,6 +1665,7 @@ html.js:not(.surfaced) .reveal.visible { animation-play-state: paused; }
   padding-top: 0.2em;
   margin-bottom: calc(var(--space-4) + 0.2em);
 }
+.timeline-title a { color: color-mix(in srgb, var(--h) calc(var(--on, 0) * 100%), var(--foam)); }
 .timeline-org { color: var(--mist); font-size: var(--text-body-sm); margin-bottom: 0.85rem; text-wrap: pretty; }   /* kept exact: 0.875rem made each role 0.4px taller, adding up down the timeline */
 /* "Full-time", "New York, NY": each part after the employer stays whole
    (the · is tied to the part before it, so a line never starts with one) */
@@ -1607,17 +1677,81 @@ html.js:not(.surfaced) .reveal.visible { animation-play-state: paused; }
 @media (max-width: 16em) { .timeline-org span { white-space: normal; } }
 .timeline-desc { color: var(--mist); font-size: var(--text-body-sm); max-width: 640px; }
 .timeline-desc p { margin-bottom: var(--space-6); }
+.timeline-item .tag { border-color: color-mix(in srgb, var(--h) calc(var(--on, 0) * 38%), var(--hairline)); }
+.timeline-item .card-more { color: var(--h); }
 /* The button that closes a timeline (home: "View full experience →")
-   lines up with the roles' text, past the rail, as the column it ends is
-   left-aligned; under a grid of cards, which fills the width, a section's
-   closing button is centred (.text-center) */
-.timeline-end { padding-left: var(--rail); }
+   lines up with the cards, past the trunk's strip, as the column it ends
+   is left-aligned; under a grid of cards, which fills the width, a
+   section's closing button is centred (.text-center) */
+.timeline-end { padding-left: var(--trunk-gut); }
 /* ...except at a very large text size (below 16em wide: a phone at about
-   150 % text or more), where the line past the rail is too short for the
+   150 % text or more), where the line past the strip is too short for the
    button's unbreakable "experience": there it starts at the column's edge,
    so the page never grows wider than the screen and the menu button stays
    in reach */
 @media (max-width: 16em) { .timeline-end { padding-left: 0; } }
+
+/* The index of roles (/experience): hidden until there is room beside the
+   cards, then it stays in view while the cards scroll. Each entry jumps to
+   its card (a plain #link; js/trunk.js brings the card to the reading
+   line and marks the entry of the role being read, aria-current). The
+   numbers are the list's own (a counter), in each role's colour. */
+.trunk-index { display: none; }
+.trunk-index-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--mist);
+  margin: 0 0 var(--space-12) var(--space-12);
+}
+.trunk-index ol { list-style: none; display: grid; gap: var(--space-4); counter-reset: entry; }
+.trunk-index li { --h: var(--role-1); counter-increment: entry; }
+.trunk-index li:nth-child(6n + 2) { --h: var(--role-2); }
+.trunk-index li:nth-child(6n + 3) { --h: var(--role-3); }
+.trunk-index li:nth-child(6n + 4) { --h: var(--role-4); }
+.trunk-index li:nth-child(6n + 5) { --h: var(--role-5); }
+.trunk-index li:nth-child(6n + 6) { --h: var(--role-6); }
+.trunk-index a {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  column-gap: var(--space-10);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-sm);
+  background-color: color-mix(in srgb, var(--h) calc(var(--on, 0) * 11%), transparent);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--h) calc(max(var(--on, 0), var(--hov, 0) * 0.6) * 100%), transparent);
+  font-size: 0.95rem;   /* between the label and body sizes: six two-line entries have to fit a laptop's height */
+  font-weight: 500;
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--h) calc(var(--on, 0) * 100%), var(--foam));
+  transition: --on var(--dur-nudge) var(--ease-soft), --hov var(--dur-hover) var(--ease-soft);
+}
+.trunk-index a::before {
+  content: counter(entry, decimal-leading-zero);
+  content: counter(entry, decimal-leading-zero) / '';
+  grid-row: 1 / span 2;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--h);
+}
+.trunk-index a[aria-current="true"] { --on: 1; }
+@media (hover: hover) { .trunk-index a:hover { --hov: 1; } }
+.trunk-index-org { display: block; font-size: var(--text-label); font-weight: 400; color: var(--mist); }
+@media (min-width: 61.3125em) {
+  .trunk { --trunk-gut: 5.375rem; }
+  .trunk + .timeline-end { --trunk-gut: 5.375rem; }
+  .trunk-indexed { --trunk-side: 15.625rem; grid-template-columns: var(--trunk-side) var(--trunk-gut) minmax(0, 1fr); max-width: none; }
+  .trunk-indexed > .trunk-index { display: block; grid-column: 1; position: sticky; top: 6.4rem; }
+  .trunk-indexed > .timeline { grid-column: 3; }
+}
+/* a short laptop window: the index tightens so all its entries stay in view */
+@media (min-width: 61.3125em) and (max-height: 37.5em) {
+  .trunk-indexed > .trunk-index { top: 4.6rem; }
+  .trunk-index a { padding-top: var(--space-4); padding-bottom: var(--space-4); }
+  .trunk-index-org { display: none; }
+}
 
 /* ============ SKILLS ============ */
 .skill-group { margin-bottom: 2.2rem; }   /* kept exact: 2.25rem made each row of groups 0.8px taller, 4.8px over the phone's six */
@@ -1636,17 +1770,19 @@ html.js:not(.surfaced) .reveal.visible { animation-play-state: paused; }
   color: var(--foam);
   margin-bottom: var(--space-16);
   padding-bottom: 0.6rem;   /* kept exact: 0.625rem made each group 0.4px taller, 2.4px down the phone's six */
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline-strong);
 }
 /* 8px apart both ways. The chip's padding stays 0.45rem 0.95rem, off the
    scale: 0.5rem top and bottom made every chip 1.6px taller, and the
    sides, with the 8px gap, decide where a row of chips wraps. */
 .skill-list { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+/* foam text on the lighter glass with the stronger edge: on the dimmer
+   glass in mist the chips sank into the deep water this section sits in */
 .skill-item {
   font-size: var(--text-label);
-  color: var(--mist);
-  background: var(--panel-2);
-  border: 1px solid var(--hairline);
+  color: var(--foam);
+  background: var(--panel);
+  border: 1px solid var(--hairline-strong);
   padding: 0.45rem 0.95rem;
   border-radius: var(--radius-pill);
 }
@@ -1883,14 +2019,24 @@ html:not(.form-ready) #contact-form,
 html.form-ready .form-fallback { display: none; }
 
 /* Contact page layout */
-.contact-grid { align-items: start; gap: var(--space-48); }
-.contact-grid .section-header { margin-bottom: var(--space-32); }
+/* The four cards and the form are one row of the grid, so they start and
+   end level: the cards share the row's height equally (their text sits in
+   the middle of each), and the form fills it, its message box taking any
+   height to spare. In one column (phones) each is as tall as its content. */
+.contact-grid { align-items: stretch; gap: var(--space-48); }
+.contact-links { display: grid; grid-auto-rows: 1fr; gap: var(--space-22); }
+.contact-links .card { display: flex; flex-direction: column; justify-content: center; }
+.contact-grid > :last-child { display: flex; }
+.contact-grid .form-card { flex: 1; min-width: 0; }
+#contact-form { flex-direction: column; }
+html.form-ready #contact-form { display: flex; }
+#contact-form .form-group:has(textarea) { flex: 1; display: flex; flex-direction: column; }
+#contact-form textarea.form-input { flex: 1; }
 /* One column (phones): the email address in the Email card and in the
    fallback line may break anywhere rather than widen the page past the
    screen (at a large text size, or zoomed in). At the default size it fits
    on one line; in two columns its column makes room for it, as before. */
 @media (max-width: 42.5em) { .contact-grid .card-text { overflow-wrap: anywhere; } }
-.contact-links .card:not(:last-child) { margin-bottom: var(--space-22); }
 /* LinkedIn and Resume: the whole card is the link (stretched over it), so
    it is easy to tap. The Email card is left alone: its address is a plain
    mailto link, and its Copy button (below) copies it, since a drag that
@@ -2177,13 +2323,40 @@ html.dived .page-hero .hero-cta { animation-delay: 0.1s; }
   .page-hero + .section { padding-top: clamp(var(--space-56), 8vh, 5.5rem); }
 }
 /* Phones: the hero is only as tall as its text, so the first screen
-   already reaches the page (the Email card on /contact, a role on
-   /experience). */
+   already reaches the page (a role on /experience; on /contact the hero
+   itself carries the list of roles I am looking for). */
 @media (max-width: 43.75em) {
   .page-hero { min-height: 0; padding-top: 6.5rem; padding-bottom: var(--space-24); }
   .page-hero + .section { padding-top: var(--space-32); }
   /* a hero with nothing after it (404) keeps its room above the footer */
   .page-hero:last-child { padding-bottom: var(--space-64); }
+}
+
+/* /contact: the hero's second column, what roles I am looking for, beside
+   the title (.hero-split). It is a quiet list, not cards: a label in the
+   eyebrow's type, then each role as a small heading and one line of text,
+   set off from the title by a hairline down its left side. The two columns
+   end level (the list's foot on the sub-line's). Up to 56.25em the row
+   wraps and the list sits under the sub-line, the hairline above it. */
+.hero-split { justify-content: space-between; align-items: flex-end; column-gap: clamp(var(--space-40), 7vw, 6rem); row-gap: var(--space-40); }
+.hero-split .hero-content { flex: 1 1 0; min-width: 0; }
+.hero-aside { flex: 0 1 25rem; min-width: 0; padding-left: var(--space-32); border-left: 1px solid var(--hairline); }
+.hero-aside-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 400;   /* an h2: not the heading's default bold (mono ships in 400 only) */
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--mist);
+  margin-bottom: var(--space-20);
+}
+.hero-aside-role + .hero-aside-role { margin-top: var(--space-20); }
+.hero-aside-role h3 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 500; line-height: var(--leading-title); margin-bottom: var(--space-4); }
+.hero-aside-role p { color: var(--mist); font-size: var(--text-body-sm); }
+@media (max-width: 56.25em) {
+  .hero-split { flex-wrap: wrap; }
+  .hero-split .hero-content { flex-basis: 100%; }
+  .hero-aside { flex-basis: 100%; padding-left: 0; padding-top: var(--space-24); border-left: 0; border-top: 1px solid var(--hairline); }
 }
 
 /* ============ CLICKABLE CARDS ============
@@ -2215,12 +2388,8 @@ html.dived .page-hero .hero-cta { animation-delay: 0.1s; }
     outline: var(--focus-ring);
     outline-offset: var(--focus-offset);
   }
-  /* a role has no box of its own: its ring sits 0.6rem out, with the
-     rounded corners of a focused card's ring (14px + 3px out) */
-  .timeline-item:has(.card-link:focus-visible) {
-    outline-offset: 0.6rem;
-    border-radius: calc(var(--radius-md) + var(--focus-offset) - 0.6rem);
-  }
+  /* a role: its edge and dot answer as on hover */
+  .timeline-item:has(.card-link:focus-visible), .timeline-item:has(.card-link:focus-visible)::before { --hov: 1; }
 
   /* keyboard focus gets the same lift and highlights as hover, with the
      same fades (the edges through --hov: GLASS, CARDS) */
@@ -2232,10 +2401,6 @@ html.dived .page-hero .hero-cta { animation-delay: 0.1s; }
   .card[data-modal]:has(.card-link:focus-visible)::before { opacity: 1; }
   .card[data-modal]:has(.card-link:focus-visible) .tag { --hov: 1; }
   .project-card:has(.card-link:focus-visible) .project-index { --hov: 1; }
-  .timeline-item:has(.card-link:focus-visible)::before {
-    background: var(--aqua);
-    box-shadow: 0 0 14px var(--aqua-glow), 0 0 4px var(--aqua);
-  }
   .blog-card:has(.card-link:focus-visible) .blog-card-media img { transform: scale(1.05); }
 }
 
@@ -2386,6 +2551,13 @@ html.menu-open .toast { visibility: hidden; }
   html[data-still] .still-toggle,
   html[data-still] .still-toggle:hover { forced-color-adjust: none; background-color: Highlight; color: HighlightText; }
   html[data-still] .still-toggle::before { border-color: HighlightText; }
+  /* the timeline: tints and the entry's bar are backgrounds and shadows,
+     which go. The role being read gets a ring and a filled dot, its index
+     entry an underline. */
+  .timeline-item.is-active { outline: 2px solid Highlight; outline-offset: -1px; }
+  .timeline-item::before { forced-color-adjust: none; background: Canvas; border-color: CanvasText; box-shadow: none; }
+  .timeline-item.is-active::before { background: Highlight; border-color: Highlight; }
+  .trunk-index a[aria-current="true"] { text-decoration: underline 2px; text-underline-offset: 4px; }
 }
 @media (forced-colors: active) and (max-width: 56.25em) {
   .nav-links { background-color: Canvas; }   /* the full-screen phone menu */
@@ -2393,8 +2565,8 @@ html.menu-open .toast { visibility: hidden; }
 
 /* ============ UTILITIES ============ */
 .text-center { text-align: center; }
-/* short centred copy (/blog's topics, /contact's roles) breaks into even
-   lines rather than leaving one word under the others */
+/* short centred copy (/blog's topics) breaks into even lines rather than
+   leaving one word under the others */
 .text-center .card-text { text-wrap: balance; }
 .mt-3 { margin-top: var(--space-48); }
 .max-800 { max-width: 800px; margin-left: auto; margin-right: auto; }
@@ -2436,11 +2608,22 @@ html.menu-open .toast { visibility: hidden; }
   .card-cover:has(a:focus-visible) { border-color: var(--hairline-strong); }
   .project-card .project-index { color: var(--mist); }
   .project-card:has(.card-link:focus-visible) .project-index { color: var(--aqua); }
+  .timeline-item { background-color: var(--panel); border-color: var(--hairline); }
+  .timeline-item::before { background: var(--bg-top); box-shadow: none; }
+  .timeline-item .tag { border-color: var(--hairline); }
+  .timeline-title a, .trunk-index a { color: var(--foam); }
+  .trunk-index a { background-color: transparent; box-shadow: none; }
+  .timeline-item.is-active, .timeline-item:has(.card-link:focus-visible) { border-color: var(--h); }
+  .timeline-item.is-active::before, .timeline-item:has(.card-link:focus-visible)::before { background: var(--h); }
+  .timeline-item.is-active .timeline-title a, .trunk-index a[aria-current="true"] { color: var(--h); }
+  .trunk-index a[aria-current="true"] { box-shadow: inset 2px 0 0 var(--h); }
   @media (hover: hover) {
     .project-card[data-modal]:hover .project-index { color: var(--aqua); }
     .nav-links a:hover, .still-toggle:hover, html[data-still] .still-toggle:hover, .copy-email:hover { color: var(--foam); }
     .nav-logo:hover, .mobile-menu-btn:hover, .footer-links a:hover, .footer-social a:hover, .toast-close:hover { color: var(--aqua); }
     .btn-outline:hover { color: var(--aqua); border-color: var(--aqua); }
     .card[data-modal]:hover, .card-cover:hover, .blog-card[data-modal]:hover, .card[data-modal]:hover .tag { border-color: var(--hairline-strong); }
+    .timeline-item[data-modal]:hover { border-color: var(--h); }
+    .timeline-item[data-modal]:hover::before { background: var(--h); }
   }
 }

@@ -151,25 +151,39 @@
 
   <main id="main">
 
-  <header class="hero page-hero">
+  <!-- The hero holds two things side by side on wide screens: the page's
+       title, and what roles I am looking for (.hero-aside) -->
+  <header class="hero page-hero hero-split">
     <div class="hero-content">
       <div class="hero-label">Contact</div>
       <h1 class="hero-title">
         <span class="line"><span>Let’s</span></span>
         <span class="line"><span><em class="accent">connect</em></span></span>
       </h1>
-      <p class="hero-subtitle">Junior Security Architect at Cloud Ladder Consulting and NYU M.S. in Cybersecurity graduate (May&nbsp;2026)&nbsp;— open to new roles.</p>
+      <p class="hero-subtitle">Have a role in mind or a question about my work? Send me a message and I’ll get back to you.</p>
+    </div>
+    <div class="hero-aside reveal" style="--d: 0.15s;">
+      <h2 class="hero-aside-label">What I’m looking for</h2>
+      <div class="hero-aside-role">
+        <h3>Security Analyst</h3>
+        <p>Monitoring and triaging alerts, tuning SIEM detections, running vulnerability management, and driving findings to resolution.</p>
+      </div>
+      <div class="hero-aside-role">
+        <h3>GRC Analyst</h3>
+        <p>IT audits, control mapping, risk assessments, access reviews, and policy work against NIST&nbsp;CSF&nbsp;2.0, ISO&nbsp;27001, and SOC&nbsp;2.</p>
+      </div>
     </div>
   </header>
 
   <section class="section section-alt">
+    <div class="section-header reveal">
+      <span class="section-label">Get in touch</span>
+      <h2 class="section-title">Open to <em>opportunities</em></h2>
+      <p class="section-desc">For Security Analyst or GRC opportunities in New York, feel free to reach out directly.</p>
+    </div>
+    <!-- the four cards and the form are one row: same top, same foot -->
     <div class="grid-2 contact-grid">
       <div class="contact-links reveal">
-        <div class="section-header">
-          <span class="section-label">Get in touch</span>
-          <h2 class="section-title">Open to <em>opportunities</em></h2>
-          <p class="section-desc">For Security Analyst or GRC opportunities in New York, feel free to reach out directly.</p>
-        </div>
         <div class="card">
           <h3 class="card-title">Email</h3>
           <p class="card-text"><a href="mailto:Hemraj@osiris.cyber.nyu.edu" class="link-underline">Hemraj@osiris.cyber.nyu.edu</a></p>
@@ -227,25 +241,6 @@
           <button type="submit" class="btn btn-primary btn-block">Send message</button>
           <p class="form-note" role="status" aria-live="polite"></p>
         </form>
-      </div>
-    </div>
-  </section>
-
-  <div class="lane-divider"></div>
-
-  <section class="section">
-    <div class="section-header center reveal">
-      <span class="section-label">Availability</span>
-      <h2 class="section-title">What I’m <em>looking for</em></h2>
-    </div>
-    <div class="grid-2 stagger-children max-800">
-      <div class="card reveal text-center">
-        <h3 class="card-title">Security Analyst</h3>
-        <p class="card-text">Monitoring and triaging alerts, tuning SIEM detections, running vulnerability management, and driving findings to resolution.</p>
-      </div>
-      <div class="card reveal text-center">
-        <h3 class="card-title">GRC Analyst</h3>
-        <p class="card-text">IT audits, control mapping, risk assessments, access reviews, and policy work against NIST&nbsp;CSF&nbsp;2.0, ISO&nbsp;27001, and SOC&nbsp;2.</p>
       </div>
     </div>
   </section>

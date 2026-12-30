@@ -20,6 +20,8 @@
    - a link such as blog#phishing-awareness points at neither an
      element id on that page nor a pop-up slug
    - a local file (media/…, css/…, js/…, a page) doesn't exist
+   - the timeline's index of roles (/experience) and its cards are out of
+     step: a different count or order, a wrong link or a different title
    - a stat counter's number in the HTML differs from its data-target
      + data-suffix (the HTML value is what no-JS visitors, screen
      readers and link previews get)
@@ -129,6 +131,20 @@ for (const f of pages) {
     if (!(key in DATA) || PAGE_OF[key.split('-')[0]] + '.html' !== f) continue;
     if (!seen.has(slugOf(key))) fail(`${f}: "${key}" needs <noscript><span id="${slugOf(key)}"></span></noscript>, first in its card, so its link lands there without JavaScript`);
   }
+}
+
+// 5b. The timeline's index (/experience): one entry per role card, in the
+// same order, each linking to its card's id and starting with its title
+for (const f of pages) {
+  const nav = html[f].match(/<nav class="trunk-index"[\s\S]*?<\/nav>/);
+  if (!nav) continue;
+  const entries = [...nav[0].matchAll(/<a href="#([^"]+)">([^<]*)/g)].map(m => ({ id: m[1], title: m[2].trim() }));
+  const roles = [...html[f].matchAll(/<div class="timeline-item[^"]*" id="([^"]+)"[\s\S]*?<h3 class="timeline-title"><a[^>]*>([^<]*)<\/a>/g)].map(m => ({ id: m[1], title: m[2].trim() }));
+  if (entries.length !== roles.length) fail(`${f}: the Roles index has ${entries.length} entries but the timeline has ${roles.length} cards with an id`);
+  roles.forEach((r, i) => {
+    const e = entries[i];
+    if (e && (e.id !== r.id || e.title !== r.title)) fail(`${f}: Roles index entry ${i + 1} is "${e.title}" (#${e.id}) but card ${i + 1} is "${r.title}" (#${r.id})`);
+  });
 }
 
 // 6. No invisible characters typed in raw: written as escapes, they can be seen
