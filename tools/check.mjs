@@ -21,7 +21,8 @@
      element id on that page nor a pop-up slug
    - a local file (media/…, css/…, js/…, a page) doesn't exist
    - the timeline's index of roles (/experience) and its cards are out of
-     step: a different count or order, a wrong link or a different title
+     step: a different count or order, a card with no id, a wrong link, or
+     a different title or employer
    - a stat counter's number in the HTML differs from its data-target
      + data-suffix (the HTML value is what no-JS visitors, screen
      readers and link previews get)
@@ -134,16 +135,29 @@ for (const f of pages) {
 }
 
 // 5b. The timeline's index (/experience): one entry per role card, in the
-// same order, each linking to its card's id and starting with its title
+// same order, each linking to its card's id and repeating its title and
+// employer. Tags are read by attribute name, so the order their attributes
+// are written in doesn't matter, and a page whose timeline is .trunk-indexed
+// but has no index that can be read fails rather than passes
+const attrOf = (tag, name) => (tag.match(new RegExp('\\s' + name + '="([^"]*)"')) || [])[1] || '';
 for (const f of pages) {
-  const nav = html[f].match(/<nav class="trunk-index"[\s\S]*?<\/nav>/);
-  if (!nav) continue;
-  const entries = [...nav[0].matchAll(/<a href="#([^"]+)">([^<]*)/g)].map(m => ({ id: m[1], title: m[2].trim() }));
-  const roles = [...html[f].matchAll(/<div class="timeline-item[^"]*" id="([^"]+)"[\s\S]*?<h3 class="timeline-title"><a[^>]*>([^<]*)<\/a>/g)].map(m => ({ id: m[1], title: m[2].trim() }));
-  if (entries.length !== roles.length) fail(`${f}: the Roles index has ${entries.length} entries but the timeline has ${roles.length} cards with an id`);
+  if (!/\sclass="[^"]*\btrunk-index(?:ed)?\b/.test(html[f])) continue;
+  const nav = [...html[f].matchAll(/<nav\b[^>]*>[\s\S]*?<\/nav>/g)].map(m => m[0])
+    .find(n => attrOf(n.match(/^<nav\b[^>]*>/)[0], 'class').split(/\s+/).includes('trunk-index'));
+  if (!nav) { fail(`${f}: the timeline is .trunk-indexed but has no <nav class="trunk-index">`); continue; }
+  const entries = [...nav.matchAll(/<a\b([^>]*)>([^<]*)(?:<span\b[^>]*>([^<]*)<\/span>)?/g)]
+    .map(m => ({ id: attrOf(m[1], 'href').replace(/^#/, ''), title: m[2].trim(), org: (m[3] || '').trim() }));
+  // every role card of the page, with or without an id
+  const roles = html[f].split(/(?=<div\b[^>]*\sclass="(?:[^"]*\s)?timeline-item[\s"])/).slice(1).map(s => ({
+    id: attrOf(s.match(/^<div\b[^>]*>/)[0], 'id'),
+    title: ((s.match(/<h3 class="timeline-title"><a\b[^>]*>([^<]*)<\/a>/) || [])[1] || '').trim(),
+    org: ((s.match(/<div class="timeline-org">([\s\S]*?)(?:&nbsp;&middot;|<)/) || [])[1] || '').trim(),
+  }));
+  if (entries.length !== roles.length) fail(`${f}: the Roles index has ${entries.length} entries but the timeline has ${roles.length} cards`);
   roles.forEach((r, i) => {
     const e = entries[i];
-    if (e && (e.id !== r.id || e.title !== r.title)) fail(`${f}: Roles index entry ${i + 1} is "${e.title}" (#${e.id}) but card ${i + 1} is "${r.title}" (#${r.id})`);
+    if (!r.id) fail(`${f}: timeline card ${i + 1} ("${r.title}") has no id for its Roles index entry to link to`);
+    else if (e && (e.id !== r.id || e.title !== r.title || e.org !== r.org)) fail(`${f}: Roles index entry ${i + 1} is "${e.title}", "${e.org}" (#${e.id}) but card ${i + 1} is "${r.title}", "${r.org}" (#${r.id})`);
   });
 }
 

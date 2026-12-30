@@ -94,8 +94,8 @@
   --on-aqua: #041018;            /* text on an aqua fill */
   --gold: #d8b26c;
   /* The timeline gives each role its own colour, by position: its dot, its
-     strand of the trunk, its entry in the index and, while it is being
-     read, its card. The first is aqua. Gold is not among them: it stays
+     stretch and braid of the trunk, its entry in the index and, while it
+     is being read, its card. The first is aqua. Gold is not among them: it stays
      with athletics. */
   --role-1: #6fd8c6;
   --role-2: #7cc7f5;
@@ -1281,8 +1281,6 @@ html.js:not(.surfaced) .reveal.visible { animation-play-state: paused; }
   .card, .blog-card, .split-visual, .athletics-visual {
     background: color-mix(in srgb, var(--bg-top) 94%, transparent);
   }
-  /* a timeline role keeps its tint while it is being read (TIMELINE) */
-  .timeline-item { background-color: color-mix(in srgb, var(--h) calc(var(--on, 0) * 8%), color-mix(in srgb, var(--bg-top) 94%, transparent)); }
 }
 
 /* ============ CARDS ============ */
@@ -1570,22 +1568,27 @@ html.js:not(.surfaced) .reveal.visible { animation-play-state: paused; }
 }
 .trunk > .timeline { grid-column: 2; }
 /* the script's canvas: it sits over the strip only, and takes no pointer */
-.trunk-canvas { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity var(--dur-base) var(--ease-soft); }
+.trunk-canvas { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity var(--dur-reveal) var(--ease-soft); }
 .trunk-live > .trunk-canvas { opacity: 1; }
 .timeline {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);   /* a card may be narrower than its longest word (large text): it must not widen the page */
   gap: var(--grid-gap);
   counter-reset: role;
 }
-/* without scripts: a plain rail down the cards' edge, through their dots */
-html:not(.js) .timeline::before {
+/* without scripts: a plain rail down the cards' edge, through their dots
+   (and the same rail after 3 s if js/trunk.js never starts, as the other
+   fail-safes) */
+html:not(.js) .timeline::before,
+html.js .trunk:not(.trunk-live) > .timeline::before {
   content: '';
   position: absolute;
   left: 0; top: var(--space-32); bottom: var(--space-32);
   width: 1px;
   background: linear-gradient(to bottom, var(--aqua-deep), var(--hairline-strong));
 }
+html.js .trunk:not(.trunk-live) > .timeline::before { opacity: 0; animation: failsafe-show 0s linear 3s forwards; }
 /* A role. Its colour is --h. Being read (--on, the note above body) tints
    the card, its edge, its title and its tags with it; hover and keyboard
    focus (--hov) strengthen the edge and fill the dot. A press shrinks the
@@ -1596,10 +1599,11 @@ html:not(.js) .timeline::before {
   counter-increment: role;
   padding: var(--space-24) var(--space-28);
   background-color: color-mix(in srgb, var(--h) calc(var(--on, 0) * 8%), var(--panel));
-  border: 1px solid color-mix(in srgb, var(--h) calc(max(var(--on, 0), var(--hov, 0) * 0.8) * 58%), var(--hairline));
+  border: 1px solid var(--hairline);
+  border-color: color-mix(in srgb, var(--h) calc(max(var(--on, 0), var(--hov, 0) * 0.8) * 58%), var(--hairline));
   border-radius: var(--radius-md);
   transform-origin: 0 2.15rem;
-  transition: scale var(--dur-press) var(--ease-out), --on var(--dur-nudge) var(--ease-soft), --hov var(--dur-hover) var(--ease-soft);
+  transition: scale var(--dur-press) var(--ease-out), --on var(--dur-shift) var(--ease-soft), --hov var(--dur-hover) var(--ease-soft);
 }
 .timeline-item:nth-child(6n + 2) { --h: var(--role-2); }
 .timeline-item:nth-child(6n + 3) { --h: var(--role-3); }
@@ -1607,6 +1611,16 @@ html:not(.js) .timeline::before {
 .timeline-item:nth-child(6n + 5) { --h: var(--role-5); }
 .timeline-item:nth-child(6n + 6) { --h: var(--role-6); }
 .timeline-item.is-active { --on: 1; }
+/* Reduce Transparency: nearly solid, as the other glass (GLASS), keeping
+   the tint of the role being read. It is here, after the rule above: a
+   media query adds no weight, so before it this lost. */
+@media (prefers-reduced-transparency: reduce) {
+  .timeline-item { background-color: color-mix(in srgb, var(--h) calc(var(--on, 0) * 8%), color-mix(in srgb, var(--bg-top) 94%, transparent)); }
+}
+/* a #role-... address lands its card on the reading line (42% of the
+   window), where an index entry brings it: the role it names is then the
+   one marked */
+.timeline-item:target { scroll-margin-top: max(0px, 42vh - 5rem - var(--space-24)); }
 @media (max-width: 43.75em) { .timeline-item { padding: var(--space-20); } }
 /* the dot: centred on the card's left edge, level with the date. The
    trunk's braid ends on its centre (js/trunk.js reads its place from
@@ -1631,12 +1645,12 @@ html:not(.js) .timeline::before {
    decoration (the list order and the index carry it), so it is given no
    spoken text where the browser lets a counter have one. Only a role's
    date gets it: credential and education cards use .timeline-date too. */
-.timeline-item > .timeline-date { display: flex; align-items: center; text-wrap: balance; }
+.timeline-item > .timeline-date { display: flex; flex-wrap: wrap; align-items: center; text-wrap: balance; }
 .timeline-item > .timeline-date::before {
   content: counter(role, decimal-leading-zero);
   content: counter(role, decimal-leading-zero) / '';
   align-self: center;
-  margin-right: 0.7rem; padding-right: 0.7rem;
+  margin-right: var(--space-12); padding-right: var(--space-12);
   border-right: 1px solid var(--hairline-strong);
   line-height: 1;
   color: var(--h);
@@ -1644,6 +1658,15 @@ html:not(.js) .timeline::before {
 /* a narrow phone: the rule closes up, so a date range with two months
    ("Sep 2024 – May 2026") still fits one line at 320px */
 @media (max-width: 22.5em) { .timeline-item > .timeline-date::before { margin-right: 0.4rem; padding-right: 0.4rem; } }
+/* a very large text size (below 16em wide: a phone at about 150 % text or
+   more): the strip and the card's sides give room back, as the other cards
+   do there, and a date may break anywhere rather than run off the card */
+@media (max-width: 16em) {
+  .trunk { --trunk-gut: 1.0625rem; }
+  .timeline-item { padding: var(--space-16); }
+  .timeline-item::before { top: calc(var(--space-16) + 0.26rem); }
+  .timeline-item > .timeline-date { overflow-wrap: anywhere; }
+}
 /* dates are data, not athletics: mist (also on credential and education cards) */
 .timeline-date {
   font-family: var(--font-mono);
@@ -1714,7 +1737,7 @@ html:not(.js) .timeline::before {
 .trunk-index li:nth-child(6n + 6) { --h: var(--role-6); }
 .trunk-index a {
   display: grid;
-  grid-template-columns: 1.6rem minmax(0, 1fr);
+  grid-template-columns: 1.6rem minmax(0, 1fr);   /* 1.6rem: the two digits of the number */
   column-gap: var(--space-10);
   padding: var(--space-8) var(--space-12);
   border-radius: var(--radius-sm);
@@ -1724,7 +1747,7 @@ html:not(.js) .timeline::before {
   font-weight: 500;
   line-height: 1.3;
   color: color-mix(in srgb, var(--h) calc(var(--on, 0) * 100%), var(--foam));
-  transition: --on var(--dur-nudge) var(--ease-soft), --hov var(--dur-hover) var(--ease-soft);
+  transition: --on var(--dur-shift) var(--ease-soft), --hov var(--dur-hover) var(--ease-soft);
 }
 .trunk-index a::before {
   content: counter(entry, decimal-leading-zero);
@@ -1743,15 +1766,16 @@ html:not(.js) .timeline::before {
   .trunk { --trunk-gut: 5.375rem; }
   .trunk + .timeline-end { --trunk-gut: 5.375rem; }
   .trunk-indexed { --trunk-side: 15.625rem; grid-template-columns: var(--trunk-side) var(--trunk-gut) minmax(0, 1fr); max-width: none; }
-  .trunk-indexed > .trunk-index { display: block; grid-column: 1; position: sticky; top: 6.4rem; }
+  .trunk-indexed > .trunk-index { display: block; grid-column: 1; position: sticky; top: 6.4rem; }   /* 6.4rem: clear of the fixed navbar, and level with the first card's text */
   .trunk-indexed > .timeline { grid-column: 3; }
 }
 /* a short laptop window: the index tightens so all its entries stay in view */
 @media (min-width: 61.3125em) and (max-height: 37.5em) {
-  .trunk-indexed > .trunk-index { top: 4.6rem; }
+  .trunk-indexed > .trunk-index { top: 4.6rem; }   /* just under the navbar */
   .trunk-index a { padding-top: var(--space-4); padding-bottom: var(--space-4); }
   .trunk-index-org { display: none; }
 }
+@media (pointer: coarse) { .trunk-index a { min-height: 44px; align-content: center; } }
 
 /* ============ SKILLS ============ */
 .skill-group { margin-bottom: 2.2rem; }   /* kept exact: 2.25rem made each row of groups 0.8px taller, 4.8px over the phone's six */
@@ -2613,8 +2637,11 @@ html.menu-open .toast { visibility: hidden; }
   .timeline-item .tag { border-color: var(--hairline); }
   .timeline-title a, .trunk-index a { color: var(--foam); }
   .trunk-index a { background-color: transparent; box-shadow: none; }
-  .timeline-item.is-active, .timeline-item:has(.card-link:focus-visible) { border-color: var(--h); }
-  .timeline-item.is-active::before, .timeline-item:has(.card-link:focus-visible)::before { background: var(--h); }
+  /* :has() in rules of its own: a browser without it drops the whole rule */
+  .timeline-item.is-active { border-color: var(--h); }
+  .timeline-item:has(.card-link:focus-visible) { border-color: var(--h); }
+  .timeline-item.is-active::before { background: var(--h); }
+  .timeline-item:has(.card-link:focus-visible)::before { background: var(--h); }
   .timeline-item.is-active .timeline-title a, .trunk-index a[aria-current="true"] { color: var(--h); }
   .trunk-index a[aria-current="true"] { box-shadow: inset 2px 0 0 var(--h); }
   @media (hover: hover) {
