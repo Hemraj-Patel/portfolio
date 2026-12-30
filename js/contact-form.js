@@ -5,6 +5,8 @@
    Every outcome is written into the form's live region
    (<p class="form-note" role="status">), so screen readers hear
    it. A failed send keeps the typed text and offers an email link.
+   While a message is on its way the Send button fills with water from
+   the left, and reads "Message Sent" once it has gone.
    The form shows only once this script has wired it up (html.form-ready);
    until then contact.html shows an email line in its place.
    It also adds the Email card's Copy button, which works without the form.
@@ -132,7 +134,8 @@ document.addEventListener('DOMContentLoaded', () => {
       note.scrollIntoView({ block: 'nearest', behavior: reduce ? 'instant' : 'smooth' });
     }, 100);
   }
-  // While a send is under way, sighted visitors see Send read "Sending…".
+  // While a send is under way, sighted visitors see Send fill with water
+  // and read "Sending…".
   // A screen reader may not say that (VoiceOver doesn't announce a focused
   // button's new name, and after Enter in a field focus isn't on the
   // button at all), so the live region says it too, in a visually hidden
@@ -185,7 +188,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Lift inert first: an inert element can't take focus
     if (releasePage) { releasePage(); releasePage = null; }
     if (sendBtn) sendBtn.focus();
-    // ...and leave a trace on the page that the message went
+    // ...and leave a trace on the page that the message went (Send reads
+    // "Send message" again: the note says it from here on)
+    water.reset();
     setNote('success', 'Message Sent\u00a0— Thank You.');
     if (!fromHistory && onThanksEntry()) history.back();
   }
@@ -256,6 +261,46 @@ document.addEventListener('DOMContentLoaded', () => {
     return true;
   }
 
+  // Send as a gauge. While a message is on its way water runs into the
+  // button from the left (css/style.css, .is-sending): --p creeps towards
+  // the end for as long as the wait lasts (92% of the way after a long
+  // wait, never there) and runs to the end when the reply arrives, so the
+  // bar is full at the moment the message has gone, however long that took.
+  // A reply that comes back at once still gets 0.7 s of filling, so the
+  // bar is seen. Then the button reads "Message sent"; a failed send drains
+  // it. Both labels are in the button (foam on the empty pill, dark on the
+  // water); the second is hidden from screen readers, which get the first.
+  const water = (() => {
+    const idle = sendBtn.textContent;
+    const base = document.createElement('span'), fill = document.createElement('span'), over = document.createElement('span'), wave = document.createElement('span');
+    base.className = 'send-label'; fill.className = 'send-fill'; over.className = 'send-fill-label'; wave.className = 'send-wave';
+    fill.setAttribute('aria-hidden', 'true'); wave.setAttribute('aria-hidden', 'true'); fill.append(over);
+    let p = 0, raf = 0, t0 = 0, back = 0;
+    const set = x => { p = x; sendBtn.style.setProperty('--p', x.toFixed(4)); };
+    const say = t => { base.textContent = t; over.textContent = t; };
+    const stop = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
+    // from where it is to `to` in `ms`, easing out; resolves when there
+    const run = (to, ms) => new Promise(done => {
+      stop();
+      const from = p, s0 = performance.now();
+      (function step(now) { const k = Math.min(1, (now - s0) / ms); set(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) raf = requestAnimationFrame(step); else { raf = 0; done(); } })(s0);
+    });
+    function reset() { stop(); window.clearTimeout(back); sendBtn.classList.remove('is-sending', 'is-sent'); sendBtn.style.removeProperty('--p'); sendBtn.textContent = idle; }
+    return {
+      start() {
+        reset(); sendBtn.textContent = ''; sendBtn.append(base, fill, wave); say('Sending\u2026');
+        sendBtn.classList.add('is-sending'); set(0); t0 = performance.now();
+        (function creep(now) { set(0.92 * (1 - Math.exp(-(now - t0) / 1800))); raf = requestAnimationFrame(creep); })(t0);
+      },
+      // the reply is in: fill to the end (after at least 0.7 s of filling in all)
+      finish() { stop(); return new Promise(done => window.setTimeout(done, Math.max(0, 700 - (performance.now() - t0)))).then(() => run(1, 350)); },
+      sent() { say('Message Sent\u00a0\u2014 Thank You'); sendBtn.classList.remove('is-sending'); sendBtn.classList.add('is-sent'); back = window.setTimeout(reset, 6000); },
+      fail() { return run(0, 300).then(reset); },
+      reset
+    };
+  })();
+  form.addEventListener('input', () => { if (sendBtn.classList.contains('is-sent')) water.reset(); });
+
   let sending = false;
   form.addEventListener('submit', e => {
     e.preventDefault();
@@ -285,9 +330,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!navigator.onLine) { offline(); return; }
 
     sending = true;
-    const label = sendBtn.innerHTML;
     sendBtn.setAttribute('aria-disabled', 'true');
-    sendBtn.textContent = 'Sending…';
+    water.start();
     sendingNote();
 
     let sent = false;
@@ -298,12 +342,18 @@ document.addEventListener('DOMContentLoaded', () => {
       .then(res => {
         if (!res || res.result !== 'success') throw new Error((res && res.message) || 'send failed');
         sent = true;
-        form.reset();
-        setNote('');   // the dialog says it now (closing it leaves the success note)
-        showThanks();
+        // the bar runs to its end, the button says so, and then the dialog
+        // rises (closing it leaves the success note under the button)
+        return water.finish().then(() => {
+          form.reset();
+          setNote('');
+          water.sent();
+          return new Promise(done => window.setTimeout(done, 900));
+        }).then(showThanks);
       })
       .catch(err => {
         if (sent) { console.error(err); return; }   // it went; only the thank-you box failed
+        water.fail();
         if (err && err.name === 'AbortError') {
           sendFailed('No reply from the server after ' + TIMEOUT_MS / 1000 +
             ' seconds, so your message may not have been sent.', 'press Send message to try again');
@@ -317,7 +367,6 @@ document.addEventListener('DOMContentLoaded', () => {
         window.clearTimeout(timer);
         sending = false;
         sendBtn.removeAttribute('aria-disabled');
-        sendBtn.innerHTML = label;
       });
   });
 
