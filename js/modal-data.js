@@ -306,22 +306,42 @@ window.MODAL_DATA = {
 
   /* ---------------- EXPERIENCE ---------------- */
 
+  'exp-cloudladder': {
+    slug: 'cloud-ladder-junior-security-architect',
+    kicker: 'Experience',
+    title: 'Junior Security Architect\u00a0— Cloud Ladder Consulting',
+    sub: 'Oct\u00a02026\u00a0– Present\u00a0· Full-time\u00a0· Remote',
+    sections: [
+      {
+        p: ['AI and web application security testing, with supervised training in security architecture.'],
+        li: [
+          'Conducted <strong>200 manual and automated security and functional test cases</strong> across four AI chatbots using <strong>promptfoo, Burp Suite, and MITRE ATLAS</strong> to identify security weaknesses and functional defects.',
+          'Assessed the security of the company’s website and wrote the security assessment report.',
+          'Training covers security architecture principles for cloud, on-premises, and hybrid environments, including network diagrams, architecture maps, and security configuration documentation.',
+          'Training also covers guided risk assessment, vulnerability analysis, and compliance exercises based on NIST&nbsp;CSF&nbsp;2.0 and ISO&nbsp;27001.'
+        ]
+      }
+    ],
+    tags: ['AI Security Testing', 'promptfoo', 'Burp Suite', 'MITRE ATLAS', 'Web App Security', 'Security Architecture', 'Risk Assessment']
+  },
+
   'exp-luvansh': {
     slug: 'luvansh-it-analyst',
     kicker: 'Experience',
     title: 'IT Analyst\u00a0— Luvansh',
-    sub: 'Jul\u00a02026\u00a0– Present\u00a0· Full-time\u00a0· New\u00a0York,\u00a0NY',
+    sub: 'Jul\u00a02026\u00a0– Sep\u00a02026\u00a0· Full-time\u00a0· New\u00a0York,\u00a0NY',
     sections: [
       {
+        p: ['IT audit, identity and access management, and IT support for the company’s internal systems.'],
         li: [
-          'Conduct internal IT audits against <strong>NIST&nbsp;CSF&nbsp;2.0, ISO&nbsp;27001, and SOC&nbsp;2</strong> controls, collecting audit evidence, documenting control gaps, and driving <strong>200+ findings</strong> to closure.',
-          'Manage identity and access for <strong>350+ users</strong> across Active Directory and Microsoft Entra ID, handling joiner-mover-leaver requests, enforcing MFA and least-privilege access, and running access reviews that removed <strong>75+ unused or excessive permissions</strong>.',
-          'Perform IT risk assessments and vendor risk reviews, maintain the risk register, and draft and update security policies to keep systems compliant, secure, and running.',
-          'Review and test an AI chatbot using <strong>promptfoo</strong>, manual prompt testing, and <strong>MITRE ATLAS</strong> to check for prompt injection, jailbreaks, and sensitive data leaks.'
+          'Audited internal IT controls against <strong>NIST&nbsp;CSF&nbsp;2.0 and SOC&nbsp;2</strong>: collected evidence, documented control gaps, and closed <strong>100+ findings</strong>. A follow-up internal audit confirmed the fixes.',
+          'Managed identity and access for <strong>350+ users</strong> in Active Directory and Microsoft Entra ID, covering joiner-mover-leaver requests, MFA, and least privilege. Access reviews removed <strong>75+ unused or excessive permissions</strong>.',
+          'Resolved <strong>25+ Jira support tickets</strong> per week: account setup, Microsoft 365, VPN, and remote desktop issues.',
+          'Ran IT risk assessments and vendor risk reviews, maintained the risk register, and wrote and updated security policies.'
         ]
       }
     ],
-    tags: ['IT Audit', 'NIST CSF 2.0', 'ISO 27001', 'SOC 2', 'Active Directory', 'Entra ID', 'IAM', 'Vendor Risk', 'promptfoo', 'MITRE ATLAS']
+    tags: ['IT Audit', 'NIST CSF 2.0', 'SOC 2', 'Active Directory', 'Entra ID', 'IAM', 'Access Reviews', 'Vendor Risk', 'Jira']
   },
 
   'exp-nyu-research': {
@@ -331,32 +351,31 @@ window.MODAL_DATA = {
     sub: 'Sep\u00a02024\u00a0– May\u00a02026\u00a0· Part-time\u00a0· New\u00a0York,\u00a0NY',
     sections: [
       {
+        p: ['AI threat research, course development, and security training.'],
         li: [
-          'Led governance and audit-readiness work, mapping controls to ISO&nbsp;27001, NIST&nbsp;CSF&nbsp;2.0, and GDPR and raising compliance posture by <strong>20%</strong>.',
-          'Trained staff and students through security awareness workshops on data protection, incident response, and cyber hygiene, lifting phishing detection by <strong>30%</strong>.',
-          'Researched AI-driven threats and adversarial ML at the NYU Osiris Lab, assessing risks to data integrity, model poisoning, and system trustworthiness, and delivered risk-based mitigation guidance (NIST&nbsp;AI&nbsp;RMF, ISO&nbsp;42001) for graduate course material.',
-          'Automated security workflow integrations using Python and Microsoft 365 APIs.',
+          'Researched <strong>five adversarial ML threats</strong>, including model poisoning and data integrity attacks, and turned them into risk-based course modules studied by <strong>50+ students</strong>.',
+          'Developed cybersecurity compliance lessons on GDPR, CCPA, GLBA, and 23&nbsp;NYCRR&nbsp;500 for <strong>100+ non-technical students</strong>.',
+          'Ran hands-on workshops for students and staff on incident response, data protection, and phishing. Phishing detection rose <strong>30%</strong>.',
+          'Automated security workflows with Python and Microsoft 365 APIs. Manual coordination dropped by about <strong>20%</strong>.',
           'Built LLM PackageGuard, benchmarking package hallucination rates across <span class="nowrap">GPT-4</span>, Gemini, and Cohere.'
         ]
       }
     ],
-    tags: ['GRC', 'Audit Readiness', 'Security Awareness', 'Adversarial ML', 'LLM Security', 'NIST AI RMF', 'ISO 27001', 'Python']
+    tags: ['Adversarial ML', 'LLM Security', 'Compliance Training', 'GDPR', 'CCPA', 'GLBA', '23 NYCRR 500', 'Security Awareness', 'Python']
   },
 
   'exp-nyu-admin': {
     slug: 'nyu-administrative-assistant',
     kicker: 'Experience',
     title: 'Graduate Administrative Assistant\u00a0— New York University',
-    sub: 'Feb\u00a02025\u00a0– Apr\u00a02026\u00a0· Part-time\u00a0· New\u00a0York,\u00a0NY',
+    sub: 'Feb\u00a02025\u00a0– Apr\u00a02026\u00a0· Full-time\u00a0· New\u00a0York,\u00a0NY',
     sections: [
       {
+        p: ['IT and systems administration for the NYU Economics Department.'],
         li: [
-          'Managed Microsoft servers for the NYU Economics Department, with user account and access administration.',
-          'Handled system troubleshooting, Active Directory, Group Policy, and Azure AD administration.',
-          'Maintained and updated the department’s official website and faculty webpages using CMS and WordPress.',
-          'Created and managed personal webpages for professors, integrating research, publications, and contact information.',
-          'Handled reimbursement requests through university systems and coordinated departmental events and IT logistics.',
-          'Collaborated with NYU central IT teams to support system integration, updates, and compliance.'
+          'Administered the department’s Microsoft servers: user accounts, access control, and troubleshooting.',
+          'Worked with NYU central IT on system integration and updates, keeping department systems in line with the university’s institutional security standards.',
+          'Maintained the department and faculty websites in WordPress.'
         ]
       }
     ],
@@ -370,12 +389,13 @@ window.MODAL_DATA = {
     sub: 'May\u00a02023\u00a0– Jul\u00a02024\u00a0· Full-time\u00a0· Gandhinagar, GJ,\u00a0India',
     sections: [
       {
+        p: ['Vulnerability management and security monitoring across 300+ endpoints.'],
         li: [
-          'Scaled vulnerability management with <strong>Nessus and OpenVAS</strong> across cloud, on-premises, and critical-infrastructure environments, automating scans to remediate <strong>100+ findings</strong> and cut high-severity risk by <strong>40%</strong>.',
-          'Fused CVE and CVSS intelligence into Splunk dashboards and MITRE ATT&CK-aligned playbooks with Python automation, raising endpoint compliance to <strong>95%</strong> and triage efficiency by <strong>35%</strong>.',
-          'Performed threat modeling on system designs and packet-level traffic analysis with Wireshark and Zeek, exposing data exfiltration attempts and misconfigurations and improving detection accuracy by <strong>25%</strong>.',
-          'Built containerized security workflows with Docker, automating packet-capture parsing using Zeek.',
-          'Collaborated with IT teams to optimize firewall rules, system hardening, and CI/CD security pipelines.'
+          'Ran <strong>Nessus and OpenVAS</strong> scanning across <strong>300+ endpoints</strong> and remediated <strong>100+ vulnerabilities</strong>, cutting high-severity risk by <strong>40%</strong>.',
+          'Automated patch management and CVE ingestion in Python, feeding Splunk dashboards and MITRE ATT&CK-aligned playbooks. Endpoint compliance reached <strong>95%</strong> and triage efficiency improved by <strong>35%</strong>.',
+          'Performed threat modeling and packet analysis, exposing data exfiltration attempts and raising detection accuracy by <strong>25%</strong>.',
+          'Built Docker workflows that automated Zeek packet-capture parsing and recurring vulnerability scans.',
+          'Worked with IT on firewall rules, system hardening, and CI/CD pipeline security.'
         ]
       }
     ],
@@ -389,16 +409,16 @@ window.MODAL_DATA = {
     sub: 'May\u00a02022\u00a0– May\u00a02023\u00a0· Internship\u00a0· Ahmedabad, GJ,\u00a0India',
     sections: [
       {
+        p: ['SOC monitoring, VA/PT, and audit support on the company’s own systems.'],
         li: [
-          'Executed security assessments and penetration tests (VA/PT) across enterprise web applications using Burp Suite, Metasploit, and OWASP ZAP, closing <strong>150+ flaws</strong> and lifting overall security posture by <strong>15%</strong>.',
-          'Monitored 24/7 SIEM event queues in Splunk and ELK, prioritizing alerts, tuning correlation logic, and integrating forensic evidence (EnCase, FTK, Autopsy), reducing false positives by <strong>28%</strong>.',
-          'Supported SOC operations with threat monitoring, intelligence enrichment, and incident reporting.',
-          'Owned audit support: control mapping, gap analysis, and continuous monitoring across engagements.',
-          'Standardized vulnerability remediation workflows across SOC and dev teams.'
+          'Ran VA/PT on the company’s web apps with Burp Suite, Metasploit, and OWASP ZAP. Found and remediated <strong>50+ vulnerabilities</strong>.',
+          'Monitored SIEM alerts in Splunk and ELK and automated alert correlation, cutting false positives by <strong>20%</strong>, then brought forensic evidence from EnCase, FTK, and Autopsy into incident investigations.',
+          'Mapped <strong>10+ ISO&nbsp;27001 controls</strong> and ran gap analyses to support audits.',
+          'Standardized remediation across SOC and dev teams. Average patch time fell <strong>30%</strong>.'
         ]
       }
     ],
-    tags: ['Burp Suite', 'Metasploit', 'OWASP ZAP', 'Splunk', 'ELK', 'SIEM', 'Penetration Testing', 'SOC']
+    tags: ['Burp Suite', 'Metasploit', 'OWASP ZAP', 'Splunk', 'ELK', 'SIEM', 'Penetration Testing', 'SOC', 'ISO 27001']
   },
 
   /* ---------------- ATHLETICS ---------------- */
@@ -590,7 +610,7 @@ window.MODAL_DATA = {
     img: 'media/blog/athlete-journey.jpg', imgW: 1024, imgH: 577,
     imgAlt: 'Hemraj Patel competing in swimming',
     sections: [
-      { p: ['<em>Update, October 2026: I graduated from NYU in May 2026 and now work full-time in cybersecurity as an IT Analyst at Luvansh.</em>'] },
+      { p: ['<em>Update, December 2026: I graduated from NYU in May 2026 and now work full-time in cybersecurity as a Junior Security Architect at Cloud Ladder Consulting.</em>'] },
       {
         p: [
           'My sports journey began with <strong>skating</strong>, but in 2008, I discovered my true passion&nbsp;— <strong>swimming</strong>. The transition was life-changing, and by 2010, I competed in my <strong>first state-level competition</strong>. The excitement and enthusiasm I felt fueled my determination, leading me to win my <strong>first state medal in 2011</strong>. Since then, I have continued to compete at the state level, accumulating <strong>over 200 state medals</strong> to date.',
@@ -611,7 +631,7 @@ window.MODAL_DATA = {
     img: 'media/blog/hello-welcome.avif', imgW: 626, imgH: 466,
     imgAlt: 'Welcome',
     sections: [
-      { p: ['<em>Update, October 2026: I graduated from NYU with an M.S. in Cybersecurity in May 2026 and now work as an IT Analyst at Luvansh.</em>'] },
+      { p: ['<em>Update, December 2026: I graduated from NYU with an M.S. in Cybersecurity in May 2026 and now work as a Junior Security Architect at Cloud Ladder Consulting.</em>'] },
       {
         p: [
           '<strong>Welcome to my webpage! I’m Hemraj Patel from India, and I’m excited to share my journey, skills, and accomplishments with you in a way that is both professional and personal.</strong> This webpage serves as a snapshot of who I am, highlighting my experiences, qualifications, and projects in a visually engaging format. It reflects my passion for design and my commitment to creating unique and impactful presentations. As I continue to grow and explore new areas, I’ll also be sharing blogs, so stay tuned!',

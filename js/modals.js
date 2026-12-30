@@ -138,7 +138,7 @@ function initModals() {
     // gold is the athletics colour: only the athletics pop-up wears it
     panel.classList.toggle('is-gold', !!entry.gold);
     elTitle.textContent = entry.title || '';
-    // The sub-line's parts ("Jul 2026 – Present", "Full-time", "New York, NY",
+    // The sub-line's parts ("Oct 2026 – Present", "Full-time", "New York, NY",
     // "NYU Osiris Lab, 2024–2026") each stay whole, as on the pages' org lines:
     // one span per part (ui.css), split after each "\u00a0· " or "\u00a0— " (the
     // no-break space before the separator, as modal-data.js writes it), so the

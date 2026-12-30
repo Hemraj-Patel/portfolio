@@ -383,7 +383,7 @@ body:not(.custom-cursor-on) #cursor-trail-canvas {
   color: var(--mist);
   margin-bottom: var(--popup-gap);
 }
-/* "Jul 2026 – Present", "Full-time", "New York, NY": each part stays whole,
+/* "Oct 2026 – Present", "Full-time", "New York, NY": each part stays whole,
    as on the pages' org lines (modals.js puts each in a span, the separator
    tied to the part before it, so a line never starts with one). An
    inline-block moves to the next line whole, and only a part longer than

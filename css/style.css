@@ -983,8 +983,8 @@ html.js:not(.nav-ready) :is(.still-toggle, .mobile-menu-btn) { visibility: hidde
    --space-40 gap above it, less the hero's own bottom padding). With
    room to spare (a tall window) nothing moves; on a short one the content
    rises, or the hero grows, so the meta line sits under the buttons and
-   never over them. It wraps to two lines up to about 820px wide (51.3em:
-   the wrap point scales with the font size, as em does), so from 52em
+   never over them. It wraps to two lines up to about 896px wide (56em:
+   the wrap point scales with the font size, as em does), so from 57em
    the room is for one line. The first query is the exact opposite of the
    one that hides the meta line (below), so no window width falls between
    the two at a large font size. */
@@ -996,7 +996,7 @@ html.js:not(.nav-ready) :is(.still-toggle, .mobile-menu-btn) { visibility: hidde
     min-height: calc(2 * var(--text-label) * 1.65 + var(--space-6) + 2 * var(--space-40) - var(--space-64));
   }
 }
-@media (min-width: 52em) {
+@media (min-width: 57em) {
   .hero:has(> .hero-meta)::after {
     min-height: calc(var(--text-label) * 1.65 + 2 * var(--space-40) - var(--space-64));
   }
@@ -2032,7 +2032,7 @@ html.form-ready .form-fallback { display: none; }
   color: var(--mist);
   margin-bottom: var(--space-18);
 }
-/* size and colour sit on the item, so a plain line ("New York, NY")
+/* size and colour sit on the item, so a plain line ("Lyndhurst, NJ")
    matches the links beside it */
 .footer-links { list-style: none; }
 .footer-links li { margin-bottom: var(--footer-link-y); font-size: var(--text-body-sm); color: var(--mist); }
@@ -2066,7 +2066,7 @@ html.form-ready .form-fallback { display: none; }
 /* Touch: each row becomes a ~47px tap target (rows sit a little further
    apart). The gap between rows moves into the links' own padding; the
    list's top margin keeps the first line where it was under its heading,
-   and the plain "New York, NY" row (same font size) gets the same padding,
+   and the plain "Lyndhurst, NJ" row (same font size) gets the same padding,
    so it lines up with the links. Each link is at least 44px wide too
    ("Blog" is 33px as a word); its text stays where it was, at the left. */
 @media (pointer: coarse) {
