@@ -14,8 +14,9 @@
      the rope is heading and lands on the centre of the card's dot.
      Each strand passes exactly through the knot and exactly into the
      dot at every moment, so the joins hold however the rope moves.
-   - packets of light ride the strands, through the knot and along the
-     braid, into the card being read.
+   - packets of light ride the strands, the whole way down: at each knot
+     a few turn off along the braid into that card, and a denser stream
+     feeds the card being read, so most of them end there.
 
    It also marks the role being read: the last card whose top has come
    within 40px of the reading line (42% of the window) gets .is-active,
@@ -60,7 +61,9 @@
     // the rope: nodes 6px apart, from just above the first knot to the foot of the last card
     let n = 0, Y0 = 0, u = new Float32Array(2), v = new Float32Array(2), F = new Float32Array(2), Hd = new Float32Array(2);
     let E = new Float32Array(64), C = new Float32Array(64);
+    const knots = () => [Y0, ...cards.map(c => c.py - drop)];
     function measure() {
+      const was = knots();
       const wr = wrap.getBoundingClientRect();
       const beside = index && getComputedStyle(index).display !== 'none';
       const g0 = beside ? index.offsetLeft + index.offsetWidth : 0, cardsLeft = tl.offsetLeft, gut = cardsLeft - g0;
@@ -83,6 +86,12 @@
       tone();
       const last = cards[N - 1], nodes = Math.max(4, Math.ceil((last.y + last.h - (cards[0].py - drop - 20)) / 6) + 2);
       Y0 = cards[0].py - drop - 20;
+      // the packets keep their place between the same two knots
+      const now = knots();
+      if (was.length === now.length && was.some((y, k) => Math.abs(y - now[k]) > 0.5)) {
+        const to = y => { let k = 0; while (k < N - 1 && y >= was[k + 1]) k++; return now[k] + (y - was[k]) * (now[k + 1] - now[k]) / ((was[k + 1] - was[k]) || 1); };
+        for (const p of pk) { p.y = to(p.y); p.from = to(p.from); }
+      }
       if (nodes !== n) { n = nodes; u = new Float32Array(n); v = new Float32Array(n); F = new Float32Array(n); Hd = new Float32Array(n); }
       // the canvas covers the strip only, and a window's height of it; assigning a size clears it, so only when it changes
       const left = g0 - 14, w = Math.ceil(gut + 30), d = Math.min(2, devicePixelRatio || 1), vh = Math.min(innerHeight + 160, H + OFF + 80);
@@ -106,7 +115,10 @@
     const covered = () => document.body.classList.contains('modal-open') || !!(menu && menu.classList.contains('open'));
     let modal = covered();
     let act = items.map(() => 0), hotv = items.map(() => 0), shown = items.map(() => 0);
-    const pk = [0, 1 / 3, 2 / 3];   // the three packets, as a share of their run
+    // the packets, each { s: its strand, y: its place on the rope, from: where it started, v: px/s,
+    // to: the card it is meant for (-1: none), i: the card whose braid it has turned into (-1: none), q: px along that braid }
+    const TAIL = 75;
+    let pk = [], strand = 0, dueAll = 0, dueRead = 0, filled = false;
     // core.js shares the reduced-motion setting once the page has loaded; until then the query itself is read
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const reduced = () => (typeof window.HP.reducedMotion === 'boolean' ? window.HP.reducedMotion : mq.matches);
@@ -198,26 +210,44 @@
       strands(true); braid(true); braid(false); strands(false);
       cards.forEach((c, i) => { if (J[i] < a - 10 || J[i] > z + 10) return; const k = Math.max(act[i], hotv[i]); g.beginPath(); g.arc(KX[i], J[i], 2 + 0.9 * k, 0, TAU); g.fillStyle = col(rgb[i], mix(0.75, 1, k)); g.fill(); });   // the knots
 
-      // packets of light: one on each strand, through the knot and along the braid into the dot of the card being read
+      // packets of light. One stream runs the whole rope, and at each knot a share of it turns off into that card
+      // (the last card takes what is left); a denser one starts a little above the card being read and all of it ends there
       if (!still && active >= 0) {
-        const i = active, run = Math.min(300, J[i] - y0);
-        let blen = 0, lp = cen(i, 0);
-        for (let t = 0.1; t <= 1.001; t += 0.1) { const p = cen(i, t); blen += Math.hypot(p[0] - lp[0], p[1] - lp[1]); lp = p; }
-        const total = run + blen, pt = (d, sn) => d < run ? at(J[i] - run + d, sn) : br(i, clamp((d - run) / blen), sn);
-        for (let m = 0; m < 3; m++) {
-          pk[m] += dt * 185 / total; if (pk[m] >= 1) pk[m] -= 1;
-          // a comet: four unbroken pieces that thin and fade behind a round head
-          const P = []; for (let j = 0; j <= 22; j++) { const d = pk[m] * total - j * 3.4; if (d < 0) break; P.push(pt(d, m)); }
+        const BL = [], blen = i => { if (!BL[i]) { let l = 0, lp = cen(i, 0); for (let t = 0.1; t <= 1.001; t += 0.1) { const p = cen(i, t); l += Math.hypot(p[0] - lp[0], p[1] - lp[1]); lp = p; } BL[i] = l; } return BL[i]; };
+        const add = (y, to) => pk.push({ s: strand++ % 3, y, from: y, v: 165 + 40 * Math.random(), to, i: -1, q: 0 });
+        const flow = dt => {
+          const run = Math.min(400, J[active] - y0);
+          dueAll -= dt; while (dueAll <= 0) { add(y0, -1); dueAll += (0.6 + 0.8 * Math.random()) / 2.6; }
+          // faster where the rope above it is short (the first card), so that about three are on their way there too
+          dueRead -= dt; while (dueRead <= 0) { add(J[active] - run + Math.random() * 0.35 * run, active); dueRead += (0.6 + 0.8 * Math.random()) / Math.max(3.6, 555 / (run + blen(active))); }
+          pk = pk.filter(p => {
+            const d = p.v * dt;
+            if (p.i >= 0) return (p.q += d) < blen(p.i) + TAIL;   // the tail follows its head into the dot
+            const y = p.y + d;
+            for (let k = 0; k < N; k++) if (p.y < J[k] && y >= J[k] && (k === N - 1 || k === p.to || (p.to < 0 && shown[k] > 0.5 && Math.random() < (k === active ? 0.35 : 0.16)))) { p.i = k; p.q = y - J[k]; break; }
+            p.y = y;
+            return p.i >= 0 || y < y1;
+          });
+        };
+        if (!filled) { filled = true; for (let s = (y1 - y0) / 165; s > 0; s -= 0.1) flow(0.1); }   // the rope is already full of light when it first shows
+        flow(dt);
+        for (const p of pk) {
+          const i = p.i, top = i < 0 ? p.y : J[i], end = i < 0 ? 0 : blen(i), sh = i < 0 ? 1 : shown[i];
+          if (top < a - 10 || top - TAIL > z) continue;
+          // a comet: four unbroken pieces that thin and fade behind a round head; the ones for the card being read are the brightest.
+          // At a card that hasn't faded in yet there is no braid: the comet runs into the knot and ends there
+          const P = []; for (let j = 0; j <= 22; j++) { const d = (i < 0 ? 0 : p.q) - j * 3.4, y = top + d; if (i >= 0 && d >= 0) P.push(br(i, sh < 0.01 ? 0 : Math.min(1, d / end), p.s)); else if (y >= p.from) P.push(at(y, p.s)); else break; }
           if (P.length < 2) continue;
-          const dim = act[i] * mix(0.3, 1, (P[0][2] + 1) / 2) * clamp(pk[m] * total / 30), head = 'rgba(' + foam + ',' + (0.92 * dim).toFixed(3) + ')';
+          const k = i >= 0 ? act[i] * (p.to === i ? 1 : clamp(p.q / 30)) : p.to >= 0 ? act[p.to] : 0, c = i >= 0 ? rgb[i] : hue(p.y), size = mix(0.85, 1, k);
+          const dim = mix(0.8, 1, k) * mix(0.55, 1, (P[0][2] + 1) / 2) * clamp((i < 0 ? p.y - p.from : J[i] - p.from + p.q) / 30), head = b => 'rgba(' + foam + ',' + (0.92 * dim * b).toFixed(3) + ')';
           g.lineCap = 'butt'; g.lineJoin = 'round';
           for (const [j0, j1] of [[14, 22], [8, 14], [4, 8], [0, 4]]) {
             if (P.length <= j0) continue;
-            const je = Math.min(j1, P.length - 1), f = 1 - (j0 + j1) / 2 / 23;
+            const je = Math.min(j1, P.length - 1), f = 1 - (j0 + j1) / 2 / 23, b = p.q > (j0 + j1) * 1.7 ? sh : 1;   // b: this piece is on the braid, which may still be fading in
             g.beginPath(); g.moveTo(P[je][0], P[je][1]); for (let j = je - 1; j >= j0; j--) g.lineTo(P[j][0], P[j][1]);
-            g.lineWidth = 1.2 + 2.4 * f; g.strokeStyle = j0 ? col(rgb[i], f * f * dim * 0.9) : head; g.stroke();
+            g.lineWidth = (1.2 + 2.4 * f) * size; g.strokeStyle = j0 ? col(c, f * f * dim * 0.9 * b) : head(b); g.stroke();
           }
-          g.beginPath(); g.arc(P[0][0], P[0][1], 1.7, 0, TAU); g.fillStyle = head; g.fill();
+          if (i < 0 || p.q <= end) { g.beginPath(); g.arc(P[0][0], P[0][1], 1.7 * size, 0, TAU); g.fillStyle = head(i < 0 ? 1 : sh); g.fill(); }
         }
       }
       // for tests, worked out only when asked for: where each join is in this frame
@@ -313,7 +343,7 @@
       pmx = x;
     }, { passive: true });
 
-    // for tests: the joins and the rope as last drawn (section coordinates)
-    wrap.trunkGeo = () => ({ joins: geo && geo(), rope: Array.from(u), top: topDoc, active });
+    // for tests: the joins, the rope and the packets as last drawn (section coordinates)
+    wrap.trunkGeo = () => ({ joins: geo && geo(), rope: Array.from(u), top: topDoc, active, packets: pk.map(p => ({ ...p })) });
   });
 }());
