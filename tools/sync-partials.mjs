@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ============================================================
-   SYNC PARTIALS — copies the shared blocks in partials/ into every
+   SYNC PARTIALS: copies the shared blocks in partials/ into every
    page, so the nav, footer, <head> tags and scripts are edited once.
 
      node tools/sync-partials.mjs           update the pages

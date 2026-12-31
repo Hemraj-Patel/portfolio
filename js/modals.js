@@ -1,12 +1,12 @@
 /* ============================================================
-   POP-UPS (every page with [data-modal] cards) — renders the
+   POP-UPS (every page with [data-modal] cards): renders the
    entries in js/modal-data.js and gives each its own #slug link.
    ============================================================ */
 
 document.addEventListener('DOMContentLoaded', initModals);
 
 /* ==============================================================
-   MODAL SYSTEM — opens a detail pop-up for any [data-modal] card
+   MODAL SYSTEM: opens a detail pop-up for any [data-modal] card
    ============================================================== */
 function initModals() {
   const DATA = window.MODAL_DATA || {};
@@ -140,11 +140,11 @@ function initModals() {
     elTitle.textContent = entry.title || '';
     // The sub-line's parts ("Oct 2026 – Present", "Full-time", "New York, NY",
     // "NYU Osiris Lab, 2024–2026") each stay whole, as on the pages' org lines:
-    // one span per part (ui.css), split after each "\u00a0· " or "\u00a0— " (the
+    // one span per part (ui.css), split after each "\u00a0· " (the
     // no-break space before the separator, as modal-data.js writes it), so the
     // separator ends the part before it and a line never starts with one. A sub
     // with no separator stays plain text and wraps as usual.
-    const parts = (entry.sub || '').replace(/\u00a0([·—]) /g, '\u00a0$1\n').split('\n');
+    const parts = (entry.sub || '').replace(/\u00a0· /g, '\u00a0·\n').split('\n');
     elSub.textContent = '';
     parts.forEach((part, i) => {
       if (i) elSub.append(' ');
@@ -283,10 +283,8 @@ function initModals() {
     openedAt = performance.now();
     render(DATA[key]);
     resetShare();
-    // one em dash per tab title: a title with its own (a role, Neuraflix)
-    // takes " · " before the name ("IT Analyst — Luvansh · Hemraj Patel")
-    const title = DATA[key].title;
-    document.title = title + (title.indexOf('—') > -1 ? ' · Hemraj Patel' : ' — Hemraj Patel');
+    // as on the pages: "IT Analyst at Luvansh | Hemraj Patel"
+    document.title = DATA[key].title + ' | Hemraj Patel';
     // first, so the page is locked when the card is measured (it keeps its
     // scrollbar's room, scrollbar-gutter in style.css, so the card stays put;
     // where that isn't supported the scrollbar is already gone)

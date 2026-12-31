@@ -1,5 +1,5 @@
 /* ============================================================
-   CURSOR (every page, mouse only) — the air-bubble halo around
+   CURSOR (every page, mouse only): the air-bubble halo around
    the pointer and its sinking droplet trail. Reads window.HP
    from core.js.
    ============================================================ */
@@ -7,7 +7,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   const { depth } = window.HP;
 
-  /* ============ BUBBLE CURSOR — a halo around the real pointer + droplet trail ============
+  /* ============ BUBBLE CURSOR: a halo around the real pointer + droplet trail ============
      The system pointer always stays (visitors who enlarged or recoloured it
      keep theirs); the bubble is a ring centred on it, moved with transform
      on every mousemove, so it never lags. Off with a touch screen, reduced

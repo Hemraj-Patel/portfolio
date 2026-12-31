@@ -1,5 +1,5 @@
 /* ============================================================
-   SITE SETTINGS — values that may change, kept in one place.
+   SITE SETTINGS: values that may change, kept in one place.
    Loaded first on every page; the other scripts read window.SITE.
    (The same email also appears in partials/footer.html and
    contact.html, which are plain HTML.)

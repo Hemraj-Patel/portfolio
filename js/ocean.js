@@ -1,5 +1,5 @@
 /* ============================================================
-   OCEAN (every page) — caustic light and the sea life that lives
+   OCEAN (every page): caustic light and the sea life that lives
    at each depth, drawn on #caustics-canvas behind the content.
    Reads window.HP from core.js.
    ============================================================ */
@@ -96,24 +96,24 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    /* ---- OCEAN LIFE — the species change as you descend ----
+    /* ---- OCEAN LIFE: the species change as you descend ----
        Three depth bands, each with its own inhabitants:
-         0 · Surface waters — the classic water-tinted school, joined
+         0 · Surface waters: the classic water-tinted school, joined
                               by the occasional dolphin
-         1 · Open water     — sting rays, moon jellies, sea horses,
+         1 · Open water:     sting rays, moon jellies, sea horses,
                               angelfish, and a passing whale
-         2 · The deep       — glowing anglerfish and ribbon-like
+         2 · The deep:       glowing anglerfish and ribbon-like
                               oarfish
        Scrolling carries you down through the bands. Creatures fade
        out in place as their zone recedes, and the next zone's
-       residents fade in right where they are — no swimming in from
+       residents fade in right where they are, with no swimming in from
        the wings. A click still scatters whatever is nearby. */
 
     const rgba = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + Math.max(0, a).toFixed(3) + ')';
 
     /* --- species drawing, all facing +x at the origin, size s --- */
 
-    // The classic portfolio fish — spine-waving, tinted by the water
+    // The classic portfolio fish: spine-waving, tinted by the water
     // column so the school always matches the depth (original design)
     function fishHalfWidth(u, s) {
       return s * (0.26 * Math.sin(Math.min(1, u * 1.3) * Math.PI) + 0.025);
@@ -195,7 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.globalAlpha = 1;
     }
 
-    // Dolphin — sleek surface companion with the classic curved fin
+    // Dolphin: sleek surface companion with the classic curved fin
     function drawDolphin(f, a) {
       const s = f.size;
       const swing = Math.sin(f.tail) * s * 0.07;
@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.moveTo(s * 0.80, s * 0.015);
       ctx.quadraticCurveTo(s * 0.62, s * 0.05, s * 0.46, s * 0.02);
       ctx.stroke();
-      // dorsal fin — the classic curved hook
+      // dorsal fin: the classic curved hook
       ctx.fillStyle = rgba([96, 128, 150], a);
       ctx.beginPath();
       ctx.moveTo(s * 0.06, -s * 0.19);
@@ -250,12 +250,12 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.beginPath(); ctx.arc(s * 0.575, -s * 0.03, Math.max(0.4, s * 0.011), 0, Math.PI * 2); ctx.fill();
     }
 
-    // Sting ray — a kite-shaped disc gliding on rippling wings,
+    // Sting ray: a kite-shaped disc gliding on rippling wings,
     // trailing a whip tail
     function drawRay(f, a) {
       const s = f.size;
       const wv = Math.sin(f.tail);
-      // whip tail — a gentle traveling wave, no seesaw
+      // whip tail: a gentle traveling wave, no seesaw
       ctx.strokeStyle = rgba([96, 128, 148], 0.85 * a);
       ctx.lineWidth = Math.max(1, s * 0.035);
       ctx.lineCap = 'round';
@@ -263,7 +263,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.moveTo(-s * 0.38, 0);
       ctx.quadraticCurveTo(-s * 0.72, wv * s * 0.04, -s * 1.10, wv * s * 0.06);
       ctx.stroke();
-      // disc — both wingtips breathe TOGETHER so the body stays level
+      // disc: both wingtips breathe TOGETHER so the body stays level
       // and the ray reads as a stable glide
       const tip = s * (0.52 + wv * 0.05);
       const g = ctx.createRadialGradient(s * 0.05, 0, s * 0.06, 0, 0, s * 0.62);
@@ -299,7 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.beginPath(); ctx.arc(s * 0.12, s * 0.22, s * 0.026, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Sea horse — upright, gently bobbing, dorsal fin fluttering
+    // Sea horse: upright, gently bobbing, dorsal fin fluttering
     function drawSeahorse(f, a) {
       const s = f.size;
       const flutter = Math.sin(f.tail * 3);
@@ -313,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.bezierCurveTo(-s * 0.10, s * 0.48, -s * 0.12, s * 0.62, 0, s * 0.66);
       ctx.bezierCurveTo(s * 0.10, s * 0.68, s * 0.12, s * 0.56, s * 0.03, s * 0.54);
       ctx.stroke();
-      // body — an S-curve stroked thick
+      // body: an S-curve stroked thick
       const g = ctx.createLinearGradient(s * 0.2, 0, -s * 0.2, 0);
       g.addColorStop(0, rgba(body, a));
       g.addColorStop(1, rgba(dark, a));
@@ -342,7 +342,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.moveTo(s * 0.04, -s * 0.52);
       ctx.lineTo(s * 0.02, -s * 0.60);
       ctx.stroke();
-      // dorsal fin — translucent, fluttering fast
+      // dorsal fin: translucent, fluttering fast
       ctx.fillStyle = rgba([180, 232, 226], (0.40 + flutter * 0.12) * a);
       ctx.beginPath();
       ctx.moveTo(-s * 0.12, -s * 0.16);
@@ -362,13 +362,13 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.beginPath(); ctx.arc(s * 0.10, -s * 0.44, Math.max(0.8, s * 0.035), 0, Math.PI * 2); ctx.fill();
     }
 
-    // Whale — a vast, slow, blunt-browed giant with a pale belly,
+    // Whale: a vast, slow, blunt-browed giant with a pale belly,
     // downturned jaw, blowhole, and broad fluke
     function drawWhale(f, a) {
       const s = f.size;
       const swing = Math.sin(f.tail) * s * 0.06;
       const back = [40, 62, 86];
-      // fluke — the broad two-lobed tail
+      // fluke: the broad two-lobed tail
       ctx.fillStyle = rgba(back, 0.95 * a);
       ctx.beginPath();
       ctx.moveTo(-s * 0.90, swing * 0.4);
@@ -376,7 +376,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.quadraticCurveTo(-s * 1.02, swing * 0.5, -s * 1.24, s * 0.17 + swing);
       ctx.quadraticCurveTo(-s * 1.05, s * 0.10 + swing, -s * 0.90, swing * 0.4);
       ctx.closePath(); ctx.fill();
-      // body — high blunt brow, long back, narrow tail stock
+      // body: high blunt brow, long back, narrow tail stock
       const g = ctx.createLinearGradient(0, -s * 0.28, 0, s * 0.24);
       g.addColorStop(0, rgba([56, 80, 106], a));
       g.addColorStop(0.6, rgba(back, a));
@@ -390,7 +390,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.bezierCurveTo(-s * 0.86, s * 0.055, -s * 0.55, s * 0.14, -s * 0.15, s * 0.19);
       ctx.bezierCurveTo(s * 0.35, s * 0.24, s * 0.78, s * 0.20, s * 0.96, s * 0.10);
       ctx.closePath(); ctx.fill();
-      // pale belly band along the underside — the two-tone that says whale
+      // pale belly band along the underside: the two-tone that says whale
       ctx.fillStyle = rgba([112, 138, 158], 0.45 * a);
       ctx.beginPath();
       ctx.moveTo(s * 0.94, s * 0.105);
@@ -440,7 +440,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.beginPath(); ctx.arc(s * 0.64, s * 0.055, Math.max(1.2, s * 0.022), 0, Math.PI * 2); ctx.fill();
     }
 
-    // Angelfish — a tall silver disc, dark stripes, trailing fin streamers
+    // Angelfish: a tall silver disc, dark stripes, trailing fin streamers
     function drawAngelfish(f, a) {
       const s = f.size, sw = Math.sin(f.tail);
       ctx.fillStyle = rgba([176, 208, 214], 0.55 * a);
@@ -489,7 +489,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.beginPath(); ctx.arc(s * 0.315, -s * 0.095, Math.max(0.5, s * 0.016), 0, Math.PI * 2); ctx.fill();
     }
 
-    // Moon jelly — a translucent pulsing bell with trailing tentacles
+    // Moon jelly: a translucent pulsing bell with trailing tentacles
     function drawJelly(f, a) {
       const s = f.size;
       const pulse = Math.sin(f.tail);
@@ -533,7 +533,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // Oarfish — the deep's ribbon-like "sea serpent": a long silver
+    // Oarfish: the deep's ribbon-like "sea serpent", a long silver
     // body, a red dorsal fin running its full length, trailing crest
     // rays on the head, and the paddle-tipped pelvic "oars" it is
     // named for
@@ -549,7 +549,7 @@ document.addEventListener('DOMContentLoaded', () => {
         xs.push(s * (1 - u * 2));
         ys.push(Math.sin(t - u * 4.2) * s * 0.06 * (0.3 + u * 0.7));
       }
-      // dorsal fin — the full-length red ribbon, rippling as it swims
+      // dorsal fin: the full-length red ribbon, rippling as it swims
       ctx.fillStyle = rgba(red, 0.55 * a);
       ctx.beginPath();
       ctx.moveTo(xs[0], ys[0] - s * 0.05);
@@ -560,7 +560,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       for (let i = N; i >= 0; i--) ctx.lineTo(xs[i], ys[i]);
       ctx.closePath(); ctx.fill();
-      // body — a long silver ribbon tapering to the tail point
+      // body: a long silver ribbon tapering to the tail point
       const g = ctx.createLinearGradient(0, -s * 0.10, 0, s * 0.10);
       g.addColorStop(0, rgba([188, 208, 218], a));
       g.addColorStop(0.5, rgba([158, 182, 196], a));
@@ -593,7 +593,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.lineTo(xs[i] - s * 0.04, ys[i] + s * 0.05);
         ctx.stroke();
       }
-      // head crest — long red rays sweeping back from the crown
+      // head crest: long red rays sweeping back from the crown
       ctx.lineCap = 'round';
       ctx.strokeStyle = rgba(red, 0.8 * a);
       ctx.lineWidth = Math.max(0.9, s * 0.022);
@@ -610,7 +610,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.arc(tipX, tipY, Math.max(1, s * 0.028), 0, Math.PI * 2);
         ctx.fill();
       }
-      // pelvic "oars" — two long filaments ending in little paddles
+      // pelvic "oars": two long filaments ending in little paddles
       for (const k of [0, 1]) {
         const sway = Math.sin(t * 1.1 + k * 2) * s * 0.06;
         const ox = s * (0.10 - k * 0.16), oy = s * (0.55 + k * 0.12);
@@ -632,7 +632,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.beginPath(); ctx.arc(s * 0.87, ys[0], Math.max(1, s * 0.028), 0, Math.PI * 2); ctx.fill();
     }
 
-    // Anglerfish — rotund abyss-dweller trailing a bioluminescent lure
+    // Anglerfish: rotund abyss-dweller trailing a bioluminescent lure
     function drawAngler(f, a) {
       const s = f.size, sw = Math.sin(f.tail * 0.7);
       const cb = depth.caustic;
@@ -685,7 +685,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.beginPath(); ctx.arc(s * 0.26, -s * 0.10, Math.max(1.2, s * 0.05), 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = rgba([6, 10, 16], a);
       ctx.beginPath(); ctx.arc(s * 0.27, -s * 0.10, Math.max(0.7, s * 0.028), 0, Math.PI * 2); ctx.fill();
-      // the lure — a curved illicium ending in a glowing esca
+      // the lure: a curved illicium ending in a glowing esca
       const lx = s * 0.52, ly = -s * 0.52;
       ctx.strokeStyle = rgba([120, 160, 170], 0.7 * a);
       ctx.lineWidth = Math.max(0.8, s * 0.025);
@@ -799,7 +799,7 @@ document.addEventListener('DOMContentLoaded', () => {
       for (const f of creatures) {
         // fade toward this band's presence at the current depth; once a
         // stray has fully faded out it is reborn IN PLACE (well, at a
-        // fresh spot on screen) as a local species, fading back in —
+        // fresh spot on screen) as a local species, fading back in,
         // so the changing of the guard is always visible
         const wgt = bandWeight(f.band, p);
         f.fade += (wgt - f.fade) * (1 - Math.pow(0.95, dt));
@@ -884,7 +884,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.restore();
     }
 
-    // Click (or tap) near the locals and the small ones scatter — the
+    // Click (or tap) near the locals and the small ones scatter: the
     // closest bolt first, rim fish react a beat later; jellies shoot
     // upward. The big species (whale, dolphin, ray, anglerfish,
     // oarfish) are unbothered and glide on.
@@ -1114,7 +1114,7 @@ document.addEventListener('DOMContentLoaded', () => {
         p.y = p.by + oy;
       }
 
-      // Connect neighbours — the refracted light web on the pool floor
+      // Connect neighbours: the refracted light web on the pool floor
       const cols = points.cols;
       ctx.lineWidth = 1;
       for (let i = 0; i < points.length; i++) {

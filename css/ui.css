@@ -1,5 +1,5 @@
 /* ============================================================
-   UI ADDITIONS — refined cursor + detail modals
+   UI ADDITIONS: refined cursor + detail modals
    Load AFTER css/style.css on every page:
    <link rel="stylesheet" href="css/ui.css">
    Uses the tokens in style.css's :root; no colours of its own.
@@ -364,7 +364,7 @@ body:not(.custom-cursor-on) #cursor-trail-canvas {
      buttons' bottom − the letters' top) × 1000 is 104px or more while
      they overlap, 0 once not. */
   padding-right: clamp(0px, (var(--space-18) + 44px - var(--popup-pad) - 0.3rem - 3px) * 1000, 104px);
-  text-wrap: balance;    /* a long "category — context" breaks into two even lines */
+  text-wrap: balance;    /* a long "category · context" breaks into two even lines */
 }
 
 /* The title is a heading like every other: Fraunces */

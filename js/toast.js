@@ -1,5 +1,5 @@
 /* ============================================================
-   TOAST (home page only) — the once-per-visit hint that the
+   TOAST (home page only): the once-per-visit hint that the
    ocean is interactive. Reads window.HP from core.js.
    ============================================================ */
 
@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Reduce Transparency (style.css hides the canvas, js/ocean.js stops it), read live
   const noOcean = window.matchMedia('(prefers-reduced-motion: reduce), (prefers-contrast: more), (prefers-reduced-transparency: reduce)');
 
-  /* ============ FIRST-VISIT TIP — home-page hint that the ocean is alive ============
+  /* ============ FIRST-VISIT TIP: home-page hint that the ocean is alive ============
      Home only (the one page whose hero isn't a .page-hero), once per visit.
      It waits until the visitor has scrolled past about 60% of the hero and
      the scrolling has come to rest (one long jump, such as a Tab to a card

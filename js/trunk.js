@@ -1,5 +1,5 @@
 /* ============================================================
-   TRUNK — the timeline's living line (home and /experience).
+   TRUNK: the timeline's living line (home and /experience).
 
    The cards, their dots, the index and all of the layout are in the
    page and in style.css (TIMELINE). This file draws what joins them,
@@ -7,7 +7,8 @@
 
    - a rope of three strands of light. Its centre line is a string
      under tension: the current sways it, scrolling sends a wave along
-     it, and the pointer plucks it. The strands twist round that line.
+     it, and the pointer plucks it. The strands twist round that line,
+     much slower than it swings: a quick twist hid the swing.
    - at each card the strands meet in a knot that rides the rope, and a
      thinner braid of the same three strands leaves the knot the way
      the rope is heading and lands on the centre of the card's dot.
@@ -54,7 +55,7 @@
     wrap.prepend(cv);
 
     /* ---- geometry, measured from the page (section coordinates: the wrapper's top left) ---- */
-    let H = 0, VH = 0, dpr = 1, topDoc = 0, cvLeft = 0, cvW = 0, tx = 0, px = 0, big = false, drop = 30, amp = 4.5, bamp = 1.2;
+    let H = 0, VH = 0, dpr = 1, topDoc = 0, cvLeft = 0, cvW = 0, tx = 0, px = 0, big = false, slim = false, drop = 30, amp = 4.5, bamp = 1.2;
     let cards = [], rgb = [], foam = '232,244,247', wl = 0, wt = 0;
     // the rope: nodes 6px apart, from just above the first knot to the foot of the last card
     let n = 0, Y0 = 0, u = new Float32Array(2), v = new Float32Array(2), F = new Float32Array(2), Hd = new Float32Array(2);
@@ -64,7 +65,7 @@
       const beside = index && getComputedStyle(index).display !== 'none';
       const g0 = beside ? index.offsetLeft + index.offsetWidth : 0, cardsLeft = tl.offsetLeft, gut = cardsLeft - g0;
       H = wrap.offsetHeight; topDoc = wr.top + scrollY;
-      big = gut > 60; drop = big ? 50 : 30; amp = big ? 8.5 : 4.5; bamp = big ? 3.1 : 1.2;
+      big = gut > 60; slim = gut < 26; drop = big ? 50 : 30; amp = big ? 8.5 : 4.5; bamp = big ? 3.1 : 1.2;
       tx = g0 + gut * (big ? 0.35 : 0.38);
       // each card's top (whole pixels drift down a list: the heights are summed as they are) and its dot's centre
       const gap = parseFloat(getComputedStyle(tl).rowGap) || 0;
@@ -132,13 +133,13 @@
       const J = cards.map(c => c.py - drop), y0 = Y0, y1 = J[N - 1], cx = tx + (px - tx) * 0.42;
       if (still) { u.fill(0); v.fill(0); }
       else {
-        T += dt; rot += dt * 0.42 + vel * dt * 0.0042;
+        T += dt; rot += dt * 0.1 + vel * dt * 0.001;   // the twist: one turn in 63s at rest
         // the rope: tension, a little drag, soft holds at the knots, the current, and the push of the scroll;
         // it stiffens as it stretches, so it never reaches a hard stop
-        const lim = big ? 15 : 3.5, sc = big ? 1 : 0.28, rj = (read - y0) / 6, push = clamp(vel, -1800, 1800) * 1.3 * sc;
+        const lim = big ? 15 : slim ? 5 : 8, sc = big ? 1 : 0.28, cur = big ? 1.6 : slim ? 0.84 : 1.5, rj = (read - y0) / 6, push = clamp(vel, -1800, 1800) * 1.3 * sc;
         Hd.fill(0);
         for (const k of J) { const c = (k - y0) / 6; for (let q = Math.max(1, Math.floor(c) - 3); q <= Math.min(n - 2, Math.ceil(c) + 3); q++) Hd[q] += Math.max(0, 1 - Math.abs(q - c) * 0.3); }
-        for (let j = 1; j < n - 1; j++) F[j] = (Math.sin(j * 0.115 + T * 0.9) * 150 + Math.sin(j * 0.062 - T * 0.55) * 95) * sc + (push ? push * near(j, rj, 13) * Math.sin(j * 0.17) : 0);
+        for (let j = 1; j < n - 1; j++) F[j] = (Math.sin(j * 0.115 + T * 0.9) * 150 + Math.sin(j * 0.062 - T * 0.55) * 95) * cur + (push ? push * near(j, rj, 13) * Math.sin(j * 0.17) : 0);
         const steps = Math.max(1, Math.ceil(dt / 0.0045)), h = dt / steps, c2 = 430 * 430 / 36;
         for (let st = 0; st < steps; st++) {
           for (let j = 1; j < n - 1; j++) v[j] += ((u[j - 1] + u[j + 1] - 2 * u[j]) * c2 - 2.1 * v[j] - 4 * u[j] - Hd[j] * 70 * u[j] - 1700 * (u[j] / lim) ** 3 + F[j]) * h;

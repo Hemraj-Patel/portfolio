@@ -1,16 +1,16 @@
 /* ============================================================
-   MODAL CONTENT — edit freely.
+   MODAL CONTENT: edit freely.
    Each key matches a data-modal="key" attribute in the HTML.
    slug: the pop-up's own link, e.g. hemrajpatel.me/projects#llm-packageguard
    kicker, title, sub and tags are plain text: \u00a0 is a no-break space,
-   used before each " — " and " · " and in "New York,\u00a0NY", so no line
-   starts with a dash or a dot and no place name is left alone on a line.
+   used before each " · " and in "New York,\u00a0NY", so no line starts
+   with a dot and no place name is left alone on a line.
    In sub, modals.js keeps each part between those separators whole on a
    line ("Jul\u00a02026\u00a0– Present", "Full-time", "New\u00a0York,\u00a0NY");
    dates take a short month, as on the cards ("Jan\u00a02026").
    Sections: { h: heading, p: [paragraphs], li: [bullets] } (p and li are HTML),
-   where the same no-break space is &nbsp;, also before each " — " in
-   running prose, so no line of a paragraph or bullet starts with a dash.
+   where the same no-break space is &nbsp;. No em dashes anywhere in the
+   site's text (the owner's rule): use a comma, a colon or a full stop.
    ============================================================ */
 window.MODAL_DATA = {
 
@@ -18,7 +18,7 @@ window.MODAL_DATA = {
 
   'project-llm': {
     slug: 'llm-packageguard',
-    kicker: 'AI security\u00a0— NYU Osiris Lab',
+    kicker: 'AI security\u00a0· NYU Osiris Lab',
     title: 'LLM PackageGuard',
     sub: 'Package Hallucination Detection\u00a0· AI Security\u00a0· LLM Supply Chain\u00a0· Python',
     sections: [
@@ -28,9 +28,9 @@ window.MODAL_DATA = {
       {
         h: 'System components',
         li: [
-          '<strong>Chrome Extension</strong>&nbsp;— a lightweight browser extension that integrates directly with online LLM interfaces, providing real-time detection and alerts for suspicious package references within generated code.',
-          '<strong>Corpus</strong>&nbsp;— a curated collection of LLM-generated Python code samples containing outdated or hallucinated dependencies, developed to evaluate detection accuracy and enhance model robustness.',
-          '<strong>Proof of Concept</strong>&nbsp;— a Python-based detection engine that automatically parses and validates imports in AI-generated code, identifying hallucinated, outdated, or potentially harmful packages.'
+          '<strong>Chrome Extension:</strong> a lightweight browser extension that integrates directly with online LLM interfaces, providing real-time detection and alerts for suspicious package references within generated code.',
+          '<strong>Corpus:</strong> a curated collection of LLM-generated Python code samples containing outdated or hallucinated dependencies, developed to evaluate detection accuracy and enhance model robustness.',
+          '<strong>Proof of Concept:</strong> a Python-based detection engine that automatically parses and validates imports in AI-generated code, identifying hallucinated, outdated, or potentially harmful packages.'
         ]
       },
       {
@@ -61,7 +61,7 @@ window.MODAL_DATA = {
 
   'project-swiper': {
     slug: 'swiper-no-swiping',
-    kicker: 'Privacy\u00a0— Chrome extension',
+    kicker: 'Privacy\u00a0· Chrome extension',
     title: 'Swiper No Swiping',
     sub: 'PII Detection\u00a0· Privacy\u00a0· Chrome Extension',
     sections: [
@@ -74,9 +74,9 @@ window.MODAL_DATA = {
       {
         h: 'Key features',
         li: [
-          '<strong>User-friendly UI</strong>&nbsp;— a simple, clean interface for file scanning.',
-          '<strong>Real-time PII detection</strong>&nbsp;— automatically parses uploaded documents to identify sensitive information.',
-          '<strong>Local processing</strong>&nbsp;— all data is processed locally within the browser, ensuring full privacy without transmitting files externally.'
+          '<strong>User-friendly UI:</strong> a simple, clean interface for file scanning.',
+          '<strong>Real-time PII detection:</strong> automatically parses uploaded documents to identify sensitive information.',
+          '<strong>Local processing:</strong> all data is processed locally within the browser, ensuring full privacy without transmitting files externally.'
         ],
         imgs: [
           { src: 'media/projects/swiper-ui.webp', w: 1350, h: 918, alt: 'The Swiper No Swiping window open in the browser, with the line “Scan your files for sensitive information” and an Upload file button', cap: 'The extension’s file-scanning interface.' },
@@ -101,12 +101,12 @@ window.MODAL_DATA = {
 
   'project-neuraflix': {
     slug: 'neuraflix',
-    kicker: 'Machine learning\u00a0— TMDB 5000 dataset',
-    title: 'Neuraflix\u00a0— Movie Recommendation System',
+    kicker: 'Machine learning\u00a0· TMDB 5000 dataset',
+    title: 'Neuraflix: Movie Recommendation System',
     sub: 'TMDB 5000 Dataset\u00a0· Hybrid Recommenders\u00a0· Python',
     sections: [
       {
-        p: ['<strong>Neuraflix</strong> is a data-driven movie recommendation system built using the <strong>TMDB 5000 Movie Dataset</strong>, designed to explore and compare multiple recommendation paradigms&nbsp;— demographic filtering, content-based filtering, collaborative filtering, and deep learning-based hybrid models. The system simulates personalized viewing suggestions using real-world metadata and evaluates model performance through industry-standard metrics.']
+        p: ['<strong>Neuraflix</strong> is a data-driven movie recommendation system built using the <strong>TMDB 5000 Movie Dataset</strong>, designed to explore and compare multiple recommendation paradigms: demographic filtering, content-based filtering, collaborative filtering, and deep learning-based hybrid models. The system simulates personalized viewing suggestions using real-world metadata and evaluates model performance through industry-standard metrics.']
       },
       {
         h: 'Overview',
@@ -120,11 +120,11 @@ window.MODAL_DATA = {
       {
         h: 'Methodology',
         li: [
-          '<strong>Demographic filtering</strong>&nbsp;— recommends trending, high-rated movies from popularity scores and vote averages.',
-          '<strong>Content-based filtering</strong>&nbsp;— TF-IDF vectorization + cosine similarity on movie overviews, enhanced with Truncated SVD.',
-          '<strong>KNN filtering</strong>&nbsp;— CountVectorizer + Nearest Neighbors on textual features.',
-          '<strong>Deep learning (autoencoders)</strong>&nbsp;— latent user–movie representations for non-linear recommendations.',
-          '<strong>Collaborative filtering</strong>&nbsp;— matrix factorization via SVD on a simulated rating matrix.'
+          '<strong>Demographic filtering:</strong> recommends trending, high-rated movies from popularity scores and vote averages.',
+          '<strong>Content-based filtering:</strong> TF-IDF vectorization + cosine similarity on movie overviews, enhanced with Truncated SVD.',
+          '<strong>KNN filtering:</strong> CountVectorizer + Nearest Neighbors on textual features.',
+          '<strong>Deep learning (autoencoders):</strong> latent user-movie representations for non-linear recommendations.',
+          '<strong>Collaborative filtering:</strong> matrix factorization via SVD on a simulated rating matrix.'
         ]
       },
       {
@@ -135,7 +135,7 @@ window.MODAL_DATA = {
         h: 'Key insights',
         li: [
           'Action, Drama, and Comedy dominate genre preferences, but niche titles often keep strong average ratings.',
-          'Sparse user–item interaction data constrains purely collaborative models.',
+          'Sparse user-item interaction data constrains purely collaborative models.',
           'Combining content-based and collaborative techniques enhances personalization and robustness.',
           'Deep-learning representations capture abstract viewing patterns traditional models overlook.'
         ]
@@ -157,13 +157,13 @@ window.MODAL_DATA = {
 
   'project-face-auth': {
     slug: 'face-recognition-login',
-    kicker: 'Authentication\u00a0— Flask web app',
+    kicker: 'Authentication\u00a0· Flask web app',
     title: 'Web Authentication via Face Recognition',
     sub: 'Flask\u00a0· OpenCV\u00a0· SQLAlchemy',
     sections: [
       {
         p: [
-          'Ensuring safe access to internet platforms is crucial in the age of digital change. Passwords and other conventional authentication techniques are becoming more susceptible to hacking and impersonation attempts. This project offers a novel solution&nbsp;— <strong>Web Authentication: Face Recognition (WAFR)</strong>&nbsp;— to overcome these issues.',
+          'Ensuring safe access to internet platforms is crucial in the age of digital change. Passwords and other conventional authentication techniques are becoming more susceptible to hacking and impersonation attempts. This project offers a novel solution, <strong>Web Authentication: Face Recognition (WAFR)</strong>, to overcome these issues.',
           'The system was built with <strong>Python, Flask, and OpenCV</strong>: Flask for the web application interface, OpenCV for image processing and face detection/recognition, and SQLAlchemy as the database ORM. Users authenticate by capturing and analyzing their facial features, demonstrating the feasibility of face authentication on web platforms.'
         ]
       },
@@ -179,9 +179,9 @@ window.MODAL_DATA = {
       {
         h: 'Key components',
         li: [
-          '<strong>Flask</strong>&nbsp;— a micro web framework for Python providing the tools and patterns to build scalable web apps.',
-          '<strong>OpenCV</strong>&nbsp;— open-source computer vision library used for image processing, face detection, and recognition.',
-          '<strong>SQLAlchemy</strong>&nbsp;— SQL toolkit and ORM for working with the relational database through Python objects.'
+          '<strong>Flask:</strong> a micro web framework for Python providing the tools and patterns to build scalable web apps.',
+          '<strong>OpenCV:</strong> open-source computer vision library used for image processing, face detection, and recognition.',
+          '<strong>SQLAlchemy:</strong> SQL toolkit and ORM for working with the relational database through Python objects.'
         ]
       },
       {
@@ -211,12 +211,12 @@ window.MODAL_DATA = {
 
   'project-malware-lab': {
     slug: 'malware-analysis-lab',
-    kicker: 'Threat research\u00a0— Training lab',
+    kicker: 'Threat research\u00a0· Training lab',
     title: 'Malware Analysis Lab',
     sub: 'Offensive + defensive training environment',
     sections: [
       {
-        p: ['The <strong>Malware Analysis Lab</strong> was designed and developed as a controlled cybersecurity environment to facilitate comprehensive offensive and defensive training. Structured around the full attack-and-response lifecycle, the lab enabled assessments of malware behavior, attack vectors, and mitigation strategies&nbsp;— from reconnaissance and exploitation to threat detection, incident response, and forensic analysis.'],
+        p: ['The <strong>Malware Analysis Lab</strong> was designed and developed as a controlled cybersecurity environment to facilitate comprehensive offensive and defensive training. Structured around the full attack-and-response lifecycle, the lab enabled assessments of malware behavior, attack vectors, and mitigation strategies, from reconnaissance and exploitation to threat detection, incident response, and forensic analysis.'],
         imgs: [
           { src: 'media/projects/malware-lab.jpg', w: 1400, h: 499, alt: 'Malware analysis lab', cap: 'A controlled offensive + defensive training environment.' }
         ]
@@ -224,11 +224,11 @@ window.MODAL_DATA = {
       {
         h: 'Phases, test cases & tooling',
         li: [
-          '<strong>Reconnaissance</strong>&nbsp;— Nmap, Shodan, Recon-ng; identified 80%+ of open ports and services on target machines.',
-          '<strong>Exploitation</strong>&nbsp;— Metasploit + MSFVenom; deployed known exploits (e.g. EternalBlue) with ~90% success on vulnerable targets.',
-          '<strong>Privilege escalation</strong>&nbsp;— Mimikatz and Linux Exploit Suggester; root/admin access in ~75% of test cases.',
-          '<strong>Detection & forensics</strong>&nbsp;— Wireshark and Volatility; classified custom malware samples at ~95% accuracy via static + dynamic analysis.',
-          '<strong>Incident response</strong>&nbsp;— ELK Stack, Splunk, and Autopsy; contained a simulated ransomware attack within 30 seconds and restored ~98% of affected files.'
+          '<strong>Reconnaissance:</strong> Nmap, Shodan, Recon-ng; identified 80%+ of open ports and services on target machines.',
+          '<strong>Exploitation:</strong> Metasploit + MSFVenom; deployed known exploits (e.g. EternalBlue) with ~90% success on vulnerable targets.',
+          '<strong>Privilege escalation:</strong> Mimikatz and Linux Exploit Suggester; root/admin access in ~75% of test cases.',
+          '<strong>Detection & forensics:</strong> Wireshark and Volatility; classified custom malware samples at ~95% accuracy via static + dynamic analysis.',
+          '<strong>Incident response:</strong> ELK Stack, Splunk, and Autopsy; contained a simulated ransomware attack within 30 seconds and restored ~98% of affected files.'
         ]
       },
       {
@@ -242,7 +242,7 @@ window.MODAL_DATA = {
 
   'project-sams': {
     slug: 'smart-attendance-system',
-    kicker: 'Automation\u00a0— Face recognition',
+    kicker: 'Automation\u00a0· Face recognition',
     title: 'Smart Attendance Management System',
     sub: 'Face Detection\u00a0· MATLAB\u00a0· Automation',
     sections: [
@@ -290,15 +290,15 @@ window.MODAL_DATA = {
 
   'research-focus': {
     slug: 'graduate-research',
-    kicker: 'Research\u00a0— NYU Osiris Lab',
+    kicker: 'Research\u00a0· NYU Osiris Lab',
     title: 'Adversarial ML & LLM Supply Chain Security',
-    sub: 'Graduate research\u00a0— NYU Osiris Lab, 2024–2026',
+    sub: 'Graduate research\u00a0· NYU Osiris Lab, 2024–2026',
     sections: [
       {
         p: ['My graduate research at the NYU Osiris Lab explored how adversarial techniques can compromise machine learning models, with particular emphasis on <strong>LLM supply chain vulnerabilities</strong>, data integrity, and model poisoning.']
       },
       {
-        p: ['LLM PackageGuard is the foundational tool of this research: it identifies when LLMs suggest non-existent dependencies&nbsp;— a vector that becomes a real supply chain attack the moment a malicious actor registers a hallucinated package name.']
+        p: ['LLM PackageGuard is the foundational tool of this research: it identifies when LLMs suggest non-existent dependencies, a vector that becomes a real supply chain attack the moment a malicious actor registers a hallucinated package name.']
       }
     ],
     tags: ['Adversarial ML', 'LLM Security', 'Supply Chain', 'Data Integrity', 'Model Poisoning']
@@ -309,7 +309,7 @@ window.MODAL_DATA = {
   'exp-cloudladder': {
     slug: 'cloud-ladder-junior-security-architect',
     kicker: 'Experience',
-    title: 'Junior Security Architect\u00a0— Cloud Ladder Consulting',
+    title: 'Junior Security Architect at Cloud Ladder Consulting',
     sub: 'Oct\u00a02026\u00a0– Present\u00a0· Full-time\u00a0· Remote',
     sections: [
       {
@@ -328,7 +328,7 @@ window.MODAL_DATA = {
   'exp-luvansh': {
     slug: 'luvansh-it-analyst',
     kicker: 'Experience',
-    title: 'IT Analyst\u00a0— Luvansh',
+    title: 'IT Analyst at Luvansh',
     sub: 'Jul\u00a02026\u00a0– Sep\u00a02026\u00a0· Full-time\u00a0· New\u00a0York,\u00a0NY',
     sections: [
       {
@@ -347,7 +347,7 @@ window.MODAL_DATA = {
   'exp-nyu-research': {
     slug: 'nyu-research-assistant',
     kicker: 'Experience',
-    title: 'Security Research Assistant\u00a0— New York University',
+    title: 'Security Research Assistant at New York University',
     sub: 'Sep\u00a02024\u00a0– May\u00a02026\u00a0· Part-time\u00a0· New\u00a0York,\u00a0NY',
     sections: [
       {
@@ -367,7 +367,7 @@ window.MODAL_DATA = {
   'exp-nyu-admin': {
     slug: 'nyu-administrative-assistant',
     kicker: 'Experience',
-    title: 'Graduate Administrative Assistant\u00a0— New York University',
+    title: 'Graduate Administrative Assistant at New York University',
     sub: 'Feb\u00a02025\u00a0– Apr\u00a02026\u00a0· Full-time\u00a0· New\u00a0York,\u00a0NY',
     sections: [
       {
@@ -385,7 +385,7 @@ window.MODAL_DATA = {
   'exp-span': {
     slug: 'span-security-engineer',
     kicker: 'Experience',
-    title: 'Security Engineer\u00a0— SPAN Inspection Systems Pvt. Ltd.',
+    title: 'Security Engineer at SPAN Inspection Systems Pvt. Ltd.',
     sub: 'May\u00a02023\u00a0– Jul\u00a02024\u00a0· Full-time\u00a0· Gandhinagar, GJ,\u00a0India',
     sections: [
       {
@@ -405,7 +405,7 @@ window.MODAL_DATA = {
   'exp-techdefence': {
     slug: 'techdefence-security-analyst',
     kicker: 'Experience',
-    title: 'Security Analyst\u00a0— TechDefence Labs Solutions Pvt. Ltd.',
+    title: 'Security Analyst at TechDefence Labs Solutions Pvt. Ltd.',
     sub: 'May\u00a02022\u00a0– May\u00a02023\u00a0· Internship\u00a0· Ahmedabad, GJ,\u00a0India',
     sections: [
       {
@@ -434,31 +434,31 @@ window.MODAL_DATA = {
     sections: [
       {
         p: [
-          'My sports journey began with skating, but in 2008 I discovered my true passion&nbsp;— swimming. The transition was life-changing, and by 2010 I was competing at the state level.',
+          'My sports journey began with skating, but in 2008 I discovered my true passion: swimming. The transition was life-changing, and by 2010 I was competing at the state level.',
           'Over the next decade, I earned <strong>200+ state medals and multiple national medals</strong>, representing my region at the highest levels of competition. Swimming taught me that excellence is not a single moment but a daily commitment.',
-          'After a 1.5-year pause during COVID-19, I returned to intense training with even greater determination&nbsp;— swimming up to <strong>7.5&nbsp;miles / 12&nbsp;km per day</strong> with strength and conditioning work&nbsp;— and won my last national medal in 2023 before shifting focus to academics and cybersecurity.'
+          'After a 1.5-year pause during COVID-19, I returned to intense training with even greater determination, swimming up to <strong>7.5&nbsp;miles / 12&nbsp;km per day</strong> with strength and conditioning work, and won my last national medal in 2023 before shifting focus to academics and cybersecurity.'
         ]
       },
       {
         h: 'Competition timeline',
         li: [
-          '<strong>2008</strong>&nbsp;— Discovered swimming after starting out in skating.',
-          '<strong>2010</strong>&nbsp;— First state-level competition, the start of a decade-long journey.',
-          '<strong>2016</strong>&nbsp;— First national medal, validating years of intense training.',
-          '<strong>2019</strong>&nbsp;— Continued national success while balancing academics.',
-          '<strong>2020–2021</strong>&nbsp;— The COVID pause: 1.5 years away from competition.',
-          '<strong>2023</strong>&nbsp;— Returned stronger than ever and won a final national medal before turning to cybersecurity.'
+          '<strong>2008:</strong> Discovered swimming after starting out in skating.',
+          '<strong>2010:</strong> First state-level competition, the start of a decade-long journey.',
+          '<strong>2016:</strong> First national medal, validating years of intense training.',
+          '<strong>2019:</strong> Continued national success while balancing academics.',
+          '<strong>2020–2021:</strong> The COVID pause, 1.5 years away from competition.',
+          '<strong>2023:</strong> Returned stronger than ever and won a final national medal before turning to cybersecurity.'
         ]
       },
       {
         h: 'The athlete mindset in cybersecurity',
         li: [
-          '<strong>Discipline</strong>&nbsp;— 5 AM training and patch management both reward showing up every day; neither allows shortcuts.',
-          '<strong>Pressure management</strong>&nbsp;— the final 50 meters of a race and the final hours of an incident response share the same adrenaline.',
-          '<strong>Continuous improvement</strong>&nbsp;— a swimmer analyzes every stroke; a security analyst investigates every alert.',
-          '<strong>Team reliance</strong>&nbsp;— relay teams trust each other completely; security teams need the same clear handoffs.',
-          '<strong>Adaptability</strong>&nbsp;— conditions change in the pool and in the threat landscape; adapting is survival.',
-          '<strong>The long game</strong>&nbsp;— championships are won in training, and security posture is built in daily practice, not during breaches.'
+          '<strong>Discipline:</strong> 5 AM training and patch management both reward showing up every day; neither allows shortcuts.',
+          '<strong>Pressure management:</strong> the final 50 meters of a race and the final hours of an incident response share the same adrenaline.',
+          '<strong>Continuous improvement:</strong> a swimmer analyzes every stroke; a security analyst investigates every alert.',
+          '<strong>Team reliance:</strong> relay teams trust each other completely; security teams need the same clear handoffs.',
+          '<strong>Adaptability:</strong> conditions change in the pool and in the threat landscape; adapting is survival.',
+          '<strong>The long game:</strong> championships are won in training, and security posture is built in daily practice, not during breaches.'
         ]
       }
     ],
@@ -474,7 +474,7 @@ window.MODAL_DATA = {
     kicker: 'Certification',
     title: 'Cybersecurity Job Simulation',
     sub: 'Mastercard / Forage\u00a0· Apr\u00a02026',
-    sections: [{ p: ['Stepped into the role of a security analyst on Mastercard\u2019s Security Awareness Team\u00a0\u2014 identifying phishing threats and designing security awareness training for internal teams.'] }],
+    sections: [{ p: ['Stepped into the role of a security analyst on Mastercard\u2019s Security Awareness Team, identifying phishing threats and designing security awareness training for internal teams.'] }],
     tags: ['Phishing Analysis', 'Security Awareness']
   },
 
@@ -501,7 +501,7 @@ window.MODAL_DATA = {
     sub: 'CompTIA\u00a0· Aug\u00a02025',
     img: 'media/certs/comptia-security-plus.png', imgW: 1192, imgH: 757,
     imgAlt: 'CompTIA Security+ certificate',
-    sections: [{ p: ['Industry-standard certification validating baseline skills in threats and vulnerabilities, architecture and design, implementation, operations and incident response, and governance/risk/compliance.', 'Credential ID: <strong>D3VZNL3Y7NV4CW9J</strong>&nbsp;— verifiable through CompTIA’s official verification portal.'] }],
+    sections: [{ p: ['Industry-standard certification validating baseline skills in threats and vulnerabilities, architecture and design, implementation, operations and incident response, and governance/risk/compliance.', 'Credential ID: <strong>D3VZNL3Y7NV4CW9J</strong>, verifiable through CompTIA’s official verification portal.'] }],
     tags: ['Security Fundamentals', 'Risk Management', 'Incident Response'],
     links: [{ label: 'Verify credential', href: 'https://www.certmetrics.com/comptia/public/verification.aspx/' }]
   },
@@ -534,22 +534,22 @@ window.MODAL_DATA = {
 
   'blog-phishing': {
     slug: 'phishing-awareness',
-    kicker: 'Blog\u00a0— Threat Awareness',
+    kicker: 'Blog\u00a0· Threat Awareness',
     title: 'Security Training: Phishing Awareness',
     sub: 'Apr\u00a02026',
     img: 'media/blog/phishing-awareness.jpg', imgW: 1024, imgH: 724,
     imgAlt: 'Mastercard and Forage certificate of completion: Hemraj Patel, Cybersecurity Job Simulation, April 7th, 2026. Tasks completed: design a phishing email simulation; interpret phishing simulation results.',
     sections: [
       {
-        p: ['As part of Mastercard’s Cybersecurity Virtual Experience on Forage, I had the opportunity to step into the role of an analyst on Mastercard’s Security Awareness Team&nbsp;— one of the most human-facing functions in any cybersecurity organization. The experience reinforced something I deeply believe: technology alone cannot stop phishing. People are both the greatest vulnerability and the greatest line of defense.']
+        p: ['As part of Mastercard’s Cybersecurity Virtual Experience on Forage, I had the opportunity to step into the role of an analyst on Mastercard’s Security Awareness Team, one of the most human-facing functions in any cybersecurity organization. The experience reinforced something I deeply believe: technology alone cannot stop phishing. People are both the greatest vulnerability and the greatest line of defense.']
       },
       {
         h: 'Anatomy of a phishing email',
-        p: ['Naive attempts are easy to catch&nbsp;— wrong domain, urgent tone, generic greetings. Sophisticated ones are different: personalized, timely (e.g., Black Friday rewards), professionally formatted, with masked URLs. Every defensive instinct the user relies on gets neutralized.']
+        p: ['Naive attempts are easy to catch (wrong domain, urgent tone, generic greetings). Sophisticated ones are different: personalized, timely (e.g., Black Friday rewards), professionally formatted, with masked URLs. Every defensive instinct the user relies on gets neutralized.']
       },
       {
         h: 'Why it works',
-        p: ['Effective phishing exploits cognitive bias&nbsp;— familiarity lowers suspicion, plausible authority signals legitimacy, reward-based hooks drop the recipient’s guard entirely, and masked anchor text defeats the “hover to inspect” habit.']
+        p: ['Effective phishing exploits cognitive bias: familiarity lowers suspicion, plausible authority signals legitimacy, reward-based hooks drop the recipient’s guard entirely, and masked anchor text defeats the “hover to inspect” habit.']
       },
       {
         h: 'Training design',
@@ -564,7 +564,7 @@ window.MODAL_DATA = {
       },
       {
         h: 'Key takeaway',
-        p: ['Phishing succeeds when it feels normal. Security awareness isn’t a one-time event&nbsp;— it’s a continuous habit-building process. The human element is where modern cybersecurity must operate.']
+        p: ['Phishing succeeds when it feels normal. Security awareness isn’t a one-time event; it’s a continuous habit-building process. The human element is where modern cybersecurity must operate.']
       }
     ],
     tags: ['Phishing', 'Security Awareness', 'Forage', 'Mastercard'],
@@ -573,7 +573,7 @@ window.MODAL_DATA = {
 
   'blog-resilience': {
     slug: 'operational-cyber-resilience',
-    kicker: 'Blog\u00a0— Research',
+    kicker: 'Blog\u00a0· Research',
     title: 'Implementing Operational Cyber Resilience in the IT Sector',
     sub: 'Mar\u00a02026\u00a0· Short research paper',
     img: 'media/blog/cyber-resilience.jpg', imgW: 864, imgH: 853,
@@ -581,21 +581,21 @@ window.MODAL_DATA = {
     sections: [
       {
         p: [
-          'The IT sector sits at the foundation of nearly every industry&nbsp;— making its resilience a matter of national importance. High-profile incidents like the 2019 SolarWinds supply chain attack and the 2024 CrowdStrike outage, which alone cost Fortune 500 companies an estimated <strong>$5.4 billion</strong>, expose a hard truth: a single point of failure in a trusted vendor can cascade across thousands of organizations worldwide.',
-          'This paper applies the <strong>Operational Resilience Framework (ORF)</strong> to mid-sized IT organizations, using NIST&nbsp;SP&nbsp;800-207 Zero Trust Architecture and the CISA Zero Trust Maturity Model as the technical and benchmarking backbone. True resilience, as defined by the Federal Reserve, is not just about preventing breaches&nbsp;— it’s about sustaining operations through them.'
+          'The IT sector sits at the foundation of nearly every industry, making its resilience a matter of national importance. High-profile incidents like the 2019 SolarWinds supply chain attack and the 2024 CrowdStrike outage, which alone cost Fortune 500 companies an estimated <strong>$5.4 billion</strong>, expose a hard truth: a single point of failure in a trusted vendor can cascade across thousands of organizations worldwide.',
+          'This paper applies the <strong>Operational Resilience Framework (ORF)</strong> to mid-sized IT organizations, using NIST&nbsp;SP&nbsp;800-207 Zero Trust Architecture and the CISA Zero Trust Maturity Model as the technical and benchmarking backbone. True resilience, as defined by the Federal Reserve, is not just about preventing breaches; it’s about sustaining operations through them.'
         ]
       },
       {
         h: 'Four interconnected dimensions',
         li: [
-          '<strong>People</strong>&nbsp;— security awareness and least-privilege identity management.',
-          '<strong>Process</strong>&nbsp;— Business Impact Assessments, incident response exercises, supply chain risk registers.',
-          '<strong>Technology</strong>&nbsp;— MFA, network segmentation, EDR, and SIEM platforms.',
-          '<strong>Organizational governance</strong>&nbsp;— executive sponsorship, vendor risk management, and cross-functional oversight.'
+          '<strong>People:</strong> security awareness and least-privilege identity management.',
+          '<strong>Process:</strong> Business Impact Assessments, incident response exercises, supply chain risk registers.',
+          '<strong>Technology:</strong> MFA, network segmentation, EDR, and SIEM platforms.',
+          '<strong>Organizational governance:</strong> executive sponsorship, vendor risk management, and cross-functional oversight.'
         ]
       },
       {
-        p: ['The result is a structured, measurable, and continuously evolving resilience program&nbsp;— one that treats cybersecurity not as a one-time project, but as an organizational capability built to protect, detect, and defend across an ever-changing threat landscape.']
+        p: ['The result is a structured, measurable, and continuously evolving resilience program, one that treats cybersecurity not as a one-time project, but as an organizational capability built to protect, detect, and defend across an ever-changing threat landscape.']
       }
     ],
     tags: ['Cyber Resilience', 'Research Paper', 'Zero Trust', 'NIST', 'CISA'],
@@ -604,7 +604,7 @@ window.MODAL_DATA = {
 
   'blog-athlete': {
     slug: 'my-journey-as-an-athlete',
-    kicker: 'Blog\u00a0— Personal Story',
+    kicker: 'Blog\u00a0· Personal Story',
     title: 'My Journey as an Athlete',
     sub: 'Jan\u00a02025',
     img: 'media/blog/athlete-journey.jpg', imgW: 1024, imgH: 577,
@@ -613,7 +613,7 @@ window.MODAL_DATA = {
       { p: ['<em>Update, December 2026: I graduated from NYU in May 2026 and now work full-time in cybersecurity as a Junior Security Architect at Cloud Ladder Consulting.</em>'] },
       {
         p: [
-          'My sports journey began with <strong>skating</strong>, but in 2008, I discovered my true passion&nbsp;— <strong>swimming</strong>. The transition was life-changing, and by 2010, I competed in my <strong>first state-level competition</strong>. The excitement and enthusiasm I felt fueled my determination, leading me to win my <strong>first state medal in 2011</strong>. Since then, I have continued to compete at the state level, accumulating <strong>over 200 state medals</strong> to date.',
+          'My sports journey began with <strong>skating</strong>, but in 2008, I discovered my true passion: <strong>swimming</strong>. The transition was life-changing, and by 2010, I competed in my <strong>first state-level competition</strong>. The excitement and enthusiasm I felt fueled my determination, leading me to win my <strong>first state medal in 2011</strong>. Since then, I have continued to compete at the state level, accumulating <strong>over 200 state medals</strong> to date.',
           'At the age of <strong>12</strong>, I stepped onto the <strong>national stage for the first time in 2014</strong>. It was an overwhelming experience, but I embraced the challenge and worked relentlessly to improve. My efforts paid off when I won my <strong>first national medal in 2016</strong>. With even more rigorous training, I secured my <strong>second national medal in 2019</strong>.',
           'However, the COVID-19 pandemic forced me to <strong>pause my training for 1.5 years</strong>. Despite the setback, I was determined to make a comeback. My daily routine included <strong>8 hours of intense training</strong>, swimming <strong>7.5&nbsp;miles (12&nbsp;km)</strong>, and incorporating <strong>3 hours of strength and conditioning workouts</strong>. My perseverance led me to win my <strong>last national medal in 2023</strong>. This victory was bittersweet, as it marked the moment I decided to shift my focus toward <strong>academics and my professional career</strong>, officially stepping away from professional sports.',
           'Yet, the <strong>champion inside me</strong> is still eager to compete. That’s why I am now striving to <strong>join New York University’s roster</strong>, hoping to once again experience the thrill of competition at the highest level.'
@@ -625,7 +625,7 @@ window.MODAL_DATA = {
 
   'blog-hello': {
     slug: 'hello-there',
-    kicker: 'Blog\u00a0— Introduction',
+    kicker: 'Blog\u00a0· Introduction',
     title: 'Hello there!',
     sub: 'Jan\u00a02025',
     img: 'media/blog/hello-welcome.avif', imgW: 626, imgH: 466,

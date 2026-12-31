@@ -1,5 +1,5 @@
 /* ============================================================
-   HEMRAJ PATEL — Portfolio
+   HEMRAJ PATEL: Portfolio
    Design system: "Pool at Night"
    Deep abyssal navy · pool-light aqua · medal gold
    Type: Fraunces (display) · Instrument Sans (body) · JetBrains Mono (data)
@@ -348,7 +348,7 @@ body {
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
-/* Fixed full-viewport dive gradient — the water column you descend through */
+/* Fixed full-viewport dive gradient: the water column you descend through */
 body::before {
   content: '';
   position: fixed;
@@ -384,7 +384,7 @@ h1, h2, h3, h4,
   border-radius: var(--radius-xs);
 }
 
-/* ============ SKIP LINK — first Tab stop on every page ============ */
+/* ============ SKIP LINK: first Tab stop on every page ============ */
 .skip-link {
   position: fixed;
   left: var(--space-16); top: -4rem;
@@ -403,7 +403,7 @@ h1, h2, h3, h4,
    is a landmark, not a control, so no ring is drawn round the whole page */
 main[tabindex="-1"]:focus { outline: none; }
 
-/* ============ LOADER — water level fill ============
+/* ============ LOADER: water level fill ============
    0.5 s of fill and a 0.3 s fade, on the first page of a visit only; any
    tap, key, wheel or touch lifts it at once. The inline <head> script
    lifts it by adding html.surfaced (partials/head.html). */
@@ -523,7 +523,7 @@ html:not(.js) .loader,
   padding: var(--space-18) var(--gutter);
   border-bottom: 1px solid transparent;
 }
-/* NOTE: no backdrop-filter (or transform) here — either would make the
+/* NOTE: no backdrop-filter (or transform) here: either would make the
    navbar the containing block for the fixed mobile menu inside it,
    pinning the full-screen overlay to the navbar's own box (menu "shifts
    up" bug). The background is opaque anyway, so a blur was invisible. */
@@ -1131,7 +1131,7 @@ html[data-still] .scroll-hint::after { animation: none; }
 }
 .section-alt { background: var(--panel-2); }
 
-/* Lane divider — the pool lane rope */
+/* Lane divider: the pool lane rope */
 .lane-divider {
   position: relative;
   height: 1px;
@@ -1258,7 +1258,7 @@ html.js:not(.surfaced) .reveal.visible { animation-play-state: paused; }
   }
 }
 
-/* ============ GLASS — the one panel recipe ============
+/* ============ GLASS: the one panel recipe ============
    Tinted glass that follows the water colour: one flat fill (--panel,
    the water's top colour at 42 %). The 1px edge is the panel's only
    separation from the water, so it stays. */
@@ -1389,10 +1389,10 @@ html.js:not(.surfaced) .reveal.visible { animation-play-state: paused; }
    the ground too far for the small gold text (under 4.5:1 near the top) */
 .tag.gold { color: var(--gold); border-color: var(--gold-soft); }
 
-/* Project cards — tiltable (js/core.js; flat: the tilt turns the card as
+/* Project cards: tiltable (js/core.js; flat: the tilt turns the card as
    one surface). The title takes the card's full width, as every other
    card title does: nothing sits beside it. */
-/* "category — context", the same words as the pop-up kicker; typed in
+/* "category · context", the same words as the pop-up kicker; typed in
    sentence case, shown in capitals. On narrow phones it breaks into two
    even lines. */
 .project-index {
@@ -1938,8 +1938,8 @@ html[data-still] .marquee-track { animation-play-state: paused; }
    text; 256px at the default size, narrower than any phone). The cards
    and feature panels clip what reaches their edge (overflow: hidden), and
    at that size their side padding (2rem, 2.5rem on the panels) leaves a
-   mono label, a tag or a long word no room: "Authentication —",
-   "Recommendation", "Cybersecurity —" ran past the edge and lost their
+   mono label, a tag or a long word no room: "Authentication ·",
+   "Recommendation", "Cybersecurity ·" ran past the edge and lost their
    ends. What doesn't clip (a stat tile, a button, a role's text) widened
    the page instead, past the menu button. So cards, feature panels, stat
    tiles and buttons give back most of their side padding, as the form
@@ -2428,7 +2428,7 @@ html.dived .page-hero .hero-cta { animation-delay: 0.1s; }
   .blog-card:has(.card-link:focus-visible) .blog-card-media img { transform: scale(1.05); }
 }
 
-/* Blog cover images — shown on the card and again inside the pop-up */
+/* Blog cover images: shown on the card and again inside the pop-up */
 .blog-card-media {
   position: relative;   /* holds the cover veil (below) */
   height: 190px;

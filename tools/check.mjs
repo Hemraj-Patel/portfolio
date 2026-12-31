@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ============================================================
-   SITE CHECK — catches broken references before they go live.
+   SITE CHECK: catches broken references before they go live.
 
      node tools/check.mjs
 
@@ -35,9 +35,9 @@
    - a script, stylesheet, page, partial or tool has an invisible character
      typed in raw (a no-break space, a zero-width space, a soft hyphen…):
      it looks like a plain space or nothing, so an edit can turn it into
-     one unseen. modals.js splits the pop-up sub-lines on "\u00a0· " and
-     "\u00a0— ", so that one would quietly stop working. Write it as an
-     escape: \u00a0 in JS, \a0 in CSS, &nbsp; in HTML
+     one unseen. modals.js splits the pop-up sub-lines on "\u00a0· ",
+     so that one would quietly stop working. Write it as an escape:
+     \u00a0 in JS, \a0 in CSS, &nbsp; in HTML
    Plain Node, no dependencies. The deploy runs this.
    ============================================================ */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -186,9 +186,9 @@ function checkLocal(ref, where) {
   if (target === '' ) target = where.endsWith('.html') ? where : '';
   else if (target === './' || target === '.') target = 'index.html';
   else if (!target.includes('.') && existsSync(join(ROOT, target + '.html'))) target += '.html';
-  if (target && !existsSync(join(ROOT, decodeURI(target)))) { fail(`${where}: "${ref}" — file not found`); return; }
+  if (target && !existsSync(join(ROOT, decodeURI(target)))) { fail(`${where}: "${ref}": file not found`); return; }
   if (frag && target.endsWith('.html') && html[target] && !idsOn(target).has(frag) && !slugs.has(frag)) {
-    fail(`${where}: "${ref}" — no id or pop-up slug "${frag}"`);
+    fail(`${where}: "${ref}": no id or pop-up slug "${frag}"`);
   }
 }
 

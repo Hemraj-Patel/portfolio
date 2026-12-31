@@ -1,5 +1,5 @@
 /* ============================================================
-   HEMRAJ PATEL — Portfolio · core (every page)
+   HEMRAJ PATEL: Portfolio · core (every page)
    Clean URLs, intro loader, the descent (water colour follows
    scroll depth), skip link, navbar + mobile menu, Still water toggle, depth
    gauge, scroll reveals, counters, card glow + tilt, magnetic
@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ============ CLEAN URLS ============
      GitHub Pages (and most static hosts) happily serve about.html at
-     /about — this just tidies the address bar when someone arrives on
+     /about: this just tidies the address bar when someone arrives on
      a .html URL directly, e.g. /portfolio/index.html → /portfolio/ */
   if (location.protocol !== 'file:' && /\.html$/i.test(location.pathname)) {
     const clean = location.pathname.replace(/index\.html$/i, '').replace(/\.html$/i, '');
@@ -296,7 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   document.documentElement.classList.add('js-ready');
 
-  /* ============ DESCENT — mid-water blue deepens to abyss as you scroll ============
+  /* ============ DESCENT: mid-water blue deepens to abyss as you scroll ============
      The page lives underwater: it opens at a deep 4m blue (calm, high
      text contrast) and darkens to the 12m abyss at the bottom. */
   const ZONES = [
@@ -661,7 +661,7 @@ document.addEventListener('DOMContentLoaded', () => {
      moved, which made it dip and fall short of its 0.18 × the offset. */
   if (!isTouch) {
     document.querySelectorAll('.btn').forEach(btn => {
-      // submit buttons stay fixed — they scale up on hover via CSS instead
+      // submit buttons stay fixed: they scale up on hover via CSS instead
       if (btn.type === 'submit') return;
       let box = null;
       btn.addEventListener('mouseenter', () => { box = null; });

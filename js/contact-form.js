@@ -1,5 +1,5 @@
 /* ============================================================
-   CONTACT FORM (contact page only) — sends each message to a
+   CONTACT FORM (contact page only): sends each message to a
    private Google Sheet through the Apps Script in js/config.js,
    and falls back to a mailto: draft when no endpoint is set.
    Every outcome is written into the form's live region
@@ -148,18 +148,18 @@ document.addEventListener('DOMContentLoaded', () => {
     setNote('sending', line);
   }
 
-  // "<what happened> Your text is still in the form — <retry>, or email me
+  // "<what happened> Your text is still in the form. <Retry>, or email me
   // at <link>." The link is a real node, never HTML pasted into a string.
   function sendFailed(what, retry) {
     const mail = document.createElement('a');
     mail.href = 'mailto:' + EMAIL;
     mail.textContent = EMAIL;
-    setNote('error', what + ' Your text is still in the form\u00a0— ' + retry + ', or email me at ', mail, '.');
+    setNote('error', what + ' Your text is still in the form. ' + retry + ', or email me at ', mail, '.');
   }
   const offline = () => sendFailed('You’re offline, so your message wasn’t sent.',
-    'reconnect and press Send message again');
+    'Reconnect and press Send message again');
 
-  // The thank-you box — reuses the site's modal styling. While it is
+  // The thank-you box: reuses the site's modal styling. While it is
   // open the page behind is inert; closing it returns focus to Send.
   // Back closes it, as it closes a pop-up (Android's Back button, a swipe
   // back), rather than leaving the page: it opens with a history entry at
@@ -191,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ...and leave a trace on the page that the message went (Send reads
     // "Send message" again: the note says it from here on)
     water.reset();
-    setNote('success', 'Message Sent\u00a0— Thank You.');
+    setNote('success', 'Message Sent. Thank You.');
     if (!fromHistory && onThanksEntry()) history.back();
   }
   function showThanks() {
@@ -210,7 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
         '<path class="thanks-check" d="M20 33 L28.5 41.5 L44 25" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
         '</svg>' +
         '<h2 class="modal-title">Message sent</h2>' +
-        '<p class="thanks-text">Your message is on its way&nbsp;&mdash; I&rsquo;ll read it and get back to you soon.</p>' +
+        '<p class="thanks-text">Your message is on its way. I&rsquo;ll read it and get back to you soon.</p>' +
         '</div>';
       document.body.appendChild(thanksBox);
       // Let the browser style it closed first: a box opened in the same
@@ -294,7 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
       },
       // the reply is in: fill to the end (after at least 0.7 s of filling in all)
       finish() { stop(); return new Promise(done => window.setTimeout(done, Math.max(0, 700 - (performance.now() - t0)))).then(() => run(1, 350)); },
-      sent() { say('Message Sent\u00a0\u2014 Thank You'); sendBtn.classList.remove('is-sending'); sendBtn.classList.add('is-sent'); back = window.setTimeout(reset, 6000); },
+      sent() { say('Message Sent. Thank You.'); sendBtn.classList.remove('is-sending'); sendBtn.classList.add('is-sent'); back = window.setTimeout(reset, 6000); },
       fail() { return run(0, 300).then(reset); },
       reset
     };
@@ -317,9 +317,9 @@ document.addEventListener('DOMContentLoaded', () => {
       company: form.elements.hp_note_7 ? form.elements.hp_note_7.value : ''
     };
 
-    // No endpoint configured yet — fall back to a plain email draft
+    // No endpoint configured yet: fall back to a plain email draft
     if (!CONTACT_ENDPOINT) {
-      const body = encodeURIComponent(fields.message) + '%0D%0A%0D%0A— ' +
+      const body = encodeURIComponent(fields.message) + '%0D%0A%0D%0A' +
         encodeURIComponent(fields.name) + ' (' + encodeURIComponent(fields.email) + ')';
       window.location.href = 'mailto:' + EMAIL + '?subject=' +
         encodeURIComponent(fields.subject || 'Hello from your portfolio') + '&body=' + body;
@@ -356,11 +356,11 @@ document.addEventListener('DOMContentLoaded', () => {
         water.fail();
         if (err && err.name === 'AbortError') {
           sendFailed('No reply from the server after ' + TIMEOUT_MS / 1000 +
-            ' seconds, so your message may not have been sent.', 'press Send message to try again');
+            ' seconds, so your message may not have been sent.', 'Press Send message to try again');
         } else if (!navigator.onLine) {
           offline();
         } else {
-          sendFailed('Your message wasn’t sent.', 'press Send message to try again');
+          sendFailed('Your message wasn’t sent.', 'Press Send message to try again');
         }
       })
       .finally(() => {
